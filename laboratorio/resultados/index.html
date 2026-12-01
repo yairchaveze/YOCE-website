@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Consulta de resultados | YoCellTherapy Laboratorio</title>
+<meta name="description" content="YoCellTherapy Laboratorio: análisis clínicos confiables y accesibles en San Buenaventura, Coahuila. Biometría hemática, química sanguínea de 6 elementos y examen general de orina.">
+<meta property="og:title" content="YoCellTherapy Laboratorio | Análisis Clínicos">
+<meta property="og:description" content="Análisis clínicos confiables, cerca de ti. San Buenaventura, Coahuila.">
+<meta property="og:image" content="https://yocelltherapy.com/og-yct-lab.png">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#EEF4F2">
+<link rel="icon" type="image/svg+xml" href="/yct-favicon.svg">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="canonical" href="https://yocelltherapy.com/laboratorio/resultados/">
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="/css/lab-report.css?v=2">
+<link rel="preload" href="fonts/bricolage-grotesque-latin-300-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/css/lab.css?v=2">
+<script>document.documentElement.classList.add('js');</script>
+</head>
+<body>
+<a class="skip" href="#res">Saltar al contenido</a>
+<header class="nav">
+  <div class="container">
+    <a class="brand" href="/laboratorio/" aria-label="YoCellTherapy Laboratorio, inicio"><svg viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" rx="112" fill="#0C1A1D"/><g transform="translate(256 256) scale(1.32) translate(-256 -256)"><circle cx="256" cy="256" r="96" fill="#43C6A5" fill-opacity="0.2"/><circle cx="256" cy="256" r="150" fill="none" stroke="#43C6A5" stroke-width="24"/><path d="M202 199L256 260.5L310 199M256 260.5V323.5" fill="none" stroke="#E7EFED" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"/><circle cx="371.8" cy="183.8" r="28" fill="#7F9CFF"/></g></svg><span class="brand-t"><span>Yo<b>Cell</b>Therapy</span><small>Laboratorio</small></span></a>
+    <nav class="links" id="links" aria-label="Laboratorio">
+      <a href="/laboratorio/#visita">Tu visita</a>
+      <a href="/laboratorio/#estudios">Estudios</a>
+      <a href="/laboratorio/#horarios">Horarios</a>
+      <a href="/laboratorio/resultados/">Resultados</a>
+      <a href="/laboratorio/#responsable">Responsable</a>
+      <a href="/">YoCellTherapy</a>
+      <a class="m-only" href="/laboratorio/resultados/">Consultar resultados</a>
+    </nav>
+    <a class="btn nav-cta" href="/laboratorio/resultados/">Consultar resultados</a>
+    <button type="button" class="burger" id="burger" aria-expanded="false" aria-controls="links" aria-label="Menú"><span></span><span></span></button>
+  </div>
+</header>
+
+<main id="res" class="res-wrap">
+  <div class="container">
+    <div class="consult">
+      <div><span class="kicker">Resultados en línea</span><h1 style="margin-top:var(--space-sm);font-size:var(--text-section);line-height:1.05">Consulta tus resultados</h1><p>Escribe el folio y la clave de tu recibo. Tu informe aparece aquí cuando el responsable sanitario lo valida.</p></div>
+      <form class="consult-form" id="resForm" novalidate>
+        <label>Folio<input name="folio" id="fFolio" placeholder="YC261130-001" autocapitalize="characters" autocomplete="off" required></label>
+        <label>Clave<input name="clave" id="fClave" placeholder="6 caracteres" autocapitalize="characters" autocomplete="off" maxlength="8" required></label>
+        <button class="btn" type="submit" id="resGo">Ver mis resultados</button>
+        <p class="res-msg" id="resMsg" role="status" aria-live="polite"></p>
+      </form>
+    </div>
+    <div id="resOut" hidden>
+      <div class="res-bar"><p><b id="resName"></b></p><button type="button" class="btn" id="resPrint">Descargar o imprimir</button></div>
+      <div class="res-doc" id="resDoc"></div>
+    </div>
+  </div>
+</main>
+
+<footer class="foot">
+  <div class="container">
+    <div><a class="brand" href="/laboratorio/"><svg viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" rx="112" fill="#0C1A1D"/><g transform="translate(256 256) scale(1.32) translate(-256 -256)"><circle cx="256" cy="256" r="96" fill="#43C6A5" fill-opacity="0.2"/><circle cx="256" cy="256" r="150" fill="none" stroke="#43C6A5" stroke-width="24"/><path d="M202 199L256 260.5L310 199M256 260.5V323.5" fill="none" stroke="#E7EFED" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"/><circle cx="371.8" cy="183.8" r="28" fill="#7F9CFF"/></g></svg><span class="brand-t"><span>Yo<b>Cell</b>Therapy</span><small>Laboratorio</small></span></a><p>Laboratorio de análisis clínicos en construcción en San Buenaventura, Coahuila. Parte del universo YoCellTherapy.</p></div>
+    <div><h4>Laboratorio</h4><ul><li><a href="/laboratorio/#estudios">Estudios</a></li><li><a href="/laboratorio/#horarios">Horarios</a></li><li><a href="/laboratorio/resultados/">Consultar resultados</a></li></ul></div>
+    <div><h4>YoCellTherapy</h4><ul><li><a href="/">Sitio principal</a></li><li><a href="/la-celula-mexicana.html">La Célula Mexicana</a></li><li><a href="/contacto.html">Contacto</a></li></ul></div>
+  </div>
+  <div class="foot-bot"><div class="container"><span>© 2026 YoCellTherapy Laboratorio · San Buenaventura, Coahuila</span><span>Análisis clínicos</span></div></div>
+</footer>
+
+
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  // Menú móvil
+  $('burger').addEventListener('click', function () { var o = $('links').classList.toggle('open'); this.setAttribute('aria-expanded', o); });
+  $('links').addEventListener('click', function (e) { if (e.target.closest('a')) { $('links').classList.remove('open'); $('burger').setAttribute('aria-expanded', 'false'); } });
+  // Copiar correo
+  if ($('copyMail')) $('copyMail').addEventListener('click', function () {
+    var b = this, t = $('labMail').textContent;
+    if (navigator.clipboard) navigator.clipboard.writeText(t).then(function () { b.textContent = 'Copiado'; setTimeout(function () { b.textContent = 'Copiar'; }, 1600); });
+  });
+  // Aparición al hacer scroll
+  var els = document.querySelectorAll('.rise');
+  if ('IntersectionObserver' in window) { var io = new IntersectionObserver(function (es) { es.forEach(function (en) { if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); } }); }, { rootMargin: '0px 0px -8% 0px' }); els.forEach(function (el) { io.observe(el); }); }
+  else els.forEach(function (el) { el.classList.add('in'); });
+})();
+</script>
+<script src="/js/qrcode.js?v=1" defer></script>
+<script src="/js/lab-report.js?v=2" defer></script>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  var API = 'https://yocelltherapy-calidad.yairchaveze.workers.dev/pub/lab/resultado';
+  var $ = function (id) { return document.getElementById(id); }, data = null, clave = '';
+  var EST = { registrada: 'Tu orden está registrada. Aún no se toma o procesa la muestra.', en_proceso: 'Tu muestra está en proceso.', capturada: 'Tus resultados están en revisión por el responsable sanitario.' };
+  function go() {
+    var folio = $('fFolio').value.trim().toUpperCase(), cl = $('fClave').value.trim().toUpperCase(), msg = $('resMsg');
+    msg.className = 'res-msg';
+    if (!folio || !cl) { msg.textContent = 'Escribe tu folio y tu clave.'; msg.classList.add('err'); return; }
+    msg.textContent = 'Buscando...'; $('resGo').disabled = true; $('resOut').hidden = true;
+    fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ folio: folio, clave: cl }) })
+      .then(function (r) { return r.json().then(function (j) { return { s: r.status, j: j }; }); })
+      .then(function (r) {
+        $('resGo').disabled = false;
+        if (r.s === 401) { msg.textContent = 'Folio o clave incorrectos. Revisa tu recibo.'; msg.classList.add('err'); return; }
+        if (r.s !== 200) { msg.textContent = 'No pudimos consultar en este momento. Intenta más tarde.'; msg.classList.add('err'); return; }
+        if (r.j.estado !== 'validada') { msg.textContent = EST[r.j.estado] || 'Tus resultados aún no están listos.'; return; }
+        data = r.j; clave = cl; msg.textContent = '';
+        $('resName').textContent = data.paciente.nombre + ' · ' + data.orden.folio;
+        $('resDoc').innerHTML = YCTLabReport.render(data, { clave: cl });
+        $('resOut').hidden = false; $('resOut').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }).catch(function () { $('resGo').disabled = false; msg.textContent = 'Sin conexión. Intenta de nuevo.'; msg.classList.add('err'); });
+  }
+  $('resForm').addEventListener('submit', function (e) { e.preventDefault(); go(); });
+  $('resPrint').addEventListener('click', function () { if (data) YCTLabReport.print(data, { clave: clave }); });
+  var q = new URLSearchParams(location.search);
+  if (q.get('folio')) $('fFolio').value = q.get('folio');
+  if (q.get('clave')) $('fClave').value = q.get('clave');
+  if (q.get('folio') && q.get('clave')) { history.replaceState(null, '', location.pathname); go(); }
+});
+</script>
+</body>
+</html>

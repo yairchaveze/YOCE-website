@@ -19,7 +19,7 @@
     { t0: 10.2, a: 2.82, code: 'EGO', cap: '#F4ECEB', fill: '#EFD88A' }
   ];
   var BURST = []; (function () { var bs = 29, br = function () { bs = (bs * 16807) % 2147483647; return (bs - 1) / 2147483646; };
-    var cols = ['#FFFFFF', '#F4ECEB', '#E0574A', '#E0574A', '#F6B3A6', '#7F9CFF'];
+    var cols = ['#FFFFFF', '#E7EFED', '#43C6A5', '#43C6A5', '#9AE6D2', '#7F9CFF'];
     for (var i = 0; i < 110; i++) { var ling = br() < .22; BURST.push({ a: br() * 6.283, r0: 1.06 + br() * .07, travel: (ling ? .05 : .09) + br() * .22, len: .015 + br() * .045, w: .004 + br() * .005, delay: br() * .12, dur: ling ? 2.2 + br() * .8 : .9 + br() * .6, ling: ling, col: cols[Math.floor(br() * cols.length)] }); } })();
 
   function rbc(x, y, r, tilt, alpha, deep, acc) {
@@ -37,7 +37,7 @@
     ctx.restore();
   }
   function draw(t, still) {
-    var bg = css('--reel-bg'), ink = css('--reel-ink'), acc = css('--reel-accent'), deep = css('--reel-deep'), pop = css('--reel-pop');
+    var bg = css('--reel-bg'), ink = css('--reel-ink'), acc = css('--reel-accent'), deep = css('--reel-deep'), pop = css('--reel-pop'), rbcC = css('--reel-rbc') || '#B0283C', rbcL = css('--reel-rbc-light') || '#E0574A';
     ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
     var cx = W / 2, cy = H * .4, R = S * .23;
     // Retícula de cámara de Neubauer
@@ -54,7 +54,7 @@
       var rx = cx + Math.cos(p.a) * R, ry = cy + Math.sin(p.a) * R, px, py;
       if (t < 2.9) { var w = (1 - asm) * S * .03; px = p.sx * W + (rx - p.sx * W) * asm + Math.sin(t * 1.4 + p.j) * w; py = p.sy * H + (ry - p.sy * H) * asm + Math.cos(t * 1.1 + p.j) * w; }
       else { px = rx + p.dx * S * .6 * dis; py = ry + p.dy * S * .6 * dis; }
-      rbc(px, py, S * .016 * p.s * (t < 2.9 ? 1 - asm * .45 : 1), p.tilt + t * .3, pa, deep, acc);
+      rbc(px, py, S * .016 * p.s * (t < 2.9 ? 1 - asm * .45 : 1), p.tilt + t * .3, pa, rbcC, rbcL);
     });
     var ACT = 4.3, ka = t - ACT;
     var snap = ka < -.25 ? 0 : ka < 0 ? (ka + .25) / .25 : ka < .65 ? 1 : Math.max(0, 1 - (ka - .65) / 1.4);
@@ -80,7 +80,7 @@
       var ph = ka / 1.6;
       if (ph < 1) { ctx.strokeStyle = rgba(acc, .55 * (1 - ph)); ctx.lineWidth = S * .006; ctx.beginPath(); ctx.arc(cx, cy, R * (.4 + ph * 1.25), 0, 6.283); ctx.stroke(); }
       var f = ka < .06 ? ka / .06 : ka < .5 ? 1 - (ka - .06) / .44 : 0;
-      if (f > 0) { var fg = ctx.createRadialGradient(cx, cy, 0, cx, cy, R * 1.75); fg.addColorStop(0, 'rgba(255,255,255,' + (.75 * f) + ')'); fg.addColorStop(.45, rgba('#F7F2F1', .6 * f)); fg.addColorStop(1, rgba('#F7F2F1', 0)); ctx.fillStyle = fg; ctx.fillRect(0, 0, W, H); }
+      if (f > 0) { var fg = ctx.createRadialGradient(cx, cy, 0, cx, cy, R * 1.75); fg.addColorStop(0, 'rgba(255,255,255,' + (.75 * f) + ')'); fg.addColorStop(.45, rgba('#E7EFED', .6 * f)); fg.addColorStop(1, rgba('#E7EFED', 0)); ctx.fillStyle = fg; ctx.fillRect(0, 0, W, H); }
       ctx.lineCap = 'round';
       BURST.forEach(function (b) {
         var q = (ka - b.delay) / b.dur; if (q < 0 || q > 1) return;

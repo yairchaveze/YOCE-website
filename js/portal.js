@@ -13,7 +13,7 @@
     return fetch(API + path, { method: 'POST', headers: h, body: JSON.stringify(body || {}) })
       .then(function (r) { return r.json().then(function (j) { return { status: r.status, body: j }; }); });
   }
-  window.YCT = { call: function (p, b) { return call(p, b); }, expired: function () { expired(); } };
+  window.YCT = { call: function (p, b) { return call(p, b); }, expired: function () { expired(); }, profile: function () { return profile; } };
   function view(id) {
     [].forEach.call(document.querySelectorAll('#stage > section'), function (sec) { sec.hidden = sec.id !== id; });
     $('stage').scrollTop = 0; window.scrollTo(0, 0);
@@ -25,7 +25,7 @@
     $('hello').textContent = 'Hola, ' + p.name.split(' ')[0] + '.';
     document.querySelectorAll('.tile').forEach(function (b) { b.hidden = p.modules.indexOf(b.dataset.mod) < 0; });
     view('home');
-    ['administracion', 'asesorias'].forEach(function (k) { if (p.modules.indexOf(k) >= 0) document.querySelector('[data-state="' + k + '"]').classList.add('ok'); });
+    ['laboratorio', 'administracion', 'asesorias'].forEach(function (k) { if (p.modules.indexOf(k) >= 0) document.querySelector('[data-state="' + k + '"]').classList.add('ok'); });
     if (p.modules.indexOf('calidad') >= 0) {
       call('/qms/list').then(function (r) {
         if (r.status === 401) return expired();

@@ -9,7 +9,8 @@
 <link rel="icon" type="image/svg+xml" href="/yct-favicon.svg">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preload" href="fonts/bricolage-grotesque-latin-300-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/calidad.css?v=20261127e">
+<link rel="stylesheet" href="css/lab-report.css?v=1">
+<link rel="stylesheet" href="css/calidad.css?v=20261130a">
 </head>
 <body data-api="https://yocelltherapy-calidad.yairchaveze.workers.dev">
 <div class="app">
@@ -38,6 +39,7 @@
       <h1 class="hello" id="hello"></h1>
       <div class="tiles" id="tiles">
 <button type="button" class="tile" data-mod="calidad" hidden><span class="t-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6l1 2h3v16H5V5h3z"/><path d="M9 12l2 2 4-4"/></svg></span><span class="t-tx"><span class="t-name">Calidad</span><span class="t-desc">Manual, procedimientos y formatos vigentes</span></span><span class="t-state" data-state="calidad">En construcción</span></button>
+<button type="button" class="tile" data-mod="laboratorio" hidden><span class="t-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6M10 3v6.5L5.5 17a2.5 2.5 0 0 0 2.2 3.7h8.6a2.5 2.5 0 0 0 2.2-3.7L14 9.5V3"/><path d="M7.5 14h9"/></svg></span><span class="t-tx"><span class="t-name">Laboratorio</span><span class="t-desc">Recepción, muestras, captura, validación e informes</span></span><span class="t-state" data-state="laboratorio">Sistema</span></button>
 <button type="button" class="tile" data-mod="administracion" hidden><span class="t-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h4"/></svg></span><span class="t-tx"><span class="t-name">Administración</span><span class="t-desc">Facturas, contabilidad, precios y cotizaciones</span></span><span class="t-state" data-state="administracion">Facturación</span></button>
 <button type="button" class="tile" data-mod="asesorias" hidden><span class="t-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h9l5 5v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><path d="M14 3v5h5M8 13h8M8 17h5"/></svg></span><span class="t-tx"><span class="t-name">Asesorías</span><span class="t-desc">Protocolos de referencia y guía para nuevas implementaciones</span></span><span class="t-state" data-state="asesorias">Biblioteca</span></button>
 <button type="button" class="tile" data-mod="cultivo" hidden><span class="t-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3v6L4 18a2 2 0 0 0 2 3h12a2 2 0 0 0 2-3l-5-9V3"/><path d="M8 3h8M7 15h10"/></svg></span><span class="t-tx"><span class="t-name">Cultivo celular</span><span class="t-desc">Seguimiento de cultivos y bancos celulares</span></span><span class="t-state" data-state="cultivo">En construcción</span></button>
@@ -59,6 +61,80 @@
         <span></span>
       </header></td></tr></thead><tbody><tr><td><nav class="d-toc" id="dToc" aria-labelledby="tocT" hidden><h2 id="tocT">Índice</h2><ol id="tocList"></ol></nav><div class="d-body" id="dBody"></div></td></tr></tbody></table><footer class="d-foot"><span id="dCtl"></span><span>Página 1 de 1 al imprimir</span><span>yocelltherapy.com</span></footer></article><button type="button" class="toc-fab" id="tocFab" hidden>Índice</button>
   </section>
+    </section>
+
+<section class="mod" id="m-laboratorio" hidden>
+      <div class="m-top"><button type="button" class="back" data-home>Portal</button><h2>Laboratorio</h2><span class="pill ok" id="labRol"></span></div>
+      <div class="tabs" role="tablist" aria-label="Laboratorio">
+        <button type="button" role="tab" id="tb-rec" aria-controls="p-rec" aria-selected="true">Recepción</button>
+        <button type="button" role="tab" id="tb-wl" aria-controls="p-wl" aria-selected="false">Lista de trabajo</button>
+        <button type="button" role="tab" id="tb-ord" aria-controls="p-ord" aria-selected="false" hidden>Orden</button>
+      </div>
+
+      <div class="panel" role="tabpanel" id="p-rec" aria-labelledby="tb-rec">
+        <div class="rec">
+          <section class="rec-col">
+            <h3 class="sub-h">1. Paciente</h3>
+            <div class="toolbar"><label class="f-inline grow">Buscar <input type="search" id="pacQ" placeholder="Nombre, apellido o teléfono" autocomplete="off"></label><button type="button" class="btn btn--quiet" id="pacNew">Nuevo paciente</button></div>
+            <ul class="pac-list" id="pacList"></ul>
+            <form class="nf" id="pacForm" hidden novalidate>
+              <fieldset><legend>Datos del paciente</legend>
+                <label>Nombre(s)<input name="nombre" required autocomplete="off"></label>
+                <label>Apellido paterno<input name="ap" required autocomplete="off"></label>
+                <label>Apellido materno<input name="am" autocomplete="off"></label>
+                <label>Fecha de nacimiento<input name="nac" type="date" required></label>
+                <label>Sexo<select name="sexo"><option value="M">Masculino</option><option value="F">Femenino</option></select></label>
+                <label>Teléfono<input name="tel" type="tel" inputmode="tel" autocomplete="off"></label>
+                <label class="wide">Correo<input name="email" type="email" autocomplete="off"></label>
+                <label>Expediente <small>opcional</small><input name="expediente" autocomplete="off"></label>
+                <label class="wide">Calle y número<input name="calle" autocomplete="off"></label>
+                <label>Colonia<input name="colonia" autocomplete="off"></label>
+                <label>Municipio<input name="municipio" value="San Buenaventura"></label>
+                <label>Estado<input name="estado" value="Coahuila"></label>
+              </fieldset>
+              <div class="nf-act"><button class="btn" type="submit">Guardar paciente</button><button class="btn btn--quiet" type="button" id="pacCancel">Cancelar</button><span class="msg" id="pacMsg" role="status" aria-live="polite"></span></div>
+            </form>
+            <div class="pac-sel" id="pacSel" hidden></div>
+          </section>
+          <section class="rec-col">
+            <h3 class="sub-h">2. Orden de estudios</h3>
+            <form class="nf" id="ordForm" novalidate>
+              <fieldset><legend>Estudios</legend><div class="est-list full" id="estList"></div></fieldset>
+              <fieldset><legend>Datos de la orden</legend>
+                <label class="wide">Médico solicitante<input name="medico" placeholder="A quien corresponda" autocomplete="off"></label>
+                <label>Procedencia<select name="procedencia"><option>Externo</option><option>Consulta</option><option>Empresa</option><option>Domicilio</option></select></label>
+                <label>Ayuno<select name="ayuno"><option value="">No aplica</option><option>Sí, 8 h o más</option><option>No cumplió ayuno</option></select></label>
+                <label>Total a cobrar<input name="total" type="number" min="0" step="0.01" inputmode="decimal"></label>
+                <label>Método de pago<select name="metodoPago"><option>Efectivo</option><option>Transferencia</option><option>Tarjeta</option><option value="">Pendiente</option></select></label>
+                <label class="chk"><input type="checkbox" name="pagado" checked> Pagado</label>
+                <label class="chk"><input type="checkbox" name="urgente"> Urgente</label>
+                <label class="full">Notas<input name="notas" autocomplete="off"></label>
+              </fieldset>
+              <div class="nf-act"><button class="btn" type="submit" id="ordGo">Registrar orden</button><span class="msg" id="ordMsg" role="status" aria-live="polite"></span></div>
+            </form>
+            <div class="recibo" id="recibo" hidden></div>
+          </section>
+        </div>
+      </div>
+
+      <div class="panel" role="tabpanel" id="p-wl" aria-labelledby="tb-wl" hidden>
+        <div class="toolbar">
+          <label class="f-inline">Fecha <input type="date" id="wlDate"></label>
+          <label class="f-inline">Estado <select id="wlSt"><option value="">Todos</option><option value="registrada">Registrada</option><option value="en_proceso">Muestra tomada</option><option value="capturada">Por validar</option><option value="validada">Validada</option><option value="cancelada">Cancelada</option></select></label>
+          <label class="f-inline grow">Buscar <input type="search" id="wlQ" placeholder="Folio o paciente"></label>
+          <button type="button" class="btn btn--quiet" id="wlRefresh">Actualizar</button>
+        </div>
+        <div class="wl-sum" id="wlSum"></div>
+        <div class="tablewrap"><table class="ft"><thead><tr><th scope="col">Folio</th><th scope="col">Hora</th><th scope="col">Paciente</th><th scope="col">Estudios</th><th scope="col">Estado</th><th scope="col">Pago</th><th scope="col"><span class="visually-hidden">Acción</span></th></tr></thead><tbody id="wlRows"></tbody></table></div>
+        <p class="empty" id="wlEmpty" hidden>No hay órdenes con estos filtros.</p>
+      </div>
+
+      <div class="panel" role="tabpanel" id="p-ord" aria-labelledby="tb-ord" hidden>
+        <div class="ord-head" id="ordHead"></div>
+        <div class="ord-acts" id="ordActs"></div>
+        <form id="capForm" class="cap" novalidate></form>
+        <details class="howto" id="ordHist"><summary>Historial de la orden</summary><ol id="ordHistList"></ol></details>
+      </div>
     </section>
 
 <section class="mod" id="m-administracion" hidden>
@@ -223,8 +299,11 @@
   </main>
 </div>
 <style id="pageBoxes"></style>
-<script src="js/portal.js?v=20261127e" defer></script>
-<script src="js/admin.js?v=20261127e" defer></script>
-<script src="js/asesorias.js?v=20261127e" defer></script>
+<script src="js/qrcode.js?v=1" defer></script>
+<script src="js/lab-report.js?v=1" defer></script>
+<script src="js/portal.js?v=20261130a" defer></script>
+<script src="js/admin.js?v=20261130a" defer></script>
+<script src="js/portal-lab.js?v=1" defer></script>
+<script src="js/asesorias.js?v=20261130a" defer></script>
 </body>
 </html>

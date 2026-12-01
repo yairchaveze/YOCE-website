@@ -1,0 +1,53 @@
+/* Informe de resultados YCL-FMT-001 */
+.lab-report { --ink: #0C1A1D; --muted: #506267; --rule: #D3DDDB; --accent: #1F8A6E; --soft: #E3F3EE; position: relative; max-width: 216mm; margin: 0 auto; padding: 10mm; box-sizing: border-box; background: #fff; color: var(--ink); font: 9pt/1.4 "Hanken Grotesk", "Helvetica Neue", Arial, sans-serif; }
+.lab-report * { box-sizing: border-box; }
+.lab-report p, .lab-report dl, .lab-report dd, .lab-report h3 { margin: 0; max-width: none; }
+.lr-page { width: 100%; border-collapse: collapse; }
+.lr-page > thead > tr > td, .lr-page > tbody > tr > td, .lr-page > tfoot > tr > td { padding: 0; }
+.lr-head { display: flex; justify-content: space-between; align-items: center; padding-bottom: 3mm; margin-bottom: 4mm; border-bottom: 2.5px solid #43C6A5; }
+.lr-brand { display: flex; align-items: center; gap: 3mm; }
+.lr-brand .lr-logo { width: 15mm; height: 15mm; }
+.lr-mark { font: 400 17pt/1 "Bricolage Grotesque", "Helvetica Neue", Arial, sans-serif; letter-spacing: -.01em; }
+.lr-mark b { font-weight: 600; color: var(--accent); }
+.lr-sub { margin-top: 1.2mm !important; color: var(--accent); font: 600 7pt/1 "Bricolage Grotesque", Arial, sans-serif; letter-spacing: .38em; text-transform: uppercase; }
+.lr-title { text-align: right; }
+.lr-title p { font: 300 15pt/1.1 "Bricolage Grotesque", Arial, sans-serif; }
+.lr-title span { color: var(--muted); font-size: 7.5pt; }
+.lr-pat { display: flex; gap: 4mm; align-items: flex-start; padding: 3mm; border: 1px solid var(--rule); border-radius: 2mm; background: #FAFCFB; }
+.lr-pat dl { flex: 1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.6mm 4mm; }
+.lr-pat dl > div.w2 { grid-column: span 2; }
+.lr-pat dt, .lr-sign dt { color: var(--muted); font-size: 7pt; text-transform: uppercase; letter-spacing: .05em; }
+.lr-pat dd { font-size: 8.5pt; }
+.lr-qr { display: grid; justify-items: center; gap: 1mm; width: 20mm; flex-shrink: 0; }
+.lr-qr svg { width: 20mm; height: 20mm; }
+.lr-qr span { color: var(--muted); font-size: 6.5pt; text-align: center; }
+.lr-est { margin-top: 4mm; break-inside: auto; }
+.lr-est h3 { padding: 1.5mm 2.5mm; border-left: 3px solid #43C6A5; background: var(--soft); font: 600 10pt/1.2 "Hanken Grotesk", Arial, sans-serif; text-transform: uppercase; letter-spacing: .03em; }
+.lr-est table { width: 100%; margin-top: 1.5mm; border-collapse: collapse; }
+.lr-est th { padding: 1.2mm 1.5mm; border-bottom: 1px solid var(--ink); color: var(--muted); font-size: 7pt; font-weight: 600; text-align: left; text-transform: uppercase; letter-spacing: .04em; }
+.lr-est td { padding: 1.1mm 1.5mm; border-bottom: 1px solid #EEF2F1; vertical-align: top; font-variant-numeric: tabular-nums; }
+.lr-est tr { break-inside: avoid; }
+.lr-est .lr-v { font-weight: 600; text-align: right; min-width: 18mm; white-space: nowrap; }
+.lr-est th:nth-child(2) { text-align: right; }
+.lr-est .lr-f { width: 8mm; color: #B3261E; font-weight: 700; }
+.lr-est .lr-out td { background: #FFF6F5; }
+.lr-est .lr-si { color: var(--muted); white-space: nowrap; }
+.lr-est .lr-grp td { padding-top: 2mm; border-bottom: 0; color: var(--accent); font-size: 7.5pt; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; }
+.lr-meta { display: flex; flex-wrap: wrap; gap: 1mm 6mm; margin-top: 1.5mm !important; color: var(--muted); font-size: 7.5pt; }
+.lr-obs { margin-top: 1.5mm !important; font-size: 8pt; }
+.lr-sign { display: grid; grid-template-columns: 1fr 1fr; gap: 6mm; margin-top: 6mm; padding-top: 3mm; border-top: 1px solid var(--rule); break-inside: avoid; }
+.lr-sign dd { font-weight: 600; }
+.lr-sign dd.sm { font-weight: 400; color: var(--muted); font-size: 7.5pt; }
+.lr-notes { margin-top: 4mm; color: var(--muted); font-size: 7pt; break-inside: avoid; }
+.lr-notes p + p { margin-top: 1mm !important; }
+.lr-foot { display: flex; justify-content: space-between; gap: 4mm; margin-top: 4mm; padding-top: 2mm; border-top: 1px solid var(--rule); color: var(--muted); font-size: 7pt; }
+.lr-draft::before { content: "PRELIMINAR"; position: absolute; top: 45%; left: 50%; transform: translate(-50%, -50%) rotate(-28deg); color: rgba(179, 38, 30, .1); font: 700 64pt/1 Arial, sans-serif; letter-spacing: .1em; pointer-events: none; }
+#labReportPrint { display: none; }
+@media print {
+  body.printing-report > *:not(#labReportPrint) { display: none !important; }
+  body.printing-report #labReportPrint { display: block !important; }
+  body.printing-report { background: #fff !important; }
+  .lab-report { max-width: none; padding: 0; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .lr-page > thead { display: table-header-group; }
+  .lr-page > tfoot { display: table-footer-group; }
+}
