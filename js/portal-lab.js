@@ -121,6 +121,7 @@
     var box = document.getElementById('labReportPrint');
     if (!box) { box = document.createElement('div'); box.id = 'labReportPrint'; document.body.appendChild(box); }
     box.innerHTML = html;
+    var qms = document.getElementById('pageBoxes'); if (qms) qms.textContent = '';
     var st = document.getElementById('labReportPage');
     if (!st) { st = document.createElement('style'); st.id = 'labReportPage'; document.head.appendChild(st); }
     st.textContent = '@media print { ' + pageCss + ' }';
@@ -177,12 +178,10 @@
   }
   function reportData() { return { lab: LAB, orden: cur, paciente: { nombre: cur.paciente, nac: curPac.nac, sexo: curPac.sexo, expediente: curPac.expediente }, catalogo: CAT.filter(function (c) { return cur.estudios.indexOf(c.code) >= 0; }) }; }
   function renderOrd() {
-    var o = cur, p = curPac, editable = (o.estado === 'en_proceso' || o.estado === 'capturada' || o.estado === 'registrada') && can('ord/resultados');
+    var o = cur, p = curPac, editable = o.estado !== 'validada' && o.estado !== 'cancelada' && can('ord/resultados');
     $('ordHead').innerHTML = '<div><span class="kick">Orden ' + esc(o.folio) + (o.urgente ? ' · URGENTE' : '') + '</span><h3>' + esc(o.paciente) + '</h3><p>' + esc(R().edad(p.nac, o.fecha)) + ' · ' + (p.sexo === 'F' ? 'Femenino' : 'Masculino') + ' · Médico: ' + esc(o.medico) + ' · Registro ' + esc(R().dt(o.fecha)) + (o.toma ? ' · Toma ' + esc(R().dt(o.toma.fecha)) : '') + (o.ayuno ? ' · Ayuno: ' + esc(o.ayuno) : '') + '</p>' + (o.notas ? '<p class="note">Notas: ' + esc(o.notas) + '</p>' : '') + '</div><span class="pill st-' + esc(o.estado) + '">' + esc(ESTADO[o.estado]) + '</span>';
     var a = [];
     if (o.estado === 'registrada' && can('ord/muestra')) a.push('<button type="button" class="btn" data-a="muestra">Registrar toma de muestra</button>');
-    if (o.estado === 'capturada' && can('ord/validar')) a.push('<button type="button" class="btn" data-a="validar">Validar y liberar</button>');
-    if (o.estado === 'validada' && can('ord/desvalidar')) a.push('<button type="button" class="btn btn--quiet" data-a="desvalidar">Corregir (quitar validación)</button>');
     if (o.estado !== 'cancelada') a.push('<button type="button" class="btn ' + (o.estado === 'validada' ? '' : 'btn--quiet') + '" data-a="informe">' + (o.estado === 'validada' ? 'Imprimir informe' : 'Vista previa del informe') + '</button>');
     a.push('<button type="button" class="btn btn--quiet" data-a="recibo">Recibo</button><button type="button" class="btn btn--quiet" data-a="etiquetas">Etiquetas</button>');
     if (!o.pagado && can('ord/pago')) a.push('<button type="button" class="btn btn--quiet" data-a="pago">Marcar pagado</button>');
@@ -206,7 +205,11 @@
       '<datalist id="dl-color"><option>Amarillo</option><option>Amarillo claro</option><option>Amarillo intenso</option><option>Ámbar</option><option>Rojizo</option></datalist><datalist id="dl-aspecto"><option>Transparente</option><option>Ligeramente turbio</option><option>Turbio</option></datalist><datalist id="dl-uro"><option>Normal</option><option>Aumentado</option></datalist>' +
       ['epi', 'bact'].map(function (k) { return '<datalist id="dl-' + k + '"><option>Escasas</option><option>Moderadas</option><option>Abundantes</option></datalist>'; }).join('') +
       ['cil', 'cri', 'lev'].map(function (k) { return '<datalist id="dl-' + k + '"><option>No se observan</option><option>Escasos</option><option>Moderados</option><option>Abundantes</option></datalist>'; }).join('');
-    $('capForm').innerHTML = html + dls + (editable ? '<div class="nf-act"><button class="btn" type="submit">Guardar resultados</button><span class="msg" id="capMsg" role="status" aria-live="polite"></span></div>' : (o.estado === 'validada' ? '<p class="note">Resultados validados por ' + esc(o.validacion.nombre) + ' el ' + esc(R().dt(o.validacion.fecha)) + '. Para corregir, quita la validación.</p>' : ''));
+    var bottom = '';
+    if (editable) bottom += '<div class="nf-act"><button class="btn" type="submit">Guardar resultados</button><span class="msg" id="capMsg" role="status" aria-live="polite"></span></div>';
+    if (o.estado === 'capturada' && can('ord/validar')) bottom += '<div class="val-box"><div><span class="kick">Validación</span><p>Revisa los resultados guardados. Para liberarlos al paciente escribe tu contraseña.</p></div><label>Tu contraseña<input type="password" id="valPw" autocomplete="current-password"></label><button type="button" class="btn" data-v="validar">Validar y liberar</button><span class="msg" id="valMsg" role="status" aria-live="polite"></span></div>';
+    if (o.estado === 'validada') bottom += '<p class="note">Validado por ' + esc(o.validacion.nombre) + ' el ' + esc(R().dt(o.validacion.fecha)) + '.</p>' + (can('ord/desvalidar') ? '<details class="val-box fix"><summary>Corregir resultados (quitar validación)</summary><label>Motivo de la corrección<input id="fixWhy" autocomplete="off"></label><label>Tu contraseña<input type="password" id="fixPw" autocomplete="current-password"></label><button type="button" class="btn btn--quiet" data-v="desvalidar">Quitar validación</button><span class="msg" id="fixMsg" role="status" aria-live="polite"></span></details>' : '');
+    $('capForm').innerHTML = html + dls + bottom;
     $('ordHistList').innerHTML = (o.historial || []).map(function (h) { return '<li>' + esc(R().dt(h.t)) + ' · ' + esc(h.accion) + ' · ' + esc(h.u) + (h.motivo ? ' · ' + esc(h.motivo) : '') + '</li>'; }).join('');
   }
   $('capForm').addEventListener('input', function (e) {
@@ -215,6 +218,26 @@
     var pa = est.params.filter(function (x) { return x.k === parts[1]; })[0]; if (!pa) return;
     var cell = $('capForm').querySelector('[data-f="' + i.name + '"]'); if (cell) cell.textContent = i.value ? R().flag(pa, i.value, curPac.sexo) : '';
   });
+  $('capForm').addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-v]'); if (!b) return;
+    if (b.dataset.v === 'validar') {
+      var pw = $('valPw').value; if (!pw) { $('valMsg').textContent = 'Escribe tu contraseña.'; return; }
+      $('valMsg').textContent = 'Validando...';
+      call('/lab/ord/validar', { folio: cur.folio, password: pw }).then(function (r) {
+        if (r.status === 403) { $('valMsg').textContent = 'Contraseña incorrecta.'; return; }
+        if (r.status !== 200) { $('valMsg').textContent = 'Primero guarda los resultados.'; return; }
+        cur = r.body.orden; renderOrd(); $('ordActMsg').textContent = 'Validado. Ya puedes imprimir el informe y el paciente puede consultarlo.';
+      });
+    } else if (b.dataset.v === 'desvalidar') {
+      var why = $('fixWhy').value.trim(), pw2 = $('fixPw').value;
+      if (!why || !pw2) { $('fixMsg').textContent = 'Escribe el motivo y tu contraseña.'; return; }
+      call('/lab/ord/desvalidar', { folio: cur.folio, motivo: why, password: pw2 }).then(function (r) {
+        if (r.status === 403) { $('fixMsg').textContent = 'Contraseña incorrecta.'; return; }
+        if (r.status !== 200) { $('fixMsg').textContent = 'No se pudo.'; return; }
+        cur = r.body.orden; renderOrd(); $('ordActMsg').textContent = 'Validación retirada. Corrige, guarda y vuelve a validar.';
+      });
+    }
+  });
   $('capForm').addEventListener('submit', function (e) {
     e.preventDefault();
     var res = {};
@@ -222,7 +245,7 @@
     $('capMsg').textContent = 'Guardando...';
     call('/lab/ord/resultados', { folio: cur.folio, resultados: res }).then(function (r) {
       if (r.status !== 200) { $('capMsg').textContent = 'No se pudo guardar.'; return; }
-      cur = r.body.orden; renderOrd(); $('ordActMsg').textContent = 'Resultados guardados. ' + (ROL === 'responsable' ? 'Revisa y valida.' : 'Quedan pendientes de validación.');
+      cur = r.body.orden; renderOrd(); $('ordActMsg').textContent = 'Resultados guardados. ' + (ROL === 'responsable' ? 'Revisa y valida abajo con tu contraseña.' : 'Quedan pendientes de validación.'); var vb = $('valPw'); if (vb) { vb.scrollIntoView({ behavior: 'smooth', block: 'center' }); vb.focus({ preventScroll: true }); }
     });
   });
   $('ordActs').addEventListener('click', function (e) {
@@ -230,13 +253,7 @@
     var a = b.dataset.a, msg = $('ordActMsg');
     var after = function (r) { if (r.status === 200) { cur = r.body.orden; renderOrd(); } else msg.textContent = 'No se pudo completar la acción.'; };
     if (a === 'muestra') call('/lab/ord/muestra', { folio: cur.folio }).then(after);
-    else if (a === 'validar') {
-      if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = 'Confirmar validación'; return; }
-      call('/lab/ord/validar', { folio: cur.folio }).then(after);
-    } else if (a === 'desvalidar') {
-      var mot = window.prompt('Motivo de la corrección (queda en el historial):'); if (!mot) return;
-      call('/lab/ord/desvalidar', { folio: cur.folio, motivo: mot }).then(after);
-    } else if (a === 'cancelar') {
+    else if (a === 'cancelar') {
       if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = '¿Cancelar orden?'; return; }
       call('/lab/ord/cancelar', { folio: cur.folio, motivo: 'Cancelada en recepción' }).then(after);
     } else if (a === 'pago') call('/lab/ord/pago', { folio: cur.folio, pagado: true, total: cur.total, metodoPago: cur.metodoPago || 'Efectivo' }).then(after);

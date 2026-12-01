@@ -71,8 +71,8 @@
       '<div class="w2"><dt>Médico</dt><dd>' + esc(o.medico) + '</dd></div><div><dt>Procedencia</dt><dd>' + esc(o.procedencia) + '</dd></div>' +
       '<div><dt>Registro</dt><dd>' + dt(o.fecha) + '</dd></div><div><dt>Toma de muestra</dt><dd>' + dt(o.toma && o.toma.fecha) + '</dd></div><div><dt>Fecha del informe</dt><dd>' + dt(fechaInforme) + '</dd></div>' +
       '</dl>' + qr + '</section>';
-    var sign = '<section class="lr-sign"><div><dt>Químico analista</dt><dd>' + esc(o.captura ? o.captura.nombre : '—') + '</dd><dd class="sm">Captura: ' + dt(o.captura && o.captura.fecha) + '</dd></div>' +
-      '<div><dt>Responsable sanitario</dt><dd>' + esc(lab.responsable) + '</dd><dd class="sm">Cédula profesional ' + esc(lab.cedula) + '</dd><dd class="sm">' + (o.validacion ? 'Validó: ' + dt(o.validacion.fecha) : '<b>Resultado preliminar, sin validar</b>') + '</dd></div></section>';
+    var sign = '<section class="lr-sign"><div><div class="lr-firma-sp"></div><dt>Químico analista</dt><dd>' + esc(o.captura ? o.captura.nombre : '—') + '</dd><dd class="sm">Captura: ' + dt(o.captura && o.captura.fecha) + '</dd></div>' +
+      '<div>' + (o.validacion && lab.firma ? '<img class="lr-firma" alt="Firma del responsable sanitario" src="' + esc(lab.firma) + '">' : '<div class="lr-firma-sp"></div>') + '<dt>Responsable sanitario</dt><dd>' + esc(lab.responsable) + '</dd><dd class="sm">Cédula profesional ' + esc(lab.cedula) + '</dd><dd class="sm">' + (o.validacion ? 'Validó: ' + dt(o.validacion.fecha) : '<b>Resultado preliminar, sin validar</b>') + '</dd></div></section>';
     var notes = '<section class="lr-notes"><p><b>Notas:</b> A = Alto · B = Bajo · CA = Crítico alto · CB = Crítico bajo · * = Diferente al valor esperado. Valores de referencia para adultos. Unidades internacionales (SI) como referencia.</p><p>Los resultados deben ser interpretados por su médico. Este informe no debe reproducirse parcialmente sin autorización del laboratorio. Información confidencial.</p></section>';
     var foot = '<footer class="lr-foot"><span>' + esc(lab.formato) + ', versión ' + esc(lab.version) + '</span><span>' + esc(lab.nombre) + ' · ' + esc(lab.contacto) + '</span></footer>';
     return '<article class="lab-report' + (o.validacion ? '' : ' lr-draft') + '"><table class="lr-page"><thead><tr><td>' + head + '</td></tr></thead><tbody><tr><td>' + pat + sections + sign + notes + '</td></tr></tbody><tfoot><tr><td>' + foot + '</td></tr></tfoot></table></article>';
@@ -82,6 +82,7 @@
     var box = document.getElementById('labReportPrint');
     if (!box) { box = document.createElement('div'); box.id = 'labReportPrint'; document.body.appendChild(box); }
     box.innerHTML = render(data, opts);
+    var qms = document.getElementById('pageBoxes'); if (qms) qms.textContent = '';
     var st = document.getElementById('labReportPage');
     if (!st) { st = document.createElement('style'); st.id = 'labReportPage'; document.head.appendChild(st); }
     st.textContent = '@media print { @page { size: letter; margin: 12mm 12mm 14mm; @bottom-center { content: "Página " counter(page) " de " counter(pages); font: 8pt sans-serif; color: #506267; } } }';

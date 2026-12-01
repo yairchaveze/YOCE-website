@@ -37,6 +37,11 @@
 .lr-obs { margin-top: 1.5mm !important; font-size: 8pt; }
 .lr-sign { display: grid; grid-template-columns: 1fr 1fr; gap: 6mm; margin-top: 6mm; padding-top: 3mm; border-top: 1px solid var(--rule); break-inside: avoid; }
 .lr-sign dd { font-weight: 600; }
+.lr-sign > div { display: flex; flex-direction: column; justify-content: flex-end; }
+.lr-firma { display: block; height: 24mm; width: auto; max-width: 60mm; margin: 0 0 -2mm 2mm; object-fit: contain; }
+.lr-firma-sp { height: 22mm; }
+.lab-report .lr-notes p, .lab-report .lr-obs, .lab-report .lr-meta { max-width: none !important; }
+.lr-sign dt { padding-top: 1.5mm; border-top: 1px solid var(--ink); }
 .lr-sign dd.sm { font-weight: 400; color: var(--muted); font-size: 7.5pt; }
 .lr-notes { margin-top: 4mm; color: var(--muted); font-size: 7pt; break-inside: avoid; }
 .lr-notes p + p { margin-top: 1mm !important; }
