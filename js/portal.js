@@ -13,7 +13,7 @@
     return fetch(API + path, { method: 'POST', headers: h, body: JSON.stringify(body || {}) })
       .then(function (r) { return r.json().then(function (j) { return { status: r.status, body: j }; }); });
   }
-  window.YCT = { call: function (p, b) { return call(p, b); }, expired: function () { expired(); }, profile: function () { return profile; } };
+  window.YCT = { call: function (p, b) { return call(p, b); }, expired: function () { expired(); }, profile: function () { return profile; }, setSession: function (t, p) { token = t; profile = p; store.set({ token: t, profile: p }); } };
   function view(id) {
     [].forEach.call(document.querySelectorAll('#stage > section'), function (sec) { sec.hidden = sec.id !== id; });
     $('stage').scrollTop = 0; window.scrollTo(0, 0);
@@ -23,7 +23,7 @@
     token = t; profile = p; store.set({ token: t, profile: p });
     $('who').hidden = false; $('whoName').textContent = p.name.split(' ')[0];
     $('hello').textContent = 'Hola, ' + p.name.split(' ')[0] + '.';
-    document.querySelectorAll('.tile').forEach(function (b) { b.hidden = p.modules.indexOf(b.dataset.mod) < 0; });
+    document.querySelectorAll('.tile').forEach(function (b) { b.hidden = b.dataset.mod === 'usuarios' ? !p.admin : p.modules.indexOf(b.dataset.mod) < 0; });
     view('home');
     ['laboratorio', 'administracion', 'asesorias'].forEach(function (k) { if (p.modules.indexOf(k) >= 0) document.querySelector('[data-state="' + k + '"]').classList.add('ok'); });
     if (p.modules.indexOf('calidad') >= 0) {

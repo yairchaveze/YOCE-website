@@ -10,14 +10,14 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preload" href="fonts/bricolage-grotesque-latin-300-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/lab-report.css?v=1">
-<link rel="stylesheet" href="css/calidad.css?v=20261130a">
+<link rel="stylesheet" href="css/calidad.css?v=20261130b">
 </head>
 <body data-api="https://yocelltherapy-calidad.yairchaveze.workers.dev">
 <div class="app">
   <header class="bar">
     <a class="brand" href="/"><svg viewBox="0 0 512 512" aria-hidden="true"><defs><radialGradient id="qg"><stop offset="0" stop-color="#7F9CFF" stop-opacity=".55"/><stop offset="1" stop-color="#7F9CFF" stop-opacity="0"/></radialGradient></defs><g transform="translate(256 256) scale(1.55) translate(-256 -256)"><circle cx="256" cy="256" r="96" fill="#43C6A5" fill-opacity="0.17"/><circle cx="256" cy="256" r="150" fill="none" stroke="#43C6A5" stroke-width="24"/><path d="M202 199L256 260.5L310 199M256 260.5V323.5" fill="none" stroke="#0C1A1D" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"/><circle cx="371.8" cy="183.8" r="52" fill="url(#qg)"/><circle cx="371.8" cy="183.8" r="28" fill="#7F9CFF"/></g></svg><span>Yo<b>Cell</b>Therapy</span></a>
     <span class="bar-t">Portal del personal</span>
-    <div class="who" id="who" hidden><span id="whoName"></span><button type="button" class="out" id="logout">Salir</button></div>
+    <div class="who" id="who" hidden><span id="whoName"></span><button type="button" class="out" id="myPw">Contraseña</button><button type="button" class="out" id="logout">Salir</button></div>
   </header>
 
   <main class="stage" id="stage">
@@ -44,6 +44,7 @@
 <button type="button" class="tile" data-mod="asesorias" hidden><span class="t-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h9l5 5v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><path d="M14 3v5h5M8 13h8M8 17h5"/></svg></span><span class="t-tx"><span class="t-name">Asesorías</span><span class="t-desc">Protocolos de referencia y guía para nuevas implementaciones</span></span><span class="t-state" data-state="asesorias">Biblioteca</span></button>
 <button type="button" class="tile" data-mod="cultivo" hidden><span class="t-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3v6L4 18a2 2 0 0 0 2 3h12a2 2 0 0 0 2-3l-5-9V3"/><path d="M8 3h8M7 15h10"/></svg></span><span class="t-tx"><span class="t-name">Cultivo celular</span><span class="t-desc">Seguimiento de cultivos y bancos celulares</span></span><span class="t-state" data-state="cultivo">En construcción</span></button>
 <button type="button" class="tile" data-mod="qc" hidden><span class="t-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></span><span class="t-tx"><span class="t-name">QC CAR-T y terapia celular</span><span class="t-desc">Control de calidad y liberación de lotes</span></span><span class="t-state" data-state="qc">En construcción</span></button>
+<button type="button" class="tile" data-mod="usuarios" hidden><span class="t-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M17 11h5M19.5 8.5v5"/></svg></span><span class="t-tx"><span class="t-name">Administrar portal</span><span class="t-desc">Usuarios, contraseñas y qué puede ver cada quien</span></span><span class="t-state ok" data-state="usuarios">Admin</span></button>
       </div>
     </section>
 
@@ -294,16 +295,47 @@
       </div>
     </section>
 
+<section class="mod" id="m-usuarios" hidden>
+      <div class="m-top"><button type="button" class="back" data-home>Portal</button><h2>Administrar portal</h2></div>
+      <div class="toolbar"><button type="button" class="btn" id="uNew">Nuevo usuario</button><span class="msg" id="uMsg" role="status" aria-live="polite"></span></div>
+      <form class="nf" id="uForm" hidden novalidate>
+        <fieldset><legend id="uLegend">Nuevo usuario</legend>
+          <label>Usuario <small>para entrar, sin espacios</small><input name="user" autocapitalize="none" spellcheck="false" autocomplete="off" required></label>
+          <label class="wide">Nombre completo<input name="name" autocomplete="off" required></label>
+          <label>Puesto<input name="role" placeholder="Recepción, químico..." autocomplete="off"></label>
+          <label class="wide">Contraseña <small id="uPwHint">mínimo 8 caracteres</small><input name="password" type="text" autocomplete="new-password" spellcheck="false"></label>
+          <div class="full"><p class="f-lbl">Qué puede ver</p><div class="mod-grid"><label class="est"><input type="checkbox" name="mod" value="calidad"><span><b>Calidad</b></span></label><label class="est"><input type="checkbox" name="mod" value="laboratorio"><span><b>Laboratorio</b></span></label><label class="est"><input type="checkbox" name="mod" value="administracion"><span><b>Administración</b></span></label><label class="est"><input type="checkbox" name="mod" value="asesorias"><span><b>Asesorías</b></span></label><label class="est"><input type="checkbox" name="mod" value="cultivo"><span><b>Cultivo celular</b></span></label><label class="est"><input type="checkbox" name="mod" value="qc"><span><b>QC CAR-T y terapia celular</b></span></label></div></div>
+          <label id="uLabRole" hidden>Rol en el laboratorio<select name="labRole"><option value="recepcion">Recepción</option><option value="quimico">Químico analista</option><option value="responsable">Responsable sanitario</option></select></label>
+          <label class="chk"><input type="checkbox" name="admin"> Administrador del portal <small>(puede crear usuarios y dar accesos)</small></label>
+          <label class="chk"><input type="checkbox" name="active" checked> Activo</label>
+        </fieldset>
+        <div class="nf-act"><button class="btn" type="submit">Guardar</button><button class="btn btn--quiet" type="button" id="uCancel">Cancelar</button><button type="button" class="btn btn--quiet" id="uGen">Generar contraseña</button></div>
+      </form>
+      <div class="tablewrap"><table class="ft"><thead><tr><th scope="col">Usuario</th><th scope="col">Nombre y puesto</th><th scope="col">Acceso</th><th scope="col">Estado</th><th scope="col"><span class="visually-hidden">Acciones</span></th></tr></thead><tbody id="uRows"></tbody></table></div>
+      <p class="note">Al cambiar la contraseña de alguien o desactivarlo, su sesión abierta se cierra. Las contraseñas no se pueden consultar después: si alguien la olvida, asígnale una nueva.</p>
+    </section>
+
 <section class="mod" id="m-cultivo" hidden><div class="m-top"><button type="button" class="back" data-home>Portal</button><h2>Cultivo celular</h2></div><div class="soon"><p class="soon-h">En construcción</p><p>Lo que tendrá este módulo:</p><ul><li>Registro de cultivos, pases y viabilidad</li><li>Bancos celulares y su inventario</li><li>Cálculos de siembra y expansión</li></ul></div></section>
 <section class="mod" id="m-qc" hidden><div class="m-top"><button type="button" class="back" data-home>Portal</button><h2>QC CAR-T y terapia celular</h2></div><div class="soon"><p class="soon-h">En construcción</p><p>Lo que tendrá este módulo:</p><ul><li>Pruebas de liberación por lote</li><li>Registro de resultados contra especificaciones</li><li>Certificado de análisis</li></ul></div></section>
   </main>
 </div>
+<div class="pw-dlg" id="pwDlg" hidden role="dialog" aria-modal="true" aria-labelledby="pwT">
+  <form class="card" id="pwForm" novalidate>
+    <h1 id="pwT" style="font-size:var(--text-xl)">Cambiar mi contraseña</h1>
+    <label for="pwA">Contraseña actual</label><input id="pwA" type="password" autocomplete="current-password">
+    <label for="pwN">Nueva contraseña <span style="font-size:var(--text-xs)">(mínimo 8)</span></label><input id="pwN" type="password" autocomplete="new-password">
+    <label for="pwN2">Repite la nueva</label><input id="pwN2" type="password" autocomplete="new-password">
+    <button class="btn" type="submit">Guardar</button><button class="btn btn--quiet" type="button" id="pwCancel" style="margin-top:0">Cancelar</button>
+    <p class="msg" id="pwMsg" role="status" aria-live="polite"></p>
+  </form>
+</div>
 <style id="pageBoxes"></style>
 <script src="js/qrcode.js?v=1" defer></script>
 <script src="js/lab-report.js?v=1" defer></script>
-<script src="js/portal.js?v=20261130a" defer></script>
-<script src="js/admin.js?v=20261130a" defer></script>
+<script src="js/portal.js?v=20261130b" defer></script>
+<script src="js/admin.js?v=20261130b" defer></script>
 <script src="js/portal-lab.js?v=1" defer></script>
-<script src="js/asesorias.js?v=20261130a" defer></script>
+<script src="js/portal-users.js?v=1" defer></script>
+<script src="js/asesorias.js?v=20261130b" defer></script>
 </body>
 </html>
