@@ -63,6 +63,8 @@
         <div class="f"><label for="rec">Recolección</label><select id="rec"><option value="1">Primera</option><option value="2">Segunda</option><option value="3">Tercera</option></select></div>
       </div>
       <label class="check"><input type="checkbox" id="plerixafor"> Se administró plerixafor</label>
+      <div class="fields" id="plxWrap" hidden><div class="f"><label for="plx_dosis">Dosis de plerixafor <span>mg/kg</span></label><input id="plx_dosis" type="number" inputmode="decimal" min="0.05" max="0.5" step="0.01" value="0.24"></div>
+        <p class="note" style="grid-column:span 2;align-self:center">El modelo usa solo <b>si se aplicó o no</b>; la dosis no cambia el cálculo y aparece solo en el reporte. 0.24 mg/kg es la dosis de la ficha técnica (0.16 mg/kg si la depuración de creatinina es ≤50 mL/min). En la base, entre 0.12 y 0.24 mg/kg la eficiencia de colecta fue igual.</p></div>
       <p class="note" id="metaNote">Elige el tipo de trasplante para ver la meta.</p>
     </fieldset>
 
@@ -153,6 +155,8 @@
     <li>Es una herramienta de apoyo para planear la aféresis. No sustituye el juicio clínico ni los protocolos de tu unidad.</li>
     <li>Se entrenó con aféresis de un solo centro (HU-UANL), con Spectra Optia y kit IDL. Con otro equipo o kit no está validado.</li>
     <li>La recomendación busca la meta con 90% de probabilidad. Aun así, 1 de cada 10 cosechas puede quedar por debajo del P10: confirma siempre la cuenta de CD34+ del producto en el laboratorio.</li>
+    <li>Tiempo: se marca cuando pasa de 300 min (unas 5 h). Las aféresis de gran volumen de hasta ~5 h suelen tolerarse bien, pero la exposición a citrato aumenta con el tiempo; más allá, vigilar de cerca.</li>
+    <li>Volemia: usa la VST del Optia. Si no la tienes, se calcula con Nadler, la misma fórmula del Optia; si no coinciden, revisa el peso y la talla capturados en el equipo.</li>
     <li>Metas: alogénico y haploidéntico 5 a 10 ×10⁶/kg (más de 10 es decisión médica, p. ej. para criopreservar); autólogo mínimo 2 y preferible ≥4 ×10⁶/kg.</li>
   </ul>
 </section>
@@ -168,6 +172,7 @@
     <div><dt>Prueba 2026</dt><dd>Alo/haplo: error ±1.8 ×10⁶/kg, 76% dentro de ±20%. Autólogo: ±1.3 ×10⁶/kg</dd></div>
     <div><dt>Volemias</dt><dd>1 a 7</dd></div>
     <div><dt>Versión</dt><dd>v6.0, diciembre 2026</dd></div>
+    <div><dt>Referencias</dt><dd>Nadler SB et al. Surgery 1962;51:224-32 (volemia). Bojanić I et al. Large volume leukapheresis: efficacy and safety of processing patient's total blood volume six times (2011). Blood Transfus 2017;15:85-92 (LVL de hasta 5 h). ASFA Clinical Applications Committee: calcio y electrolitos en leucocitaféresis (2025). Ficha técnica de plerixafor (FDA/EMA).</dd></div>
   </dl>
   <div class="hist">
     <details><summary>v6.0 <span>diciembre 2026, n=862, prueba 2026</span></summary><p>Nuevo enfoque: el modelo predice la dosis de CD34+ (la meta real) y no las volemias que se hicieron antes. Se quitan las variables que solo se conocen después de la aféresis (volumen de cosecha y velocidad final) y la edad; el ajuste es por peso. Intervalo P10 a P90 y cálculo de volemias para asegurar la meta con 90% de probabilidad. Se agregan trasplante autólogo y diagnóstico.</p></details>
@@ -249,7 +254,7 @@
   }
   function notes(e){
     var a = auto();
-    $('dxWrap').hidden = !a; $('fsRec').hidden = a; $('repRecWrap').hidden = a;
+    $('dxWrap').hidden = !a; $('plxWrap').hidden = !$('plerixafor').checked; $('fsRec').hidden = a; $('repRecWrap').hidden = a;
     $('lgDon').textContent = a ? 'Paciente' : 'Donador';
     $('lbRepDon').textContent = a ? 'Folio o iniciales del paciente' : 'Folio o iniciales del donador';
     var t = radio('tipo');
@@ -279,7 +284,7 @@
     var msg = $('calcMsg'), bad = [], b = {};
     b.tipo = radio('tipo'); b.acceso = radio('acceso') === '1';
     if (!b.tipo || !radio('acceso')) { msg.textContent = 'Elige el tipo de trasplante y el acceso vascular.'; document.querySelector('input[name=' + (b.tipo ? 'acceso' : 'tipo') + ']').focus(); return; }
-    b.dx_grupo = auto() ? $('dx').value : null; b.rec = +$('rec').value; b.plerixafor = $('plerixafor').checked;
+    b.dx_grupo = auto() ? $('dx').value : null; b.rec = +$('rec').value; b.plerixafor = $('plerixafor').checked; b.plx_dosis = b.plerixafor ? parseFloat($('plx_dosis').value) || null : null;
     var req = auto() ? REQ : REQ.concat(['peso_rec']);
     req.concat(OPT).forEach(function(k){
       var el = $(k), s = el.value.trim(), v = parseFloat(s), opt = OPT.indexOf(k) >= 0;
@@ -352,7 +357,7 @@
     $('sRange').textContent = fmt(p.p10, 1) + ' a ' + fmt(p.p90, 1);
     $('sBlood').textContent = fmt(last.volemia * p.v, 0) + ' mL';
     var t = timeOf(p.v); $('sTime').textContent = timeTxt(t); $('sTimeRow').classList.toggle('over', t > TMAX);
-    $('sTimeWarn').hidden = t <= TMAX; $('sTimeWarn').textContent = 'Pasa de ' + TMAX + ' min (≈' + fmt(vAtMax(), 1) + ' volemias en 300 min): las guías permiten seguir, pero hay que vigilar al paciente por más síntomas asociados a la recolección.';
+    $('sTimeWarn').hidden = t <= TMAX; $('sTimeWarn').textContent = 'Pasa de ' + TMAX + ' min (≈' + fmt(vAtMax(), 1) + ' volemias en 300 min). Se puede seguir, pero a más tiempo más citrato: vigilar síntomas asociados a la recolección (hipocalcemia).';
     var j = judge(p); $('sBadge').className = 'badge ' + j[0]; $('sBadge').textContent = j[1];
     $('rChart').innerHTML = chart(p.v, true);
   }
@@ -395,7 +400,7 @@
     $('rpTab').innerHTML = vs.map(function(v){ var q = at(v), k = judge(q), mark = v === last.V ? ' class="rec"' : v === p.v ? ' class="plan"' : '';
       return '<tr' + mark + '><td>' + fmt(v, 1) + (v === last.V ? ' ★' : '') + '</td><td>' + fmt(q.p10, 1) + '</td><td><b>' + fmt(q.p50, 1) + '</b></td><td>' + fmt(q.p90, 1) + '</td><td>' + esc(k[1]) + '</td></tr>'; }).join('');
     $('rpChart').innerHTML = chart(p.v, false);
-    var data = dd('Tipo de trasplante', TIPO[last.tipo]) + (a ? dd('Diagnóstico', DX[last.dx_grupo]) : '') + dd('Acceso vascular', last.acceso ? 'Catéter' : 'Punción venosa') + dd('Recolección', ['', 'Primera', 'Segunda', 'Tercera'][last.rec]) + dd('Plerixafor', last.plerixafor ? 'Sí' : 'No') +
+    var data = dd('Tipo de trasplante', TIPO[last.tipo]) + (a ? dd('Diagnóstico', DX[last.dx_grupo]) : '') + dd('Acceso vascular', last.acceso ? 'Catéter' : 'Punción venosa') + dd('Recolección', ['', 'Primera', 'Segunda', 'Tercera'][last.rec]) + dd('Plerixafor', last.plerixafor ? 'Sí' + (last.plx_dosis ? ', ' + fmt(last.plx_dosis, 2) + ' mg/kg (' + fmt(last.plx_dosis * last.peso_don, 1) + ' mg)' : '') : 'No') +
       dd('CD34+ precuenta', fmt(last.cd34, 1) + ' /µL') + dd(a ? 'Peso del paciente' : 'Peso del donador', fmt(last.peso_don, 1) + ' kg') + (last.talla ? dd('Talla', last.talla + ' m') : '') + dd('Volemia', fmt(last.volemia, 0) + ' mL (' + fmt(last.volemia / last.peso_don, 0) + ' mL/kg)') + (a ? '' : dd('Peso del receptor', fmt(last.peso_rec, 1) + ' kg'));
     [['wbc', 'WBC', 'k/µL', 2], ['hto', 'Hematocrito', '%', 1], ['plt', 'Plaquetas', 'k/µL', 0], ['linf', 'Linfocitos', '%', 1], ['mono', 'Monocitos', '%', 1], ['mnc_pct', 'MNC (linf. + mono.)', '%', 1], ['vel_ini', 'Velocidad inicial', 'mL/min', 0]].forEach(function(f){ data += dd(f[1], last[f[0]] == null ? 'No capturado' : fmt(last[f[0]], f[3]) + ' ' + f[2]); });
     $('rpData').innerHTML = data;
@@ -404,8 +409,8 @@
     else if (a) txt = 'Con ' + fmt(last.V, 1) + ' volemias se espera una dosis de ' + fmt(last.p50, 1) + ' ×10⁶ CD34+/kg (P10 ' + fmt(last.p10, 1) + ' a P90 ' + fmt(last.p90, 1) + '). ' + (last.estado === 'preferible' ? 'Con 90% de probabilidad se alcanza el preferible de ≥4 ×10⁶/kg.' : 'Con 90% de probabilidad se alcanza el mínimo de 2 ×10⁶/kg; el preferible de ≥4 no es alcanzable en una sola recolección.');
     else txt = 'Con ' + fmt(last.V, 1) + ' volemias se espera una dosis de ' + fmt(last.p50, 1) + ' ×10⁶ CD34+/kg del receptor (P10 ' + fmt(last.p10, 1) + ' a P90 ' + fmt(last.p90, 1) + '), con 90% de probabilidad de alcanzar ≥5 ×10⁶/kg.' + (last.aviso_max ? ' Existe posibilidad de superar 10 ×10⁶/kg; procesar más volemias es decisión médica.' : '');
     if (Math.abs(p.v - (last.V || 0)) > 0.05 && last.V != null) txt += ' El escenario revisado (' + fmt(p.v, 1) + ' volemias) da ' + fmt(p.p50, 1) + ' ×10⁶/kg esperado (' + fmt(p.p10, 1) + ' a ' + fmt(p.p90, 1) + ').';
-    if (t > TMAX) txt += ' El tiempo estimado (' + t + ' min) pasa de los 300 min que recomiendan las guías (≈' + fmt(vAtMax(), 1) + ' volemias en 300 min); si se continúa, vigilar al paciente por síntomas asociados a la recolección.';
-    else if (last.V != null && timeOf(last.V) > TMAX) txt += ' Nota: las volemias recomendadas tomarían ' + timeOf(last.V) + ' min, más de los 300 min que recomiendan las guías; vigilar síntomas si se procesan.';
+    if (t > TMAX) txt += ' El tiempo estimado (' + t + ' min) pasa de 300 min (≈' + fmt(vAtMax(), 1) + ' volemias en 300 min); a más tiempo, más exposición a citrato: si se continúa, vigilar síntomas asociados a la recolección.';
+    else if (last.V != null && timeOf(last.V) > TMAX) txt += ' Nota: las volemias recomendadas tomarían ' + timeOf(last.V) + ' min, más de 300 min; vigilar síntomas si se procesan.';
     $('rpInt').textContent = txt;
     $('rpWhy').textContent = why();
     window.print();
