@@ -43,23 +43,12 @@
   </dl>
 </section>
 
-<section class="tool locked" id="predictor" aria-labelledby="t-tool">
+<section class="tool" id="predictor" aria-labelledby="t-tool">
   <div class="tool-intro">
     <h2 id="t-tool">Calcular</h2>
     <p>Captura los datos del día de la aféresis. El cálculo se hace en un servidor privado de YoCellTherapy; no se guarda ningún dato.</p>
   </div>
 
-  <div class="lock">
-    <div>
-      <h3>Acceso con código</h3>
-      <p>Para obtener un código, escribe a Yair Omar Chávez-Estrada.</p>
-    </div>
-    <form id="lockForm" novalidate>
-      <label for="code">Código de acceso</label>
-      <div class="row"><input id="code" type="password" autocomplete="off" required><button class="btn" type="submit">Entrar</button></div>
-      <p class="msg" id="lockMsg" role="status" aria-live="polite"></p>
-    </form>
-  </div>
 
   <form class="calc" id="calc" novalidate>
     <fieldset>
@@ -235,7 +224,6 @@
   // URL del servidor privado (Cloudflare Worker)
   var API = document.body.dataset.api || '';
   var tool = document.getElementById('predictor');
-  var code = '';
   var $ = function(id){ return document.getElementById(id); };
   var fmt = function(n, d){ return n.toLocaleString('es-MX', { minimumFractionDigits: d, maximumFractionDigits: d }); };
   var esc = function(t){ return String(t).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); };
@@ -244,19 +232,6 @@
     return fetch(API + path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
       .then(function(r){ return r.json().then(function(j){ return { status: r.status, body: j }; }); });
   }
-
-  // acceso
-  $('lockForm').addEventListener('submit', function(e){
-    e.preventDefault();
-    var v = $('code').value.trim(), msg = $('lockMsg');
-    if (!v) { msg.textContent = 'Escribe tu código.'; return; }
-    if (!API) { msg.textContent = 'El servidor del predictor aún se está configurando.'; return; }
-    msg.textContent = 'Verificando...';
-    post('/check', { code: v }).then(function(r){
-      if (r.status === 200) { code = v; msg.textContent = ''; tool.classList.remove('locked'); document.querySelector('input[name=acceso]').focus(); }
-      else { msg.textContent = 'Código incorrecto. Inténtalo de nuevo.'; $('code').value = ''; $('code').focus(); }
-    }).catch(function(){ msg.textContent = 'No se pudo conectar. Revisa tu conexión e inténtalo de nuevo.'; });
-  });
 
   // notas que dependen de los datos
   function notes(){
@@ -292,7 +267,7 @@
   // cálculo
   $('calc').addEventListener('submit', function(e){
     e.preventDefault();
-    var msg = $('calcMsg'), bad = [], body = { code: code };
+    var msg = $('calcMsg'), bad = [], body = {};
     body.acceso = radio('acceso'); body.tipo = radio('tipo'); body.plerixafor = $('plerixafor').checked;
     if (!body.acceso || !body.tipo) { msg.textContent = 'Elige el tipo de acceso y el tipo de donador.'; document.querySelector('input[name=' + (body.acceso ? 'tipo' : 'acceso') + ']').focus(); return; }
     NUM.forEach(function(f){
@@ -303,7 +278,6 @@
     if (bad.length) { msg.textContent = 'Completa los campos marcados con un valor dentro del rango validado.'; bad[0].focus(); return; }
     msg.textContent = ''; $('goBtn').setAttribute('aria-busy', 'true'); $('goBtn').textContent = 'Calculando...';
     post('/predict', body).then(function(r){
-      if (r.status === 401) { tool.classList.add('locked'); $('lockMsg').textContent = 'Tu código ya no es válido. Escríbelo de nuevo.'; return; }
       if (r.status !== 200) { msg.textContent = 'Algún dato está fuera del rango validado.'; return; }
       last = Object.assign({}, body, r.body, { when: new Date() }); show();
     }).catch(function(){ msg.textContent = 'No se pudo conectar con el servidor. Inténtalo de nuevo.'; })
