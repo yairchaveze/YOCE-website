@@ -10,7 +10,7 @@
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
 <link rel="preload" href="fonts/bricolage-grotesque-latin-300-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="yct-theme.css">
-<link rel="stylesheet" href="css/predictor.css?v=8">
+<link rel="stylesheet" href="css/predictor.css?v=9">
 <script>document.documentElement.classList.add('js');</script>
 </head>
 <body data-api="https://predictor-volemias.yairchaveze.workers.dev">
@@ -219,7 +219,8 @@
   <dl class="rp-grid" id="rpData"></dl>
   <h2>Interpretación</h2>
   <p class="rp-int" id="rpInt"></p>
-  <p class="rp-note">Herramienta de apoyo para planear la aféresis; no sustituye el juicio clínico ni los protocolos de la unidad. Modelo YOCE v6: dosis = precuenta CD34+ × volemia × volemias × eficiencia de colecta estimada ÷ peso del receptor; eficiencia estimada con datos previos a la aféresis (862 aféresis, HU-UANL, Spectra Optia, kit IDL). Confirmar siempre la cuenta de CD34+ del producto en el laboratorio.</p>
+  <p class="rp-int rp-why" id="rpWhy"></p>
+  <p class="rp-note">Herramienta de apoyo; no sustituye el juicio clínico ni los protocolos de la unidad. YOCE v6: dosis = precuenta CD34+ × volemia × volemias × eficiencia de colecta estimada ÷ peso del receptor (862 aféresis, HU-UANL, Spectra Optia, kit IDL). Confirmar siempre la cuenta de CD34+ del producto en el laboratorio.</p>
   <footer class="rp-foot"><span>YCT-FMT-001, versión 02, emisión 03/12/2026</span><span>Página 1 de 1</span><span>yocelltherapy.com</span></footer>
 </section>
 
@@ -326,6 +327,19 @@
     $('rMeta').textContent = 'YOCE ' + last.version + '. ' + desc() + '. ' + last.when.toLocaleString('es-MX', { dateStyle: 'short', timeStyle: 'short' });
     $('resOut').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   }
+  // probabilidad de quedar debajo de la meta (aprox. log-normal con P10 y P90)
+  function pBelow(q, meta){ var sd = (Math.log(q.p90) - Math.log(q.p10)) / (2 * 1.2816); var z = (Math.log(meta) - Math.log(q.p50)) / sd; var t = 1 / (1 + 0.2316419 * Math.abs(z)), d = 0.3989423 * Math.exp(-z * z / 2), pr = d * t * (0.3194 + t * (-0.3566 + t * (1.7815 + t * (-1.8213 + t * 1.3303)))); return z > 0 ? 1 - pr : pr; }
+  function why(){
+    var M = last.metas;
+    if (last.V == null) return 'Ni con 7 volemias el escenario bajo (P10) alcanza la meta, por eso no hay una recomendación. Procesar más sangre no resuelve una movilización insuficiente; la precuenta es lo que define la dosis.';
+    var meta = last.grupo === 'alo' ? M.minimo : (last.estado === 'preferible' ? M.preferible : M.minimo);
+    var r = at(last.V), first = null;
+    for (var i = 0; i < last.curva.length; i++) if (last.curva[i][2] >= meta) { first = at(last.curva[i][0]); break; }
+    var txt = (last.V <= 1.05 ? 'Con 1 volemia, incluso el escenario bajo (P10 = ' + fmt(r.p10, 1) + ') ya supera ' + meta + ' ×10⁶/kg.' : 'Por qué ' + fmt(last.V, 1) + ' volemias: es la menor cantidad con la que incluso el escenario bajo (P10 = ' + fmt(r.p10, 1) + ') llega a ' + meta + ' ×10⁶/kg, es decir, 9 de cada 10 pacientes con estos datos alcanzarían la meta en una sola recolección.') + ' La dosis esperada es el valor de en medio: la mitad de las veces la cosecha sale por debajo.';
+    if (first && first.v < last.V - 0.05) txt += ' Por ejemplo, con ' + fmt(first.v, 1) + ' volemias la esperada ya es ' + fmt(first.p50, 1) + ', pero la probabilidad de quedar debajo de ' + meta + ' es de alrededor de ' + Math.round(pBelow(first, meta) * 100) + '%' + (last.grupo === 'auto' && meta > M.minimo ? ' (debajo del mínimo de ' + M.minimo + ': ' + Math.max(1, Math.round(pBelow(first, M.minimo) * 100)) + '%)' : '') + '.';
+    if (last.grupo === 'auto' && last.estado === 'preferible') txt += ' En autólogo, ≥4 es preferible y no obligatorio: procesar menos es una decisión válida del equipo si el tiempo o la tolerancia lo limitan.';
+    return txt;
+  }
   var TMAX = 300;
   function timeOf(v){ var vf = last.acceso ? 85 : 71.5, vi = last.vel_ini || vf; return Math.round(last.volemia * v / ((vi + vf) / 2)); }
   function vAtMax(){ var vf = last.acceso ? 85 : 71.5, vi = last.vel_ini || vf; return Math.floor(TMAX * ((vi + vf) / 2) / last.volemia * 10) / 10; }
@@ -393,6 +407,7 @@
     if (t > TMAX) txt += ' El tiempo estimado (' + t + ' min) pasa de los 300 min que recomiendan las guías (≈' + fmt(vAtMax(), 1) + ' volemias en 300 min); si se continúa, vigilar al paciente por síntomas asociados a la recolección.';
     else if (last.V != null && timeOf(last.V) > TMAX) txt += ' Nota: las volemias recomendadas tomarían ' + timeOf(last.V) + ' min, más de los 300 min que recomiendan las guías; vigilar síntomas si se procesan.';
     $('rpInt').textContent = txt;
+    $('rpWhy').textContent = why();
     window.print();
   });
 })();
