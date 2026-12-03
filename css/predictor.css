@@ -189,6 +189,8 @@ legend small { margin-left: var(--space-xs); font: 400 var(--text-sm)/1 var(--fo
   .rp-two { display: grid; grid-template-columns: 1.15fr 1fr; gap: 6mm; align-items: start; }
   .rp-tab { width: 100%; border-collapse: collapse; font-size: 9.5pt; font-variant-numeric: tabular-nums; }
   .rp-tab th { padding: 1mm 1.5mm; border-bottom: 0.4mm solid var(--color-ink); text-align: left; font-weight: 600; font-size: 8.5pt; color: var(--color-muted); }
+  .rp-tab th small { display: block; font-size: 6.5pt; font-weight: 400; line-height: 1.15; }
+  .rp-tab th { vertical-align: bottom; }
   .rp-tab td { padding: 1mm 1.5mm; border-bottom: 0.3mm solid var(--color-rule); }
   .rp-tab td:last-child { font-size: 8.5pt; white-space: nowrap; }
   .rp-tab tr.rec td { background: var(--color-accent-soft); }
@@ -200,11 +202,11 @@ legend small { margin-left: var(--space-xs); font: 400 var(--text-sm)/1 var(--fo
   .rp-sign span { display: block; border-bottom: 0.3mm solid var(--color-ink); height: 8mm; }
   .rp-sign p { margin-top: 1mm; font-size: 8.5pt; color: var(--color-muted); text-align: center; }
   .report h2 { break-after: avoid; }
-  .report h2 { margin: 3.5mm 0 1.5mm; }
+  .report h2 { margin: 3mm 0 1.2mm; }
   .rp-grid { grid-template-columns: repeat(3, 1fr); gap: 0 6mm; font-size: 9pt; }
   .rp-grid > div { padding: 0.9mm 0; }
   .rp-result { margin-top: 3.5mm; padding: 3mm 4mm; }
-  .rp-chart { max-height: 44mm; }
+  .rp-chart { max-height: 40mm; }
   .rp-tab td, .rp-tab th { padding: 0.8mm 1.5mm; }
   .rp-sign { margin-top: 5mm; }
   .rp-sign span { height: 7mm; }
