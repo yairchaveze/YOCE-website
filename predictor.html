@@ -10,7 +10,7 @@
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
 <link rel="preload" href="fonts/bricolage-grotesque-latin-300-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="yct-theme.css">
-<link rel="stylesheet" href="css/predictor.css?v=4">
+<link rel="stylesheet" href="css/predictor.css?v=5">
 <script>document.documentElement.classList.add('js');</script>
 </head>
 <body data-api="https://predictor-volemias.yairchaveze.workers.dev">
@@ -96,7 +96,9 @@
         <div class="f"><label for="wbc">WBC <span>k/µL</span></label><input id="wbc" type="number" inputmode="decimal" min="0.5" max="150" step="0.01"></div>
         <div class="f"><label for="hto">Hematocrito <span>%</span></label><input id="hto" type="number" inputmode="decimal" min="15" max="60" step="0.1"></div>
         <div class="f"><label for="plt">Plaquetas <span>k/µL</span></label><input id="plt" type="number" inputmode="decimal" min="10" max="1000" step="1"></div>
-        <div class="f"><label for="mnc_pct">MNC <span>%</span></label><input id="mnc_pct" type="number" inputmode="decimal" min="0" max="90" step="0.1"></div>
+        <div class="f"><label for="linf">Linfocitos <span>%</span></label><input id="linf" type="number" inputmode="decimal" min="0" max="90" step="0.1"></div>
+        <div class="f"><label for="mono">Monocitos <span>%</span></label><input id="mono" type="number" inputmode="decimal" min="0" max="60" step="0.1"></div>
+        <p class="note" id="mncNote" style="grid-column:1/-1;margin:0"></p>
         <div class="f"><label for="vel_ini">Velocidad inicial <span>mL/min, para el tiempo</span></label><input id="vel_ini" type="number" inputmode="numeric" min="20" max="150" step="1"></div>
       </div>
     </fieldset>
@@ -252,6 +254,8 @@
     var t = radio('tipo');
     $('metaNote').innerHTML = !t ? 'Elige el tipo de trasplante para ver la meta.' : a ? 'Meta autólogo: mínimo <b>2</b>, preferible <b>≥4</b> ×10⁶ CD34+/kg.' : 'Meta: <b>5 a 10</b> ×10⁶ CD34+/kg del receptor. Más de 10 es decisión médica (p. ej. criopreservar).';
     if (e && ['talla', 'sexo', 'peso_don'].indexOf(e.target.id) >= 0) { var v = nadler(); if (v) $('volemia').value = v; }
+    var li = parseFloat($('linf').value), mo = parseFloat($('mono').value), wb = parseFloat($('wbc').value);
+    if (isFinite(li) || isFinite(mo)) { var mp = (isFinite(li) ? li : 0) + (isFinite(mo) ? mo : 0); $('mncNote').innerHTML = 'MNC (linfocitos + monocitos): <b>' + fmt(mp, 1) + ' %</b>' + (isFinite(wb) ? ' · <b>' + fmt(wb * mp / 100, 2) + ' k/µL</b>' : '') + '.'; } else $('mncNote').textContent = '';
     var vol = parseFloat($('volemia').value), pd = parseFloat($('peso_don').value);
     $('volNote').innerHTML = vol > 0 && pd > 0 ? 'Volemia: <b>' + fmt(vol, 0) + ' mL</b> (' + fmt(vol / pd, 0) + ' mL/kg)' + (vol / pd < 40 || vol / pd > 110 ? ' — <b>no cuadra con el peso</b>; revisa que no se haya capturado la edad en el peso.' : '.') : 'Escribe la volemia del Optia o llena talla y sexo para calcularla (Nadler).';
   }
@@ -265,7 +269,7 @@
   }
   $('clearBtn').addEventListener('click', clearAll);
 
-  var REQ = ['cd34', 'peso_don', 'volemia'], OPT = ['wbc', 'hto', 'plt', 'mnc_pct', 'vel_ini'];
+  var REQ = ['cd34', 'peso_don', 'volemia'], OPT = ['wbc', 'hto', 'plt', 'linf', 'mono', 'vel_ini'];
   $('calc').addEventListener('submit', function(e){
     e.preventDefault();
     var msg = $('calcMsg'), bad = [], b = {};
@@ -279,6 +283,8 @@
       el.setAttribute('aria-invalid', ok ? 'false' : 'true'); if (!ok) bad.push(el); b[k] = s === '' ? null : v;
     });
     if (auto()) b.peso_rec = b.peso_don;
+    b.mnc_pct = b.linf != null || b.mono != null ? (b.linf || 0) + (b.mono || 0) : null;
+    if (b.mnc_pct != null && b.mnc_pct > 90) { msg.textContent = 'Linfocitos + monocitos pasa de 90 %. Revisa los porcentajes.'; $('linf').focus(); return; }
     if (bad.length) { msg.textContent = 'Completa los campos marcados con un valor válido.'; bad[0].focus(); return; }
     var r = b.volemia / b.peso_don;
     if (r < 40 || r > 110) { msg.textContent = 'La volemia (' + fmt(r, 0) + ' mL/kg) no cuadra con el peso. Revisa el peso y la volemia.'; $('volemia').focus(); return; }
@@ -370,7 +376,7 @@
     $('rpChart').innerHTML = chart(p.v, false);
     var data = dd('Tipo de trasplante', TIPO[last.tipo]) + (a ? dd('Diagnóstico', DX[last.dx_grupo]) : '') + dd('Acceso vascular', last.acceso ? 'Catéter' : 'Punción venosa') + dd('Recolección', ['', 'Primera', 'Segunda', 'Tercera'][last.rec]) + dd('Plerixafor', last.plerixafor ? 'Sí' : 'No') +
       dd('CD34+ precuenta', fmt(last.cd34, 1) + ' /µL') + dd(a ? 'Peso del paciente' : 'Peso del donador', fmt(last.peso_don, 1) + ' kg') + (last.talla ? dd('Talla', last.talla + ' m') : '') + dd('Volemia', fmt(last.volemia, 0) + ' mL (' + fmt(last.volemia / last.peso_don, 0) + ' mL/kg)') + (a ? '' : dd('Peso del receptor', fmt(last.peso_rec, 1) + ' kg'));
-    [['wbc', 'WBC', 'k/µL', 2], ['hto', 'Hematocrito', '%', 1], ['plt', 'Plaquetas', 'k/µL', 0], ['mnc_pct', 'MNC', '%', 1], ['vel_ini', 'Velocidad inicial', 'mL/min', 0]].forEach(function(f){ data += dd(f[1], last[f[0]] == null ? 'No capturado' : fmt(last[f[0]], f[3]) + ' ' + f[2]); });
+    [['wbc', 'WBC', 'k/µL', 2], ['hto', 'Hematocrito', '%', 1], ['plt', 'Plaquetas', 'k/µL', 0], ['linf', 'Linfocitos', '%', 1], ['mono', 'Monocitos', '%', 1], ['mnc_pct', 'MNC (linf. + mono.)', '%', 1], ['vel_ini', 'Velocidad inicial', 'mL/min', 0]].forEach(function(f){ data += dd(f[1], last[f[0]] == null ? 'No capturado' : fmt(last[f[0]], f[3]) + ' ' + f[2]); });
     $('rpData').innerHTML = data;
     var txt;
     if (last.V == null) txt = goalText();

@@ -38,7 +38,7 @@
     var g = function (k) { var v = F[k].value.trim(); return v === '' ? null : +v; };
     return { folio: F.folio.value.trim(), tipo: F.tipo.value, dx_grupo: F.tipo.value === 'AUTO' ? F.dx_grupo.value : null, rec: +F.rec.value,
       acceso: +F.acceso.value, plx: +F.plx.value, cd34: g('cd34'), volemia: g('volemia'), peso_don: g('peso_don'), peso_rec: g('peso_rec'),
-      wbc: g('wbc'), mnc_pct: g('mnc_pct'), hto: g('hto'), plt: g('plt') };
+      wbc: g('wbc'), linf: g('linf'), mono: g('mono'), mnc_pct: g('linf') != null || g('mono') != null ? (g('linf') || 0) + (g('mono') || 0) : null, hto: g('hto'), plt: g('plt') };
   }
   function check(x) {
     if (!x.folio) return 'Escribe el folio.';
