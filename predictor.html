@@ -3,14 +3,14 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Predictor de volemias para aféresis de CPH | YoCellTherapy</title>
-<meta name="description" content="Modelo de machine learning (GradientBoosting, n=140) que estima cuántas volemias procesar en aféresis de células progenitoras hematopoyéticas para alcanzar 5 a 10 ×10⁶ CD34+/kg.">
+<title>Predictor YOCE v6 · aféresis de CPH | YoCellTherapy</title>
+<meta name="description" content="Predictor YOCE v6: dosis de CD34+ esperada y volemias a procesar en aféresis de CPH (alogénico, haploidéntico y autólogo), entrenado con 862 aféresis en Spectra Optia.">
 <link rel="icon" type="image/svg+xml" href="/yct-favicon.svg">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
 <link rel="preload" href="fonts/bricolage-grotesque-latin-300-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="yct-theme.css">
-<link rel="stylesheet" href="css/predictor.css?v=2">
+<link rel="stylesheet" href="css/predictor.css?v=3">
 <script>document.documentElement.classList.add('js');</script>
 </head>
 <body data-api="https://predictor-volemias.yairchaveze.workers.dev">
@@ -33,12 +33,12 @@
 <div class="pv-wrap">
 
 <section class="pv-head">
-  <h1>Predictor de volemias para <em>aféresis de CPH.</em></h1>
-  <p class="lead">Modelo de machine learning que estima cuántas volemias procesar para obtener 5 a 10 ×10⁶ células CD34+/kg de peso del receptor en trasplante alogénico de adultos, con Spectra Optia y kit IDL.</p>
+  <h1>Predictor YOCE para <em>aféresis de CPH.</em></h1>
+  <p class="lead">Estima la dosis de células CD34+ que vas a cosechar y cuántas volemias procesar para alcanzar la meta, en trasplante alogénico, haploidéntico y autólogo, con Spectra Optia y kit IDL.</p>
   <dl class="figs">
-    <div><dt>0.852</dt><dd>R², coeficiente de determinación</dd></div>
-    <div><dt>±0.27</dt><dd>MAE en volemias, error absoluto medio</dd></div>
-    <div><dt>140</dt><dd>aféresis de donadores en el entrenamiento</dd></div>
+    <div><dt>862</dt><dd>aféresis en Optia, 2016 a 2026</dd></div>
+    <div><dt>±1.8</dt><dd>×10⁶/kg de error de dosis en alo/haplo, prueba con casos de 2026</dd></div>
+    <div><dt>80%</dt><dd>de las cosechas reales caen dentro del rango P10 a P90</dd></div>
     <div><dt>3.er</dt><dd>lugar, Premio AMMTAC 2026</dd></div>
   </dl>
 </section>
@@ -49,75 +49,70 @@
     <p>Captura los datos del día de la aféresis. El cálculo se hace en un servidor privado de YoCellTherapy; no se guarda ningún dato.</p>
   </div>
 
-
   <form class="calc" id="calc" novalidate>
     <fieldset>
-      <legend>Acceso y donador</legend>
+      <legend>Trasplante y procedimiento</legend>
       <div class="segs">
+        <div><p class="note">Tipo de trasplante</p>
+          <div class="seg"><input type="radio" name="tipo" id="t1" value="ALO" required><label for="t1">Alogénico</label><input type="radio" name="tipo" id="t2" value="HAPLO"><label for="t2">Haploidéntico</label><input type="radio" name="tipo" id="t3" value="AUTO"><label for="t3">Autólogo</label></div></div>
         <div><p class="note">Acceso vascular</p>
-          <div class="seg"><input type="radio" name="acceso" id="a1" value="cateter" required><label for="a1">Catéter</label><input type="radio" name="acceso" id="a2" value="puncion"><label for="a2">Punción venosa</label></div></div>
-        <div><p class="note">Tipo de donador</p>
-          <div class="seg"><input type="radio" name="tipo" id="d1" value="alogenico" required><label for="d1">Alogénico</label><input type="radio" name="tipo" id="d2" value="haploidentico"><label for="d2">Haploidéntico</label></div></div>
+          <div class="seg"><input type="radio" name="acceso" id="a1" value="1" required><label for="a1">Catéter</label><input type="radio" name="acceso" id="a2" value="0"><label for="a2">Punción venosa</label></div></div>
       </div>
-      <p class="note" id="velNote">Elige el acceso para ver la velocidad final estimada.</p>
-    </fieldset>
-
-    <fieldset>
-      <legend>CD34+ en sangre periférica, día 5 <small>variable clave</small></legend>
-      <div class="f key"><label for="cd34">CD34+ /µL <span>10 a 150</span></label><input id="cd34" type="number" inputmode="decimal" min="10" max="150" step="0.5" placeholder="10 a 150" required></div>
-    </fieldset>
-
-    <fieldset>
-      <legend>Donador</legend>
-      <div class="fields">
-        <div class="f"><label for="edad_don">Edad <span>años</span></label><input id="edad_don" type="number" inputmode="numeric" min="18" max="70" step="1" placeholder="18 a 70" required></div>
-        <div class="f"><label for="peso_don">Peso <span>kg</span></label><input id="peso_don" type="number" inputmode="decimal" min="40" max="140" step="0.5" placeholder="40 a 140" required></div>
-        <div class="f"><label for="volemia">Volumen sanguíneo <span>mL</span></label><input id="volemia" type="number" inputmode="numeric" min="2000" max="8000" step="50" placeholder="2000 a 8000" required></div>
-      </div>
-      <p class="note" id="cosNote">El volumen de cosecha se estima con el 5.2% de la volemia (rango institucional 133 a 404 mL).</p>
-    </fieldset>
-
-    <fieldset>
-      <legend>Receptor y procedimiento</legend>
-      <div class="fields two">
-        <div class="f"><label for="peso_rec">Peso del receptor <span>kg, 40 a 123</span></label><input id="peso_rec" type="number" inputmode="decimal" min="40" max="123" step="0.5" placeholder="40 a 123" required></div>
-        <div class="f"><label for="vel_ini">Velocidad inicial <span>mL/min</span></label><input id="vel_ini" type="number" inputmode="numeric" min="30" max="120" step="1" placeholder="30 a 120" required></div>
-      </div>
-    </fieldset>
-
-    <fieldset>
-      <legend>Biometría del donador antes de la aféresis</legend>
-      <div class="fields">
-        <div class="f"><label for="wbc">WBC <span>k/µL</span></label><input id="wbc" type="number" inputmode="decimal" min="1" max="100" step="0.1" placeholder="1 a 100" required></div>
-        <div class="f"><label for="hto">Hematocrito <span>%</span></label><input id="hto" type="number" inputmode="decimal" min="20" max="55" step="0.5" placeholder="20 a 55" required></div>
-        <div class="f"><label for="plt">Plaquetas <span>k/µL</span></label><input id="plt" type="number" inputmode="decimal" min="50" max="600" step="5" placeholder="50 a 600" required></div>
-        <div class="f"><label for="mnc_abs">MNC absoluto <span>k/µL</span></label><input id="mnc_abs" type="number" inputmode="decimal" min="0" max="25" step="0.1" placeholder="0 a 25" required></div>
-        <div class="f"><label for="mnc_pct">MNC <span>%</span></label><input id="mnc_pct" type="number" inputmode="decimal" min="0" max="60" step="0.5" placeholder="0 a 60" required></div>
-      </div>
-    </fieldset>
-
-    <fieldset>
-      <legend>Movilización</legend>
-      <div class="fields">
-        <div class="f"><label for="dias_gcsf">Días de G-CSF</label><input id="dias_gcsf" type="number" inputmode="numeric" min="1" max="8" step="1" placeholder="1 a 8" required></div>
-        <div class="f"><label for="dosis_gcsf">Dosis de G-CSF <span>µg/día</span></label><input id="dosis_gcsf" type="number" inputmode="numeric" min="300" max="1200" step="50" placeholder="300 a 1200" required></div>
+      <div class="fields" style="margin-top:var(--space-md)">
+        <div class="f" id="dxWrap" hidden><label for="dx">Diagnóstico</label><select id="dx"><option value="MM">Mieloma múltiple</option><option value="LNH">Linfoma no Hodgkin</option><option value="LH">Linfoma de Hodgkin</option><option value="EM">Esclerosis múltiple</option><option value="DM">Diabetes</option><option value="OTRO">Otro</option></select></div>
+        <div class="f"><label for="rec">Recolección</label><select id="rec"><option value="1">Primera</option><option value="2">Segunda</option><option value="3">Tercera</option></select></div>
       </div>
       <label class="check"><input type="checkbox" id="plerixafor"> Se administró plerixafor</label>
-      <div class="f" id="plxWrap" hidden><label for="plerix_dosis">Dosis de plerixafor <span>mg/kg, rango institucional 0.12 a 0.27</span></label><input id="plerix_dosis" type="number" inputmode="decimal" min="0.10" max="0.30" step="0.01" value="0.24"><p class="hint" id="plxTotal"></p></div>
+      <p class="note" id="metaNote">Elige el tipo de trasplante para ver la meta.</p>
+    </fieldset>
+
+    <fieldset>
+      <legend>CD34+ en sangre periférica (precuenta) <small>variable clave</small></legend>
+      <div class="f key"><label for="cd34">CD34+ /µL</label><input id="cd34" type="number" inputmode="decimal" min="2" max="1000" step="0.1" placeholder="p. ej. 55" required></div>
+    </fieldset>
+
+    <fieldset>
+      <legend id="lgDon">Donador</legend>
+      <div class="fields">
+        <div class="f"><label for="peso_don">Peso <span>kg</span></label><input id="peso_don" type="number" inputmode="decimal" min="10" max="200" step="0.1" required></div>
+        <div class="f"><label for="talla">Talla <span>m, para la volemia</span></label><input id="talla" type="number" inputmode="decimal" min="0.5" max="2.3" step="0.01" placeholder="1.65"></div>
+        <div class="f"><label for="sexo">Sexo <span>para la volemia</span></label><select id="sexo"><option value="">—</option><option value="M">Hombre</option><option value="F">Mujer</option></select></div>
+        <div class="f"><label for="volemia">Volemia <span>mL</span></label><input id="volemia" type="number" inputmode="numeric" min="1000" max="9000" step="1" required></div>
+      </div>
+      <p class="note" id="volNote">Escribe la volemia del Optia o llena talla y sexo para calcularla (Nadler).</p>
+    </fieldset>
+
+    <fieldset id="fsRec">
+      <legend>Receptor</legend>
+      <div class="fields two">
+        <div class="f"><label for="peso_rec">Peso del receptor <span>kg</span></label><input id="peso_rec" type="number" inputmode="decimal" min="3" max="200" step="0.1" required></div>
+      </div>
+      <p class="note">La dosis se calcula por kg de peso del receptor; sirve igual para receptores pediátricos.</p>
+    </fieldset>
+
+    <fieldset>
+      <legend>Biometría antes de la aféresis <small>opcional, mejora la estimación</small></legend>
+      <div class="fields">
+        <div class="f"><label for="wbc">WBC <span>k/µL</span></label><input id="wbc" type="number" inputmode="decimal" min="0.5" max="150" step="0.01"></div>
+        <div class="f"><label for="hto">Hematocrito <span>%</span></label><input id="hto" type="number" inputmode="decimal" min="15" max="60" step="0.1"></div>
+        <div class="f"><label for="plt">Plaquetas <span>k/µL</span></label><input id="plt" type="number" inputmode="decimal" min="10" max="1000" step="1"></div>
+        <div class="f"><label for="mnc_pct">MNC <span>%</span></label><input id="mnc_pct" type="number" inputmode="decimal" min="0" max="90" step="0.1"></div>
+        <div class="f"><label for="vel_ini">Velocidad inicial <span>mL/min, para el tiempo</span></label><input id="vel_ini" type="number" inputmode="numeric" min="20" max="150" step="1"></div>
+      </div>
     </fieldset>
 
     <fieldset>
       <legend>Datos para el reporte <small>opcional</small></legend>
       <div class="fields">
-        <div class="f"><label for="rep_don">Folio o iniciales del donador</label><input id="rep_don" type="text" autocomplete="off" maxlength="40"></div>
-        <div class="f"><label for="rep_rec">Folio o iniciales del receptor</label><input id="rep_rec" type="text" autocomplete="off" maxlength="40"></div>
+        <div class="f"><label for="rep_don" id="lbRepDon">Folio o iniciales del donador</label><input id="rep_don" type="text" autocomplete="off" maxlength="40"></div>
+        <div class="f" id="repRecWrap"><label for="rep_rec">Folio o iniciales del receptor</label><input id="rep_rec" type="text" autocomplete="off" maxlength="40"></div>
         <div class="f"><label for="rep_by">Calculó</label><input id="rep_by" type="text" autocomplete="name" maxlength="60"></div>
       </div>
       <p class="note">Solo aparecen en el reporte impreso. No se envían al servidor ni se guardan.</p>
     </fieldset>
 
     <div class="go">
-      <div class="go-row"><button class="btn" type="submit" id="goBtn">Calcular volemias</button><button class="btn btn--quiet" type="button" id="clearBtn">Limpiar datos</button></div>
+      <div class="go-row"><button class="btn" type="submit" id="goBtn">Calcular</button><button class="btn btn--quiet" type="button" id="clearBtn">Limpiar datos</button></div>
       <p class="msg" id="calcMsg" role="alert"></p>
     </div>
   </form>
@@ -126,23 +121,22 @@
     <h2 id="t-res" class="visually-hidden">Resultado</h2>
     <p class="empty" id="resEmpty">El resultado aparece aquí al calcular.</p>
     <div id="resOut" hidden>
-      <div class="r-num" id="rNum">0.00</div>
-      <p class="r-unit">volemias recomendadas</p>
-      <dl class="r-rows">
-        <div><dt>Rango (±MAE)</dt><dd id="rRange"></dd></div>
-        <div><dt>CD34+ estimado en el receptor</dt><dd id="rCd34"></dd></div>
-        <div><dt>Volumen de cosecha usado</dt><dd id="rCos"></dd></div>
-      </dl>
-      <p class="badge" id="rBadge"></p>
+      <p class="r-unit" id="rLead">Procesar</p>
+      <div class="r-num" id="rNum">0.0</div>
+      <p class="r-unit" id="rUnit">volemias</p>
+      <p class="r-goal" id="rGoal"></p>
+      <p class="badge" id="rBadge" hidden></p>
       <div class="scen">
-        <h3>Escenarios</h3>
+        <h3>Escenario</h3>
         <label for="vsim">¿Y si proceso otra cantidad de volemias?</label>
-        <div class="row"><input type="range" id="vsimR" min="1" max="9" step="0.1" aria-label="Volemias a procesar"><input type="number" id="vsim" min="1" max="9" step="0.1"></div>
+        <div class="row"><input type="range" id="vsimR" min="1" max="7" step="0.1" aria-label="Volemias a procesar"><input type="number" id="vsim" min="1" max="7" step="0.1"></div>
         <dl class="r-rows">
-          <div><dt>CD34+ estimado en el receptor</dt><dd id="sCd34"></dd></div>
+          <div><dt>Dosis CD34+ esperada</dt><dd id="sMed"></dd></div>
+          <div><dt>Rango probable (P10 a P90)</dt><dd id="sRange"></dd></div>
           <div><dt>Sangre total procesada</dt><dd id="sBlood"></dd></div>
-          <div><dt>Tiempo estimado</dt><dd id="sTime"></dd></div>
+          <div id="sTimeRow"><dt>Tiempo estimado</dt><dd id="sTime"></dd></div>
         </dl>
+        <svg class="r-chart" id="rChart" viewBox="0 0 320 170" role="img" aria-label="Dosis CD34+ esperada según las volemias procesadas"></svg>
         <p class="badge" id="sBadge"></p>
       </div>
       <p class="r-meta" id="rMeta"></p>
@@ -155,32 +149,29 @@
   <h2 id="t-warn">Antes de usarlo</h2>
   <ul>
     <li>Es una herramienta de apoyo para planear la aféresis. No sustituye el juicio clínico ni los protocolos de tu unidad.</li>
-    <li>El modelo se entrenó con donadores adultos de un solo centro (HU-UANL), con Spectra Optia y kit IDL. Fuera de los rangos capturados no está validado.</li>
-    <li>El CD34+ estimado en el receptor supone una eficiencia de colecta (CE2) de 48%, mediana institucional.</li>
-    <li>Confirma siempre la cuenta de CD34+ del producto en el laboratorio.</li>
+    <li>Se entrenó con aféresis de un solo centro (HU-UANL), con Spectra Optia y kit IDL. Con otro equipo o kit no está validado.</li>
+    <li>La recomendación busca la meta con 90% de probabilidad. Aun así, 1 de cada 10 cosechas puede quedar por debajo del P10: confirma siempre la cuenta de CD34+ del producto en el laboratorio.</li>
+    <li>Metas: alogénico y haploidéntico 5 a 10 ×10⁶/kg (más de 10 es decisión médica, p. ej. para criopreservar); autólogo mínimo 2 y preferible ≥4 ×10⁶/kg.</li>
   </ul>
 </section>
 
 <section aria-labelledby="t-specs">
   <h2 id="t-specs">Ficha técnica</h2>
   <dl class="specs">
-    <div><dt>Algoritmo</dt><dd>GradientBoosting Regressor, 300 árboles, 18 variables</dd></div>
-    <div><dt>Variable objetivo</dt><dd>Número de volemias procesadas</dd></div>
-    <div><dt>Separador celular</dt><dd>Spectra Optia, kit IDL</dd></div>
-    <div><dt>Población</dt><dd>Donadores adultos, receptor ≥18 años; alogénico y haploidéntico</dd></div>
-    <div><dt>CD34+ periférico pre-aféresis</dt><dd>10 a 150 /µL</dd></div>
-    <div><dt>Meta en el receptor</dt><dd>5 a 10 ×10⁶ CD34+/kg</dd></div>
-    <div><dt>Peso del receptor</dt><dd>40 a 123 kg</dd></div>
-    <div><dt>Versión</dt><dd>v5.1, abril 2026</dd></div>
+    <div><dt>Qué predice</dt><dd>Dosis de CD34+ por kg del receptor, con intervalo P10 a P90</dd></div>
+    <div><dt>Cómo</dt><dd>Precuenta × volemia × volemias procesadas × eficiencia de colecta ÷ peso del receptor</dd></div>
+    <div><dt>Eficiencia de colecta</dt><dd>Regresión ridge sobre datos previos a la aféresis: precuenta, biometría, volemias, acceso, plerixafor, recolección, tipo y diagnóstico</dd></div>
+    <div><dt>Datos</dt><dd>862 aféresis, Spectra Optia, kit IDL, HU-UANL; entrenamiento 2016 a 2025, prueba 2026</dd></div>
+    <div><dt>Grupos</dt><dd>Alogénico y haploidéntico (n=292); autólogo (n=440)</dd></div>
+    <div><dt>Prueba 2026</dt><dd>Alo/haplo: error ±1.8 ×10⁶/kg, 76% dentro de ±20%. Autólogo: ±1.3 ×10⁶/kg</dd></div>
+    <div><dt>Volemias</dt><dd>1 a 7</dd></div>
+    <div><dt>Versión</dt><dd>v6.0, diciembre 2026</dd></div>
   </dl>
   <div class="hist">
-    <details><summary>v5.1 <span>abril 2026, n=140, MAE 0.266, R² 0.852</span></summary><p>Se quita el volumen de cosecha del calculador de escenarios (no afectaba el CD34+ estimado). Calculador de escenarios persistente.</p></details>
-    <details><summary>v5.0 <span>abril 2026, n=140, MAE 0.266, R² 0.852</span></summary><p>Rango de CD34+ ampliado a 10 a 150 /µL (+42 casos). Volumen de cosecha estimado automáticamente (5.2% de la volemia). Escenarios de 0.1 en 0.1.</p></details>
-    <details><summary>v4.5 <span>abril 2026, n=98, MAE 0.327, R² 0.737</span></summary><p>App web. Plerixafor con dosis ajustable y mg totales automáticos.</p></details>
-    <details><summary>v4.0 <span>abril 2026, n=98, MAE 0.327, R² 0.737</span></summary><p>Velocidad final imputada con la mediana institucional según el acceso.</p></details>
-    <details><summary>v3.0 <span>abril 2026, n=98, MAE 0.362, R² 0.690</span></summary><p>Se quita la velocidad final del panel de entrada.</p></details>
-    <details><summary>v2.0 <span>abril 2026, n=98, MAE 0.327, R² 0.737</span></summary><p>Velocidades, volumen de cosecha y filtro de peso del receptor ≥40 kg.</p></details>
-    <details><summary>v1.0 <span>abril 2026, n=279, MAE 0.536, R² 0.642</span></summary><p>Modelo inicial alogénico y haploidéntico sin filtros de población.</p></details>
+    <details open><summary>v6.0 <span>diciembre 2026, n=862, prueba 2026</span></summary><p>Nuevo enfoque: el modelo predice la dosis de CD34+ (la meta real) y no las volemias que se hicieron antes. Se quitan las variables que solo se conocen después de la aféresis (volumen de cosecha y velocidad final) y la edad; el ajuste es por peso. Intervalo P10 a P90 y cálculo de volemias para asegurar la meta con 90% de probabilidad. Se agregan trasplante autólogo y diagnóstico.</p></details>
+    <details><summary>v5.1 <span>abril 2026, n=140, MAE 0.266, R² 0.852</span></summary><p>GradientBoosting que predecía el número de volemias procesadas; CD34+ estimado con eficiencia fija de 48%.</p></details>
+    <details><summary>v5.0 <span>abril 2026, n=140</span></summary><p>Rango de CD34+ ampliado a 10 a 150 /µL. Escenarios de 0.1 en 0.1.</p></details>
+    <details><summary>v1.0 a v4.5 <span>abril 2026, n=98 a 279</span></summary><p>Modelos iniciales alogénico y haploidéntico; app web.</p></details>
   </div>
 </section>
 
@@ -205,134 +196,188 @@
 <section class="report" id="report" aria-hidden="true">
   <header class="rp-head">
     <div class="rp-logo"><svg viewBox="0 0 512 512" aria-hidden="true"><defs><radialGradient id="rpg"><stop offset="0" stop-color="#7F9CFF" stop-opacity=".55"/><stop offset="1" stop-color="#7F9CFF" stop-opacity="0"/></radialGradient></defs><g transform="translate(256 256) scale(1.55) translate(-256 -256)"><circle cx="256" cy="256" r="96" fill="#43C6A5" fill-opacity="0.17"/><circle cx="256" cy="256" r="150" fill="none" stroke="#43C6A5" stroke-width="24"/><path d="M202 199L256 260.5L310 199M256 260.5V323.5" fill="none" stroke="#0C1A1D" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"/><circle cx="371.8" cy="183.8" r="52" fill="url(#rpg)"/><circle cx="371.8" cy="183.8" r="28" fill="#7F9CFF"/></g></svg><span>Yo<b>Cell</b>Therapy</span></div>
-    <div class="rp-title"><p>Reporte del predictor de volemias</p><p>Aféresis de células progenitoras hematopoyéticas</p></div>
+    <div class="rp-title"><p>Reporte del predictor YOCE</p><p>Aféresis de células progenitoras hematopoyéticas · Spectra Optia, kit IDL</p></div>
+    <div class="rp-code"><p>YCT-FMT-001</p><p>Versión 02</p></div>
   </header>
   <p class="rp-meta" id="rpMeta"></p>
   <dl class="rp-ids" id="rpIds"></dl>
   <div class="rp-result">
-    <div><p class="rp-num" id="rpNum"></p><p>volemias recomendadas</p></div>
-    <dl id="rpRes"></dl>
+    <div><p class="rp-lbl">Recomendación</p><p class="rp-num" id="rpNum"></p><p id="rpUnit">volemias</p></div>
+    <div><p class="rp-goal" id="rpGoal"></p><dl id="rpRes"></dl></div>
+  </div>
+  <div class="rp-two">
+    <div>
+      <h2>Dosis esperada según las volemias</h2>
+      <table class="rp-tab"><thead><tr><th scope="col">Volemias</th><th scope="col">P10</th><th scope="col">Esperada</th><th scope="col">P90</th><th scope="col">Valoración</th></tr></thead><tbody id="rpTab"></tbody></table>
+      <p class="rp-small">×10⁶ CD34+/kg del receptor. 8 de cada 10 cosechas caen entre P10 y P90.</p>
+    </div>
+    <div><h2>Curva de dosis</h2><svg class="rp-chart" id="rpChart" viewBox="0 0 320 170" aria-hidden="true"></svg></div>
   </div>
   <h2>Datos capturados</h2>
   <dl class="rp-grid" id="rpData"></dl>
-  <h2>Escenario revisado</h2>
-  <dl class="rp-grid four" id="rpScen"></dl>
-  <p class="rp-note">Herramienta de apoyo para planear la aféresis; no sustituye el juicio clínico ni los protocolos de la unidad. Modelo GradientBoosting (n=140, MAE 0.266 volemias, R² 0.852) entrenado con donadores adultos de un solo centro (HU-UANL) con Spectra Optia y kit IDL. El CD34+ estimado supone una eficiencia de colecta de 48%. Confirmar siempre la cuenta de CD34+ del producto en el laboratorio.</p>
-  <footer class="rp-foot"><span>YCT-FMT-001, versión 01, emisión 22/11/2026</span><span>Página 1 de 1</span><span>yocelltherapy.com</span></footer>
+  <h2>Interpretación</h2>
+  <p class="rp-int" id="rpInt"></p>
+  <div class="rp-sign"><div><span></span><p>Calculó</p></div><div><span></span><p>Revisó (médico responsable)</p></div></div>
+  <p class="rp-note">Herramienta de apoyo para planear la aféresis; no sustituye el juicio clínico ni los protocolos de la unidad. Modelo YOCE v6: dosis = precuenta CD34+ × volemia × volemias × eficiencia de colecta estimada ÷ peso del receptor; eficiencia estimada con datos previos a la aféresis (862 aféresis, HU-UANL, Spectra Optia, kit IDL). Confirmar siempre la cuenta de CD34+ del producto en el laboratorio.</p>
+  <footer class="rp-foot"><span>YCT-FMT-001, versión 02, emisión 03/12/2026</span><span>Página 1 de 1</span><span>yocelltherapy.com</span></footer>
 </section>
 
 <script>
 (function(){
-  // URL del servidor privado (Cloudflare Worker)
   var API = document.body.dataset.api || '';
-  var tool = document.getElementById('predictor');
   var $ = function(id){ return document.getElementById(id); };
-  var fmt = function(n, d){ return n.toLocaleString('es-MX', { minimumFractionDigits: d, maximumFractionDigits: d }); };
+  var fmt = function(n, d){ return (+n).toLocaleString('es-MX', { minimumFractionDigits: d, maximumFractionDigits: d }); };
   var esc = function(t){ return String(t).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); };
   var radio = function(n){ var r = document.querySelector('input[name=' + n + ']:checked'); return r ? r.value : ''; };
+  var TIPO = { ALO: 'Alogénico', HAPLO: 'Haploidéntico', AUTO: 'Autólogo' };
+  var DX = { MM: 'Mieloma múltiple', LNH: 'Linfoma no Hodgkin', LH: 'Linfoma de Hodgkin', EM: 'Esclerosis múltiple', DM: 'Diabetes', OTRO: 'Otro' };
   function post(path, body){
     return fetch(API + path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
       .then(function(r){ return r.json().then(function(j){ return { status: r.status, body: j }; }); });
   }
+  var auto = function(){ return radio('tipo') === 'AUTO'; };
 
-  // notas que dependen de los datos
-  function notes(){
-    var a = radio('acceso');
-    $('velNote').innerHTML = a ? 'Velocidad final estimada: <b>' + (a === 'cateter' ? '85' : '71.5') + ' mL/min</b>, mediana institucional para ' + (a === 'cateter' ? 'catéter' : 'punción venosa') + '.' : 'Elige el acceso para ver la velocidad final estimada.';
-    var vol = parseFloat($('volemia').value);
-    $('cosNote').innerHTML = isFinite(vol) ? 'Volumen de cosecha estimado: <b>' + Math.round(vol * 0.052) + ' mL</b> (5.2% de la volemia; rango institucional 133 a 404 mL).' : 'El volumen de cosecha se estima con el 5.2% de la volemia (rango institucional 133 a 404 mL).';
-    var on = $('plerixafor').checked; $('plxWrap').hidden = !on;
-    var pd = parseFloat($('peso_don').value), dz = parseFloat($('plerix_dosis').value);
-    $('plxTotal').textContent = on && isFinite(pd) && isFinite(dz) ? fmt(pd * dz, 1) + ' mg totales (' + pd + ' kg × ' + dz + ' mg/kg)' : '';
+  // volemia con Nadler (L) = k1·talla³ + k2·peso + k3
+  function nadler(){
+    var h = parseFloat($('talla').value), w = parseFloat($('peso_don').value), s = $('sexo').value;
+    if (!(h > 0.5 && w > 0 && s)) return null;
+    var L = s === 'M' ? 0.3669 * h * h * h + 0.03219 * w + 0.6041 : 0.3561 * h * h * h + 0.03308 * w + 0.1833;
+    return Math.round(L * 1000);
+  }
+  function notes(e){
+    var a = auto();
+    $('dxWrap').hidden = !a; $('fsRec').hidden = a; $('repRecWrap').hidden = a;
+    $('lgDon').textContent = a ? 'Paciente' : 'Donador';
+    $('lbRepDon').textContent = a ? 'Folio o iniciales del paciente' : 'Folio o iniciales del donador';
+    var t = radio('tipo');
+    $('metaNote').innerHTML = !t ? 'Elige el tipo de trasplante para ver la meta.' : a ? 'Meta autólogo: mínimo <b>2</b>, preferible <b>≥4</b> ×10⁶ CD34+/kg.' : 'Meta: <b>5 a 10</b> ×10⁶ CD34+/kg del receptor. Más de 10 es decisión médica (p. ej. criopreservar).';
+    if (e && ['talla', 'sexo', 'peso_don'].indexOf(e.target.id) >= 0) { var v = nadler(); if (v) $('volemia').value = v; }
+    var vol = parseFloat($('volemia').value), pd = parseFloat($('peso_don').value);
+    $('volNote').innerHTML = vol > 0 && pd > 0 ? 'Volemia: <b>' + fmt(vol, 0) + ' mL</b> (' + fmt(vol / pd, 0) + ' mL/kg)' + (vol / pd < 40 || vol / pd > 110 ? ' — <b>no cuadra con el peso</b>; revisa que no se haya capturado la edad en el peso.' : '.') : 'Escribe la volemia del Optia o llena talla y sexo para calcularla (Nadler).';
   }
   $('calc').addEventListener('input', notes); $('calc').addEventListener('change', notes); notes();
 
-  // campos numéricos con su etiqueta y unidad para el reporte
-  var NUM = [
-    ['cd34','CD34+ periférico día 5','/µL'], ['edad_don','Edad del donador','años'], ['peso_don','Peso del donador','kg'],
-    ['volemia','Volumen sanguíneo','mL'], ['peso_rec','Peso del receptor','kg'], ['vel_ini','Velocidad inicial','mL/min'],
-    ['wbc','WBC','k/µL'], ['hto','Hematocrito','%'], ['plt','Plaquetas','k/µL'], ['mnc_abs','MNC absoluto','k/µL'],
-    ['mnc_pct','MNC','%'], ['dias_gcsf','Días de G-CSF',''], ['dosis_gcsf','Dosis de G-CSF','µg/día'], ['plerix_dosis','Dosis de plerixafor','mg/kg']
-  ];
   var last = null;
-
-  // limpiar
   function clearAll(){
-    $('calc').reset();
-    [].forEach.call($('calc').querySelectorAll('[aria-invalid]'), function(el){ el.removeAttribute('aria-invalid'); });
-    $('calcMsg').textContent = ''; last = null;
-    $('resOut').hidden = true; $('resEmpty').hidden = false;
-    notes(); document.querySelector('input[name=acceso]').focus();
+    $('calc').reset(); [].forEach.call($('calc').querySelectorAll('[aria-invalid]'), function(el){ el.removeAttribute('aria-invalid'); });
+    $('calcMsg').textContent = ''; last = null; $('resOut').hidden = true; $('resEmpty').hidden = false; notes();
+    document.querySelector('input[name=tipo]').focus();
   }
   $('clearBtn').addEventListener('click', clearAll);
 
-  // cálculo
+  var REQ = ['cd34', 'peso_don', 'volemia'], OPT = ['wbc', 'hto', 'plt', 'mnc_pct', 'vel_ini'];
   $('calc').addEventListener('submit', function(e){
     e.preventDefault();
-    var msg = $('calcMsg'), bad = [], body = {};
-    body.acceso = radio('acceso'); body.tipo = radio('tipo'); body.plerixafor = $('plerixafor').checked;
-    if (!body.acceso || !body.tipo) { msg.textContent = 'Elige el tipo de acceso y el tipo de donador.'; document.querySelector('input[name=' + (body.acceso ? 'tipo' : 'acceso') + ']').focus(); return; }
-    NUM.forEach(function(f){
-      var k = f[0], el = $(k); if (k === 'plerix_dosis' && !body.plerixafor) return;
-      var v = parseFloat(el.value), ok = el.value.trim() !== '' && isFinite(v) && v >= +el.min && v <= +el.max;
-      el.setAttribute('aria-invalid', ok ? 'false' : 'true'); if (!ok) bad.push(el); body[k] = v;
+    var msg = $('calcMsg'), bad = [], b = {};
+    b.tipo = radio('tipo'); b.acceso = radio('acceso') === '1';
+    if (!b.tipo || !radio('acceso')) { msg.textContent = 'Elige el tipo de trasplante y el acceso vascular.'; document.querySelector('input[name=' + (b.tipo ? 'acceso' : 'tipo') + ']').focus(); return; }
+    b.dx_grupo = auto() ? $('dx').value : null; b.rec = +$('rec').value; b.plerixafor = $('plerixafor').checked;
+    var req = auto() ? REQ : REQ.concat(['peso_rec']);
+    req.concat(OPT).forEach(function(k){
+      var el = $(k), s = el.value.trim(), v = parseFloat(s), opt = OPT.indexOf(k) >= 0;
+      var ok = s === '' ? opt : isFinite(v) && v >= +el.min && v <= +el.max;
+      el.setAttribute('aria-invalid', ok ? 'false' : 'true'); if (!ok) bad.push(el); b[k] = s === '' ? null : v;
     });
-    if (bad.length) { msg.textContent = 'Completa los campos marcados con un valor dentro del rango validado.'; bad[0].focus(); return; }
+    if (auto()) b.peso_rec = b.peso_don;
+    if (bad.length) { msg.textContent = 'Completa los campos marcados con un valor válido.'; bad[0].focus(); return; }
+    var r = b.volemia / b.peso_don;
+    if (r < 40 || r > 110) { msg.textContent = 'La volemia (' + fmt(r, 0) + ' mL/kg) no cuadra con el peso. Revisa el peso y la volemia.'; $('volemia').focus(); return; }
     msg.textContent = ''; $('goBtn').setAttribute('aria-busy', 'true'); $('goBtn').textContent = 'Calculando...';
-    post('/predict', body).then(function(r){
-      if (r.status === 429) { msg.textContent = 'Hiciste muchos cálculos seguidos. Espera un minuto e inténtalo de nuevo.'; return; }
-      if (r.status !== 200) { msg.textContent = 'Algún dato está fuera del rango validado.'; return; }
-      last = Object.assign({}, body, r.body, { when: new Date() }); show();
+    post('/predict6', b).then(function(res){
+      if (res.status === 429) { msg.textContent = 'Hiciste muchos cálculos seguidos. Espera un minuto e inténtalo de nuevo.'; return; }
+      if (res.status !== 200) { msg.textContent = 'Algún dato está fuera de rango.'; return; }
+      last = Object.assign({}, b, res.body, { when: new Date(), talla: $('talla').value, sexo: $('sexo').value }); show();
     }).catch(function(){ msg.textContent = 'No se pudo conectar con el servidor. Inténtalo de nuevo.'; })
-      .finally(function(){ $('goBtn').removeAttribute('aria-busy'); $('goBtn').textContent = 'Calcular volemias'; });
+      .finally(function(){ $('goBtn').removeAttribute('aria-busy'); $('goBtn').textContent = 'Calcular'; });
   });
 
-  function badgeTxt(v){ return v >= 5 && v <= 10 ? 'En rango objetivo, 5 a 10 ×10⁶/kg' : 'Fuera del rango objetivo de 5 a 10 ×10⁶/kg'; }
-  function badge(el, v){ el.className = 'badge ' + (v >= 5 && v <= 10 ? 'ok' : 'warn'); el.textContent = badgeTxt(v); }
-  function desc(){ return (last.tipo === 'haploidentico' ? 'Haploidéntico' : 'Alogénico') + ', ' + (last.acceso === 'cateter' ? 'catéter' : 'punción venosa') + (last.plerixafor ? ', plerixafor ' + last.plerix_dosis + ' mg/kg' : ''); }
+  // curva: [V, p10, p50, p90] de 1.0 a 7.0 cada 0.1
+  function at(v){ var i = Math.round((v - 1) * 10); i = Math.max(0, Math.min(last.curva.length - 1, i)); var c = last.curva[i]; return { v: c[0], p10: c[1], p50: c[2], p90: c[3] }; }
+  function judge(p){
+    var M = last.metas;
+    if (last.grupo === 'alo') return p.p50 < M.minimo ? ['warn', 'Debajo de ' + M.minimo] : p.p50 > M.maximo_sugerido ? ['warn', 'Más de ' + M.maximo_sugerido + ', decisión médica'] : p.p10 >= M.minimo ? ['ok', 'En meta, ≥' + M.minimo + ' al 90%'] : ['ok', 'En meta (5 a 10)'];
+    return p.p50 < M.minimo ? ['warn', 'Debajo del mínimo (' + M.minimo + ')'] : p.p10 >= M.preferible ? ['ok', '≥' + M.preferible + ' al 90%'] : p.p50 >= M.preferible ? ['ok', 'Preferible (≥' + M.preferible + ')'] : ['warn', 'Entre mínimo y preferible'];
+  }
+  function goalText(){
+    var M = last.metas;
+    if (last.estado === 'inalcanzable') return 'No se alcanza ' + M.minimo + ' ×10⁶/kg ni con 7 volemias. Considerar plerixafor o una segunda recolección.';
+    if (last.estado === 'mala_movilizacion') return 'Mala movilización: no se alcanza el mínimo de ' + M.minimo + ' ×10⁶/kg ni con 7 volemias. Considerar plerixafor o recolecciones adicionales.';
+    if (last.estado === 'minimo') return 'Para asegurar el mínimo de ' + M.minimo + ' ×10⁶/kg con 90% de probabilidad. El preferible (≥' + M.preferible + ') no se alcanza ni con 7 volemias.';
+    if (last.grupo === 'auto') return 'Para asegurar ≥' + M.preferible + ' ×10⁶/kg (preferible) con 90% de probabilidad.';
+    return 'Para asegurar ≥' + M.minimo + ' ×10⁶/kg con 90% de probabilidad.' + (last.aviso_max ? ' Puede pasar de ' + M.maximo_sugerido + ': decisión médica.' : '');
+  }
+  function desc(){ return TIPO[last.tipo] + (last.dx_grupo ? ' (' + DX[last.dx_grupo] + ')' : '') + ', ' + (last.acceso ? 'catéter' : 'punción venosa') + (last.plerixafor ? ', plerixafor' : '') + (last.rec > 1 ? ', recolección ' + last.rec : ''); }
   function show(){
     $('resEmpty').hidden = true; $('resOut').hidden = false;
-    $('rNum').textContent = fmt(last.vol_pred, 2);
-    $('rRange').textContent = fmt(last.vol_low, 2) + ' a ' + fmt(last.vol_high, 2) + ' volemias';
-    $('rCd34').textContent = fmt(last.cd34_est, 1) + ' ×10⁶/kg';
-    $('rCos').textContent = last.vol_cos + ' mL';
-    badge($('rBadge'), last.cd34_est);
-    var v = Math.round(last.vol_pred * 10) / 10; $('vsim').value = v; $('vsimR').value = v; scen();
+    var ok = last.V != null;
+    $('rLead').textContent = ok ? 'Procesar' : 'Resultado';
+    $('rNum').textContent = ok ? fmt(last.V, 1) : '—'; $('rUnit').textContent = ok ? 'volemias' : 'sin volemias suficientes';
+    $('rGoal').textContent = goalText();
+    var v = ok ? last.V : 4; $('vsim').value = v; $('vsimR').value = v; scen();
     $('rMeta').textContent = 'YOCE ' + last.version + '. ' + desc() + '. ' + last.when.toLocaleString('es-MX', { dateStyle: 'short', timeStyle: 'short' });
+    $('resOut').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   }
-  // escenarios: misma fórmula que la app (no usa el modelo)
-  function scenCalc(v){
-    var cd = (last.cd34 * last.volemia * v * last.ce) / (last.peso_rec * 1000), blood = last.volemia * v;
-    return { v: v, cd: cd, blood: blood, t: Math.round(blood / ((last.vel_ini + last.vel_fin) / 2)) };
-  }
+  function timeOf(v){ if (!last.vel_ini) return null; var vf = last.acceso ? 85 : 71.5; return Math.round(last.volemia * v / ((last.vel_ini + vf) / 2)); }
   function scen(){
     if (!last) return;
-    var v = parseFloat($('vsim').value); if (!isFinite(v)) return; v = Math.min(9, Math.max(1, v));
-    var s = scenCalc(v); last.scen = s;
-    $('sCd34').textContent = fmt(s.cd, 1) + ' ×10⁶/kg';
-    $('sBlood').textContent = fmt(s.blood, 0) + ' mL';
-    $('sTime').textContent = s.t + ' min (' + fmt(s.t / 60, 1) + ' h)';
-    badge($('sBadge'), s.cd);
+    var v = parseFloat($('vsim').value); if (!isFinite(v)) return; v = Math.min(7, Math.max(1, v));
+    var p = at(v); last.scen = p;
+    $('sMed').textContent = fmt(p.p50, 1) + ' ×10⁶/kg';
+    $('sRange').textContent = fmt(p.p10, 1) + ' a ' + fmt(p.p90, 1);
+    $('sBlood').textContent = fmt(last.volemia * p.v, 0) + ' mL';
+    var t = timeOf(p.v); $('sTimeRow').hidden = t == null; if (t != null) $('sTime').textContent = t + ' min (' + fmt(t / 60, 1) + ' h)';
+    var j = judge(p); $('sBadge').className = 'badge ' + j[0]; $('sBadge').textContent = j[1];
+    $('rChart').innerHTML = chart(p.v, true);
   }
   $('vsim').addEventListener('input', function(){ $('vsimR').value = this.value; scen(); });
   $('vsimR').addEventListener('input', function(){ $('vsim').value = this.value; scen(); });
 
+  // gráfica: banda P10–P90, línea esperada, líneas de meta y marcador del escenario
+  function chart(vsel, onBand){
+    var W = 320, H = 170, L = 34, R = 10, T = 10, B = 26, c = last.curva;
+    var ymax = Math.max(12, Math.ceil(Math.min(c[c.length - 1][3], 40) / 2) * 2);
+    var x = function(v){ return L + (v - 1) / 6 * (W - L - R); }, y = function(d){ return T + (1 - Math.min(d, ymax) / ymax) * (H - T - B); };
+    var col = onBand ? { ink: '#E7F2EF', mute: 'rgba(231,242,239,.6)', band: 'rgba(158,224,199,.28)', line: '#9EE0C7', goal: '#E9C46A' } : { ink: '#0C1A1D', mute: '#5B6E71', band: 'rgba(15,118,102,.16)', line: '#0F7666', goal: '#B7791F' };
+    var up = c.map(function(r){ return x(r[0]).toFixed(1) + ',' + y(r[3]).toFixed(1); }), dn = c.slice().reverse().map(function(r){ return x(r[0]).toFixed(1) + ',' + y(r[1]).toFixed(1); });
+    var s = '<polygon points="' + up.concat(dn).join(' ') + '" fill="' + col.band + '"/>';
+    s += '<polyline points="' + c.map(function(r){ return x(r[0]).toFixed(1) + ',' + y(r[2]).toFixed(1); }).join(' ') + '" fill="none" stroke="' + col.line + '" stroke-width="2"/>';
+    var M = last.metas, goals = last.grupo === 'alo' ? [M.minimo, M.maximo_sugerido] : [M.minimo, M.preferible];
+    goals.forEach(function(g){ s += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + y(g) + '" y2="' + y(g) + '" stroke="' + col.goal + '" stroke-dasharray="4 3" stroke-width="1"/><text x="' + (W - R - 2) + '" y="' + (y(g) - 3) + '" text-anchor="end" font-size="9" fill="' + col.goal + '">' + g + '</text>'; });
+    for (var v = 1; v <= 7; v++) s += '<text x="' + x(v) + '" y="' + (H - 12) + '" text-anchor="middle" font-size="9" fill="' + col.mute + '">' + v + '</text>';
+    for (var d = 0; d <= ymax; d += ymax > 20 ? 10 : 4) s += '<text x="' + (L - 5) + '" y="' + (y(d) + 3) + '" text-anchor="end" font-size="9" fill="' + col.mute + '">' + d + '</text><line x1="' + L + '" x2="' + (W - R) + '" y1="' + y(d) + '" y2="' + y(d) + '" stroke="' + col.mute + '" stroke-opacity=".18"/>';
+    s += '<text x="' + ((L + W - R) / 2) + '" y="' + (H - 1) + '" text-anchor="middle" font-size="9" fill="' + col.mute + '">Volemias</text><text x="9" y="' + ((T + H - B) / 2) + '" text-anchor="middle" font-size="9" fill="' + col.mute + '" transform="rotate(-90 9 ' + ((T + H - B) / 2) + ')">CD34+ ×10⁶/kg</text>';
+    if (vsel) { var p = at(vsel); s += '<line x1="' + x(p.v) + '" x2="' + x(p.v) + '" y1="' + T + '" y2="' + (H - B) + '" stroke="' + col.ink + '" stroke-opacity=".5"/><circle cx="' + x(p.v) + '" cy="' + y(p.p50) + '" r="4" fill="' + col.ink + '"/>'; }
+    return s;
+  }
+
   // reporte imprimible
-  function row(a, b){ return '<div><dt>' + esc(a) + '</dt><dd>' + esc(b) + '</dd></div>'; }
   function dd(a, b){ return '<div><dt>' + esc(a) + '</dt><dd>' + esc(b) + '</dd></div>'; }
   $('printBtn').addEventListener('click', function(){
     if (!last) return;
-    $('rpMeta').textContent = 'Cálculo: ' + last.when.toLocaleString('es-MX', { dateStyle: 'long', timeStyle: 'short' }) + ', modelo YOCE ' + last.version;
-    var ids = [['Donador', $('rep_don').value.trim()], ['Receptor', $('rep_rec').value.trim()], ['Calculó', $('rep_by').value.trim()]];
+    var a = last.tipo === 'AUTO', p = last.scen || at(last.V || 4);
+    $('rpMeta').textContent = 'Cálculo: ' + last.when.toLocaleString('es-MX', { dateStyle: 'long', timeStyle: 'short' }) + ' · modelo YOCE ' + last.version + ' · ' + desc();
+    var ids = a ? [['Paciente', $('rep_don').value.trim()], ['Diagnóstico', DX[last.dx_grupo]], ['Calculó', $('rep_by').value.trim()]] : [['Donador', $('rep_don').value.trim()], ['Receptor', $('rep_rec').value.trim()], ['Calculó', $('rep_by').value.trim()]];
     $('rpIds').innerHTML = ids.map(function(x){ return dd(x[0], x[1] || ' '); }).join('');
-    $('rpNum').textContent = fmt(last.vol_pred, 2);
-    $('rpRes').innerHTML = dd('Rango (±MAE)', fmt(last.vol_low, 2) + ' a ' + fmt(last.vol_high, 2) + ' volemias') + dd('CD34+ estimado en el receptor', fmt(last.cd34_est, 1) + ' ×10⁶/kg') + dd('Valoración', badgeTxt(last.cd34_est)) + dd('Volumen de cosecha usado', last.vol_cos + ' mL (5.2% de la volemia)') + dd('Velocidad final estimada', last.vel_fin + ' mL/min');
-    var data = row('Tipo de donador', last.tipo === 'haploidentico' ? 'Haploidéntico' : 'Alogénico') + row('Acceso vascular', last.acceso === 'cateter' ? 'Catéter' : 'Punción venosa');
-    NUM.forEach(function(f){ if (f[0] === 'plerix_dosis') return; data += row(f[1], last[f[0]] + (f[2] ? ' ' + f[2] : '')); });
-    data += row('Plerixafor', last.plerixafor ? 'Sí, ' + last.plerix_dosis + ' mg/kg (' + fmt(last.peso_don * last.plerix_dosis, 1) + ' mg)' : 'No');
+    $('rpNum').textContent = last.V != null ? fmt(last.V, 1) : '—';
+    $('rpUnit').textContent = last.V != null ? 'volemias' : 'meta no alcanzable';
+    $('rpGoal').textContent = goalText();
+    var t = timeOf(p.v), j = judge(p);
+    $('rpRes').innerHTML = dd('Volemias planeadas', fmt(p.v, 1)) + dd('Dosis CD34+ esperada', fmt(p.p50, 1) + ' ×10⁶/kg') + dd('Rango probable (P10 a P90)', fmt(p.p10, 1) + ' a ' + fmt(p.p90, 1) + ' ×10⁶/kg') + dd('Valoración', j[1]) + dd('Sangre a procesar', fmt(last.volemia * p.v, 0) + ' mL') + (t != null ? dd('Tiempo estimado', t + ' min (' + fmt(t / 60, 1) + ' h)') : '');
+    var vs = [2, 3, 4, 5, 6]; if (last.V != null) vs.push(last.V); if (vs.indexOf(p.v) < 0) vs.push(p.v);
+    vs = vs.filter(function(v, i){ return vs.indexOf(v) === i; }).sort(function(x, y){ return x - y; });
+    $('rpTab').innerHTML = vs.map(function(v){ var q = at(v), k = judge(q), mark = v === last.V ? ' class="rec"' : v === p.v ? ' class="plan"' : '';
+      return '<tr' + mark + '><td>' + fmt(v, 1) + (v === last.V ? ' ★' : '') + '</td><td>' + fmt(q.p10, 1) + '</td><td><b>' + fmt(q.p50, 1) + '</b></td><td>' + fmt(q.p90, 1) + '</td><td>' + esc(k[1]) + '</td></tr>'; }).join('');
+    $('rpChart').innerHTML = chart(p.v, false);
+    var data = dd('Tipo de trasplante', TIPO[last.tipo]) + (a ? dd('Diagnóstico', DX[last.dx_grupo]) : '') + dd('Acceso vascular', last.acceso ? 'Catéter' : 'Punción venosa') + dd('Recolección', ['', 'Primera', 'Segunda', 'Tercera'][last.rec]) + dd('Plerixafor', last.plerixafor ? 'Sí' : 'No') +
+      dd('CD34+ precuenta', fmt(last.cd34, 1) + ' /µL') + dd(a ? 'Peso del paciente' : 'Peso del donador', fmt(last.peso_don, 1) + ' kg') + (last.talla ? dd('Talla', last.talla + ' m') : '') + dd('Volemia', fmt(last.volemia, 0) + ' mL (' + fmt(last.volemia / last.peso_don, 0) + ' mL/kg)') + (a ? '' : dd('Peso del receptor', fmt(last.peso_rec, 1) + ' kg'));
+    [['wbc', 'WBC', 'k/µL', 2], ['hto', 'Hematocrito', '%', 1], ['plt', 'Plaquetas', 'k/µL', 0], ['mnc_pct', 'MNC', '%', 1], ['vel_ini', 'Velocidad inicial', 'mL/min', 0]].forEach(function(f){ data += dd(f[1], last[f[0]] == null ? 'No capturado' : fmt(last[f[0]], f[3]) + ' ' + f[2]); });
     $('rpData').innerHTML = data;
-    var s = last.scen || scenCalc(last.vol_pred);
-    $('rpScen').innerHTML = row('Volemias a procesar', fmt(s.v, 1)) + row('CD34+ estimado en el receptor', fmt(s.cd, 1) + ' ×10⁶/kg') + row('Sangre total procesada', fmt(s.blood, 0) + ' mL') + row('Tiempo estimado', s.t + ' min (' + fmt(s.t / 60, 1) + ' h)');
+    var txt;
+    if (last.V == null) txt = goalText();
+    else if (a) txt = 'Con ' + fmt(last.V, 1) + ' volemias se espera una dosis de ' + fmt(last.p50, 1) + ' ×10⁶ CD34+/kg (P10 ' + fmt(last.p10, 1) + ' a P90 ' + fmt(last.p90, 1) + '). ' + (last.estado === 'preferible' ? 'Con 90% de probabilidad se alcanza el preferible de ≥4 ×10⁶/kg.' : 'Con 90% de probabilidad se alcanza el mínimo de 2 ×10⁶/kg; el preferible de ≥4 no es alcanzable en una sola recolección.');
+    else txt = 'Con ' + fmt(last.V, 1) + ' volemias se espera una dosis de ' + fmt(last.p50, 1) + ' ×10⁶ CD34+/kg del receptor (P10 ' + fmt(last.p10, 1) + ' a P90 ' + fmt(last.p90, 1) + '), con 90% de probabilidad de alcanzar ≥5 ×10⁶/kg.' + (last.aviso_max ? ' Existe posibilidad de superar 10 ×10⁶/kg; procesar más volemias es decisión médica.' : '');
+    if (Math.abs(p.v - (last.V || 0)) > 0.05 && last.V != null) txt += ' El escenario revisado (' + fmt(p.v, 1) + ' volemias) da ' + fmt(p.p50, 1) + ' ×10⁶/kg esperado (' + fmt(p.p10, 1) + ' a ' + fmt(p.p90, 1) + ').';
+    $('rpInt').textContent = txt;
     window.print();
   });
 })();
