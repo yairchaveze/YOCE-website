@@ -22,8 +22,20 @@
   document.addEventListener('yct:open', function (e) {
     if (e.detail !== 'yoce') return;
     if (!loaded) loadModel();
-    tab('ycalc');
+    tab('ycalc'); draft();
   });
+  // datos que vienen del predictor público (misma página, sessionStorage)
+  function draft() {
+    var d; try { d = JSON.parse(sessionStorage.getItem('yoceDraft') || 'null'); sessionStorage.removeItem('yoceDraft'); } catch (e) { d = null; }
+    if (!d) return;
+    var set = function (k, v) { if (F[k] && v != null) F[k].value = v; };
+    set('folio', d.folio); set('tipo', d.tipo === 'HAPLO' ? 'ALO' : d.tipo); $('yDxL').hidden = F.tipo.value !== 'AUTO'; set('dx_grupo', d.dx_grupo); set('rec', d.rec);
+    set('acceso', d.acceso); set('plx', d.plx > 0 ? '0.24' : '0');
+    ['cd34', 'volemia', 'peso_don', 'peso_rec', 'wbc', 'hto', 'plt', 'linf', 'mono'].forEach(function (k) { set(k, d[k]); });
+    $('yMsg').textContent = 'Datos traídos del predictor. ' + (d.folio ? 'Revisa y calcula para guardar.' : 'Escribe el folio, calcula y guarda.');
+    var go = function () { if (!model) return setTimeout(go, 200); if (!F.folio.value.trim()) return; F.requestSubmit(); var r = $('yV'); if (r && d.V) { r.value = d.V; r.dispatchEvent(new Event('input')); } };
+    go();
+  }
   function loadModel() {
     return call('/yoce/model').then(function (r) {
       if (r.status !== 200) return;
