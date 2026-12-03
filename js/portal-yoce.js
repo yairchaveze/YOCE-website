@@ -5,7 +5,7 @@
   var esc = function (t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
   var f1 = function (v) { return v == null || isNaN(v) ? '—' : (+v).toFixed(1); };
   var f2 = function (v) { return v == null || isNaN(v) ? '—' : (+v).toFixed(2); };
-  var TIPO = { ALO: 'Alogénico', HAPLO: 'Haploidéntico', AUTO: 'Autólogo' };
+  var TIPO = { ALO: 'Alogénico', HAPLO: 'Alogénico', AUTO: 'Autólogo' };
   var model = null, cases = [], last = null, closing = null, loaded = false;
   function call(p, b) { return window.YCT.call(p, b).then(function (r) { if (r.status === 401) { window.YCT.expired(); throw new Error('sesion'); } return r; }); }
   var isAdmin = function () { return !!(window.YCT.profile() || {}).admin; };

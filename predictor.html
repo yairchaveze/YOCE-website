@@ -34,12 +34,12 @@
 
 <section class="pv-head">
   <h1>Predictor YOCE para <em>aféresis de CPH.</em></h1>
-  <p class="lead">Estima la dosis de células CD34+ que vas a cosechar y cuántas volemias procesar para alcanzar la meta, en trasplante alogénico, haploidéntico y autólogo, con Spectra Optia y kit IDL.</p>
+  <p class="lead">Estima la dosis de células CD34+ que vas a cosechar y cuántas volemias procesar para alcanzar la meta, en trasplante alogénico (idéntico o haploidéntico) y autólogo, con Spectra Optia y kit IDL.</p>
   <dl class="figs">
     <div><dt>862</dt><dd>aféresis en Optia, 2016 a 2026</dd></div>
     <div><dt>±1.8</dt><dd>×10⁶/kg de error de dosis en alo/haplo, prueba con casos de 2026</dd></div>
     <div><dt>80%</dt><dd>de las cosechas reales caen dentro del rango P10 a P90</dd></div>
-    <div><dt>3</dt><dd>tipos de trasplante: alogénico, haploidéntico y autólogo</dd></div>
+    <div><dt>2</dt><dd>modelos: alogénico (idéntico o haploidéntico) y autólogo</dd></div>
   </dl>
 </section>
 
@@ -54,7 +54,7 @@
       <legend>Trasplante y procedimiento</legend>
       <div class="segs">
         <div><p class="note">Tipo de trasplante</p>
-          <div class="seg"><input type="radio" name="tipo" id="t1" value="ALO" required><label for="t1">Alogénico</label><input type="radio" name="tipo" id="t2" value="HAPLO"><label for="t2">Haploidéntico</label><input type="radio" name="tipo" id="t3" value="AUTO"><label for="t3">Autólogo</label></div></div>
+          <div class="seg"><input type="radio" name="tipo" id="t1" value="ALO" required><label for="t1">Alogénico</label><input type="radio" name="tipo" id="t3" value="AUTO"><label for="t3">Autólogo</label></div></div>
         <div><p class="note">Acceso vascular</p>
           <div class="seg"><input type="radio" name="acceso" id="a1" value="1" required><label for="a1">Catéter</label><input type="radio" name="acceso" id="a2" value="0"><label for="a2">Punción venosa</label></div></div>
       </div>
@@ -157,7 +157,7 @@
     <li>La recomendación busca la meta con 90% de probabilidad. Aun así, 1 de cada 10 cosechas puede quedar por debajo del P10: confirma siempre la cuenta de CD34+ del producto en el laboratorio.</li>
     <li>Tiempo: se marca cuando pasa de 300 min (unas 5 h). Las aféresis de gran volumen de hasta ~5 h suelen tolerarse bien, pero la exposición a citrato aumenta con el tiempo; más allá, vigilar de cerca.</li>
     <li>Volemia: usa la VST del Optia. Si no la tienes, se calcula con Nadler, la misma fórmula del Optia; si no coinciden, revisa el peso y la talla capturados en el equipo.</li>
-    <li>Metas: alogénico y haploidéntico 5 a 10 ×10⁶/kg (más de 10 es decisión médica, p. ej. para criopreservar); autólogo mínimo 2 y preferible ≥4 ×10⁶/kg.</li>
+    <li>Metas: alogénico 5 a 10 ×10⁶/kg (más de 10 es decisión médica, p. ej. para criopreservar); autólogo mínimo 2 y preferible ≥4 ×10⁶/kg.</li>
   </ul>
 </section>
 
@@ -168,7 +168,7 @@
     <div><dt>Cómo</dt><dd>Precuenta × volemia × volemias procesadas × eficiencia de colecta ÷ peso del receptor</dd></div>
     <div><dt>Eficiencia de colecta</dt><dd>Regresión ridge sobre datos previos a la aféresis: precuenta, biometría, volemias, acceso, plerixafor, recolección, tipo y diagnóstico</dd></div>
     <div><dt>Datos</dt><dd>862 aféresis, Spectra Optia, kit IDL, HU-UANL; entrenamiento 2016 a 2025, prueba 2026</dd></div>
-    <div><dt>Grupos</dt><dd>Alogénico y haploidéntico (n=292); autólogo (n=440)</dd></div>
+    <div><dt>Grupos</dt><dd>Alogénico, idéntico y haploidéntico juntos (n=292; misma eficiencia de colecta, p=0.42); autólogo (n=440)</dd></div>
     <div><dt>Prueba 2026</dt><dd>Alo/haplo: error ±1.8 ×10⁶/kg, 76% dentro de ±20%. Autólogo: ±1.3 ×10⁶/kg</dd></div>
     <div><dt>Volemias</dt><dd>1 a 7</dd></div>
     <div><dt>Versión</dt><dd>v6.0, diciembre 2026</dd></div>
@@ -236,7 +236,7 @@
   var fmt = function(n, d){ return (+n).toLocaleString('es-MX', { minimumFractionDigits: d, maximumFractionDigits: d }); };
   var esc = function(t){ return String(t).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); };
   var radio = function(n){ var r = document.querySelector('input[name=' + n + ']:checked'); return r ? r.value : ''; };
-  var TIPO = { ALO: 'Alogénico', HAPLO: 'Haploidéntico', AUTO: 'Autólogo' };
+  var TIPO = { ALO: 'Alogénico', HAPLO: 'Alogénico', AUTO: 'Autólogo' };
   var DX = { MM: 'Mieloma múltiple', LNH: 'Linfoma no Hodgkin', LH: 'Linfoma de Hodgkin', EM: 'Esclerosis múltiple', DM: 'Diabetes', OTRO: 'Otro' };
   function post(path, body){
     return fetch(API + path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
