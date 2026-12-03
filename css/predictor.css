@@ -228,11 +228,12 @@ legend small { margin-left: var(--space-xs); font: 400 var(--text-sm)/1 var(--fo
 .pv .cta { margin-top: var(--space-lg); }
 .r-warn { padding: var(--space-xs) var(--space-sm); border-left: 3px solid var(--color-gold); background: rgba(233,196,106,.12); color: var(--color-band-ink); font-size: var(--text-sm); line-height: 1.4; }
 .r-rows div.over dd { color: var(--color-gold); }
-.plx { display: grid; gap: var(--space-2xs); margin: var(--space-2xs) 0 var(--space-sm); }
-.plx .note { max-width: 60ch; }
-.plx .note { margin: 0; font-size: var(--text-xs); line-height: 1.45; }
-@media (max-width: 40rem) { .plx { grid-template-columns: minmax(0, 1fr); } }
+.plx { display: grid; grid-template-columns: minmax(0, 12rem) minmax(0, 1fr); gap: var(--space-md); align-items: start; margin: var(--space-xs) 0 var(--space-sm); }
 .btn--bandq { width: 100%; background: transparent; color: var(--color-band-ink); border-color: var(--color-band-muted); }
 .btn--bandq:hover { background: var(--color-band-deep); border-color: var(--color-band-ink); color: var(--color-band-ink); }
 @media print { .plx { display: none !important; } }
-.plx .f { max-width: 14rem; }
+.plx-box { padding: var(--space-sm) var(--space-md); border-left: 3px solid var(--color-accent); border-radius: var(--radius-inner); background: var(--color-paper-2); font-size: var(--text-xs); line-height: 1.5; color: var(--color-muted); text-align: justify; hyphens: auto; }
+.plx-box p + p { margin-top: var(--space-2xs); }
+.plx-box b { color: var(--color-ink); }
+.plx-box .plx-t { font-weight: 600; color: var(--color-accent); text-transform: uppercase; letter-spacing: .06em; font-size: 0.7rem; text-align: left; }
+@media (max-width: 40rem) { .plx { grid-template-columns: minmax(0, 1fr); } }

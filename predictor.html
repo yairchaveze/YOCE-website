@@ -10,7 +10,7 @@
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
 <link rel="preload" href="fonts/bricolage-grotesque-latin-300-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="yct-theme.css">
-<link rel="stylesheet" href="css/predictor.css?v=11">
+<link rel="stylesheet" href="css/predictor.css?v=12">
 <script>document.documentElement.classList.add('js');</script>
 </head>
 <body data-api="https://predictor-volemias.yairchaveze.workers.dev">
@@ -65,7 +65,7 @@
       <label class="check"><input type="checkbox" id="plerixafor"> Se administró plerixafor</label>
       <div class="plx" id="plxWrap" hidden>
         <div class="f"><label for="plx_dosis">Dosis de plerixafor <span>mg/kg</span></label><input id="plx_dosis" type="number" inputmode="decimal" min="0.05" max="0.5" step="0.01" value="0.24"></div>
-        <p class="note">El modelo usa solo <b>si se aplicó o no</b>; la dosis no cambia el cálculo y aparece solo en el reporte. 0.24 mg/kg es la dosis de la ficha técnica (0.16 mg/kg si la depuración de creatinina es ≤50 mL/min). En la base, entre 0.12 y 0.24 mg/kg la eficiencia de colecta fue igual.</p>
+        <aside class="plx-box" aria-label="Sobre la dosis de plerixafor"><p class="plx-t">Sobre la dosis</p><p>El modelo solo toma en cuenta <b>si se aplicó o no</b>; la dosis no cambia el cálculo y se imprime en el reporte.</p><p>0.24 mg/kg es la dosis de la ficha técnica (0.16 mg/kg si la depuración de creatinina es ≤50 mL/min). En la base, con 0.12 y con 0.24 mg/kg la eficiencia de colecta fue igual.</p></aside>
       </div>
       <p class="note" id="metaNote">Elige el tipo de trasplante para ver la meta.</p>
     </fieldset>
