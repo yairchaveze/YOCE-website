@@ -10,7 +10,7 @@
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
 <link rel="preload" href="fonts/bricolage-grotesque-latin-300-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="yct-theme.css">
-<link rel="stylesheet" href="css/predictor.css?v=5">
+<link rel="stylesheet" href="css/predictor.css?v=7">
 <script>document.documentElement.classList.add('js');</script>
 </head>
 <body data-api="https://predictor-volemias.yairchaveze.workers.dev">
@@ -39,7 +39,7 @@
     <div><dt>862</dt><dd>aféresis en Optia, 2016 a 2026</dd></div>
     <div><dt>±1.8</dt><dd>×10⁶/kg de error de dosis en alo/haplo, prueba con casos de 2026</dd></div>
     <div><dt>80%</dt><dd>de las cosechas reales caen dentro del rango P10 a P90</dd></div>
-    <div><dt>3.er</dt><dd>lugar, Premio AMMTAC 2026</dd></div>
+    <div><dt>3</dt><dd>tipos de trasplante: alogénico, haploidéntico y autólogo</dd></div>
   </dl>
 </section>
 
@@ -73,7 +73,7 @@
 
     <fieldset>
       <legend id="lgDon">Donador</legend>
-      <div class="fields">
+      <div class="fields four">
         <div class="f"><label for="peso_don">Peso <span>kg</span></label><input id="peso_don" type="number" inputmode="decimal" min="10" max="200" step="0.1" required></div>
         <div class="f"><label for="talla">Talla <span>m, para la volemia</span></label><input id="talla" type="number" inputmode="decimal" min="0.5" max="2.3" step="0.01" placeholder="1.65"></div>
         <div class="f"><label for="sexo">Sexo <span>para la volemia</span></label><select id="sexo"><option value="">—</option><option value="M">Hombre</option><option value="F">Mujer</option></select></div>
@@ -98,9 +98,9 @@
         <div class="f"><label for="plt">Plaquetas <span>k/µL</span></label><input id="plt" type="number" inputmode="decimal" min="10" max="1000" step="1"></div>
         <div class="f"><label for="linf">Linfocitos <span>%</span></label><input id="linf" type="number" inputmode="decimal" min="0" max="90" step="0.1"></div>
         <div class="f"><label for="mono">Monocitos <span>%</span></label><input id="mono" type="number" inputmode="decimal" min="0" max="60" step="0.1"></div>
-        <p class="note" id="mncNote" style="grid-column:1/-1;margin:0"></p>
-        <div class="f"><label for="vel_ini">Velocidad inicial <span>mL/min, para el tiempo</span></label><input id="vel_ini" type="number" inputmode="numeric" min="20" max="150" step="1"></div>
+        <div class="f"><label for="vel_ini">Vel. inicial <span>mL/min</span></label><input id="vel_ini" type="number" inputmode="numeric" min="20" max="150" step="1"></div>
       </div>
+      <p class="note" id="mncNote"></p>
     </fieldset>
 
     <fieldset>
@@ -170,8 +170,8 @@
     <div><dt>Versión</dt><dd>v6.0, diciembre 2026</dd></div>
   </dl>
   <div class="hist">
-    <details open><summary>v6.0 <span>diciembre 2026, n=862, prueba 2026</span></summary><p>Nuevo enfoque: el modelo predice la dosis de CD34+ (la meta real) y no las volemias que se hicieron antes. Se quitan las variables que solo se conocen después de la aféresis (volumen de cosecha y velocidad final) y la edad; el ajuste es por peso. Intervalo P10 a P90 y cálculo de volemias para asegurar la meta con 90% de probabilidad. Se agregan trasplante autólogo y diagnóstico.</p></details>
-    <details><summary>v5.1 <span>abril 2026, n=140, MAE 0.266, R² 0.852</span></summary><p>GradientBoosting que predecía el número de volemias procesadas; CD34+ estimado con eficiencia fija de 48%.</p></details>
+    <details><summary>v6.0 <span>diciembre 2026, n=862, prueba 2026</span></summary><p>Nuevo enfoque: el modelo predice la dosis de CD34+ (la meta real) y no las volemias que se hicieron antes. Se quitan las variables que solo se conocen después de la aféresis (volumen de cosecha y velocidad final) y la edad; el ajuste es por peso. Intervalo P10 a P90 y cálculo de volemias para asegurar la meta con 90% de probabilidad. Se agregan trasplante autólogo y diagnóstico.</p></details>
+    <details><summary>v5.1 · 3.er lugar, Premio AMMTAC 2026 <span>abril 2026, n=140, MAE 0.266, R² 0.852</span></summary><p>Versión premiada con el 3.er lugar en el Premio AMMTAC 2026. GradientBoosting que predecía el número de volemias procesadas; CD34+ estimado con eficiencia fija de 48%.</p></details>
     <details><summary>v5.0 <span>abril 2026, n=140</span></summary><p>Rango de CD34+ ampliado a 10 a 150 /µL. Escenarios de 0.1 en 0.1.</p></details>
     <details><summary>v1.0 a v4.5 <span>abril 2026, n=98 a 279</span></summary><p>Modelos iniciales alogénico y haploidéntico; app web.</p></details>
   </div>
