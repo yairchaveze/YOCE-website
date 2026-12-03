@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tamizaje virtual de moduladores de antígeno | YoCellTherapy</title>
+<meta name="description" content="Priorización in silico de compuestos que inducen la expresión de un antígeno blanco en líneas celulares tumorales, con CellGemma. Herramienta de investigación preclínica de YoCellTherapy.">
+<link rel="icon" type="image/svg+xml" href="/yct-favicon.svg">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="preload" href="fonts/bricolage-grotesque-latin-300-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="yct-theme.css">
+<script>document.documentElement.classList.add('js');</script>
+<style>
+/* ── Tamizaje virtual · estilos de página ─────────────────────────────── */
+.cg-wrap{max-width:1060px;margin:0 auto;padding:0 22px}
+.cg{background:var(--yct-bg);color:var(--yct-ink);font-family:var(--yct-body);padding:64px 0 88px}
+.cg h1,.cg h2,.cg h3,.cg dt,.cg .btn{font-family:var(--yct-display);font-weight:300}
+
+.cg-head{max-width:860px;margin-bottom:54px}
+.cg-head h1{font-size:clamp(2.1rem,5.2vw,3.5rem);line-height:1.08;letter-spacing:-.02em;margin:0 0 20px}
+.cg-head h1 em{font-style:normal;color:var(--yct-accent);font-weight:400}
+.cg-head .lead{font-size:1.1rem;line-height:1.65;color:var(--yct-muted);max-width:68ch;margin:0}
+.cg-tag{display:inline-block;font-family:var(--yct-display);font-size:.74rem;letter-spacing:.14em;text-transform:uppercase;color:var(--yct-accent);background:var(--yct-accent-soft);border-radius:2px;padding:5px 11px;margin-bottom:22px}
+
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(142px,1fr));gap:26px;margin:40px 0 0;padding:28px 0 0;border-top:1px solid var(--yct-line)}
+.figs>div{margin:0}
+.figs dt{font-size:1.95rem;line-height:1;color:var(--yct-ink);margin-bottom:7px}
+.figs dd{margin:0;font-size:.85rem;line-height:1.45;color:var(--yct-muted)}
+
+.cg section{margin-top:62px}
+.cg h2{font-size:1.65rem;letter-spacing:-.01em;margin:0 0 10px}
+.cg .sub{color:var(--yct-muted);max-width:66ch;line-height:1.65;margin:0 0 26px}
+.cg p{line-height:1.68}
+
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(252px,1fr));gap:18px}
+.card{background:var(--yct-surface);border:1px solid var(--yct-line);border-radius:4px;padding:24px}
+.card h3{font-size:1.02rem;margin:0 0 9px;font-weight:400}
+.card p{margin:0;font-size:.92rem;line-height:1.62;color:var(--yct-muted)}
+.card .n{display:block;font-family:var(--yct-display);font-size:.72rem;letter-spacing:.13em;color:var(--yct-accent);margin-bottom:12px}
+
+.flow{counter-reset:step;list-style:none;padding:0;margin:0;border-left:2px solid var(--yct-accent-soft)}
+.flow li{counter-increment:step;position:relative;padding:0 0 26px 30px}
+.flow li:last-child{padding-bottom:0}
+.flow li::before{content:counter(step);position:absolute;left:-13px;top:0;width:24px;height:24px;border-radius:50%;background:var(--yct-accent);color:#fff;font-family:var(--yct-display);font-size:.76rem;display:grid;place-items:center}
+.flow h3{font-size:1rem;margin:1px 0 5px;font-weight:400}
+.flow p{margin:0;font-size:.92rem;color:var(--yct-muted);max-width:62ch}
+
+.cta{background:var(--yct-band);color:var(--yct-band-ink);border-radius:5px;padding:38px 34px;display:flex;flex-wrap:wrap;gap:26px;align-items:center;justify-content:space-between}
+.cta h2{color:#fff;margin:0 0 7px;font-size:1.4rem}
+.cta p{margin:0;color:var(--yct-band-muted);font-size:.93rem;max-width:50ch}
+.cta-btns{display:flex;flex-wrap:wrap;gap:11px}
+.btn{display:inline-block;border-radius:3px;padding:12px 21px;font-size:.92rem;text-decoration:none;border:1px solid transparent;transition:opacity .15s}
+.btn:hover{opacity:.86}
+.btn--go{background:#43C6A5;color:#0C1A1D}
+.btn--ghost{border-color:#3C5257;color:var(--yct-band-ink)}
+
+.limits{background:var(--yct-surface);border:1px solid var(--yct-line);border-left:3px solid var(--yct-accent);border-radius:4px;padding:28px 30px}
+.limits ul{margin:0;padding-left:19px}
+.limits li{margin-bottom:11px;line-height:1.62;color:var(--yct-muted);font-size:.94rem}
+.limits li:last-child{margin-bottom:0}
+.limits li b{color:var(--yct-ink);font-weight:500}
+
+.spec{width:100%;border-collapse:collapse;margin-top:8px;font-size:.92rem}
+.spec th,.spec td{text-align:left;padding:12px 14px;border-bottom:1px solid var(--yct-line);vertical-align:top}
+.spec th{font-family:var(--yct-display);font-weight:400;color:var(--yct-muted);white-space:nowrap;width:30%}
+.spec tr:last-child th,.spec tr:last-child td{border-bottom:none}
+
+.foot-note{margin-top:54px;padding-top:22px;border-top:1px solid var(--yct-line);font-size:.84rem;color:var(--yct-muted);line-height:1.6}
+@media(max-width:640px){.cg{padding:44px 0 60px}.cta{padding:30px 24px}}
+</style>
+</head>
+<body>
+<!-- yct:header -->
+<div class="yct-nav"><div class="yct-wrap">
+<a class="yct-brand" href="/"><img src="yct-favicon.svg" alt="" width="34" height="34"><span>Yo<b>Cell</b>Therapy</span></a>
+<div class="yct-links" id="yctLinks" role="navigation" aria-label="Principal">
+<div class="yct-dd"><a href="/#plataforma">Plataforma</a><div class="yct-menu"><a href="/#plataforma">Asesoría en Terapia Celular</a><a href="protocolos.html">Bioestadística y Protocolos</a><a href="ia-salud.html">IA en Ciencias de la Salud</a><a href="id-estrategico.html">I+D Estratégico</a><a href="/#plataforma">Control de Calidad</a><a href="/#plataforma">Asesoría a Inversionistas</a></div></div>
+<div class="yct-dd"><a href="cart-vector.html">CAR-T</a><div class="yct-menu"><a href="cart-vector.html">Vector Lentiviral CD19</a><a href="cart-vector.html#diseno">Diseño del constructo</a><a href="cart-vector.html#vector">Vector lentiviral</a><a href="cart-vector.html#manufactura">Manufactura cGMP</a><a href="cart-vector.html#calidad">Control de calidad</a><a href="cellgemma-tamizaje.html">Tamizaje virtual de antígeno</a></div></div>
+<div class="yct-dd"><a href="ia-salud.html">Herramientas</a><div class="yct-menu"><a href="recambio-plasmatico.html">Recambio plasmático</a><a href="hppc-cryopreservation-calculator.html">Criopreservación CPH</a><a href="fraccionamiento-cd34-calculator.html">Fraccionamiento CD34⁺</a><a href="ce2-calculator-yoce.html">CE2% CD34⁺</a><a href="colecta-linfocitos.html">Colecta de linfocitos T</a><a href="calculadora-vec-pediatrico.html">VEC pediátrico</a><a href="predictor.html">Predictor de volemia</a><a href="propagacion-celular.html">Propagación celular</a><a href="cellgemma-tamizaje.html">Tamizaje virtual de antígeno</a></div></div>
+<div class="yct-dd"><a href="/#ecosistema">Ecosistema</a><div class="yct-menu"><a href="la-celula-mexicana.html">La Célula Mexicana · Podcast</a><a href="/laboratorio/">YoCellTherapy Laboratorio</a></div></div>
+<a href="/#equipo">Liderazgo</a><a href="/laboratorio/">Laboratorio</a><a href="/portal.html">Portal usuario</a>
+<a class="yct-m" href="contacto.html">Contacto</a>
+</div>
+<a class="yct-btn" href="contacto.html">Contacto</a>
+<button type="button" class="yct-burger" id="yctBurger" aria-expanded="false" aria-controls="yctLinks" aria-label="Menú"><span></span><span></span></button>
+</div></div>
+<!-- /yct:header -->
+
+<main class="cg">
+<div class="cg-wrap">
+
+  <section class="cg-head">
+    <span class="cg-tag">Investigación preclínica</span>
+    <h1>Tamizaje virtual de <em>moduladores de antígeno.</em></h1>
+    <p class="lead">Priorización <i>in silico</i> de compuestos que inducen la expresión de un antígeno blanco en líneas celulares tumorales, para sensibilizarlas a células CAR-T. Construido sobre CellGemma, el modelo de base biológica abierto de Google DeepMind.</p>
+    <dl class="figs">
+      <div><dt>564 M</dt><dd>perfiles de célula única en el entrenamiento del modelo</dd></div>
+      <div><dt>15,905</dt><dd>perturbaciones en el ajuste fino</dd></div>
+      <div><dt>235</dt><dd>líneas celulares, 20 linajes tisulares</dd></div>
+      <div><dt>1 GPU</dt><dd>requisito de cómputo para operarlo</dd></div>
+    </dl>
+  </section>
+
+  <section>
+    <h2>El problema</h2>
+    <p class="sub">La baja expresión del antígeno es uno de los mecanismos de escape mejor descritos en terapia con CAR-T. Si una línea celular expresa poco antígeno en superficie, el CAR-T no la reconoce.</p>
+    <p class="sub">Una estrategia posible es tratarla antes con un compuesto que induzca el antígeno. La pregunta operativa es cuál: probar miles de compuestos en el banco no es viable. Este flujo ordena una biblioteca química por efecto predicho y lleva al laboratorio solo los primeros candidatos.</p>
+  </section>
+
+  <section>
+    <h2>Cómo funciona</h2>
+    <p class="sub">CellGemma no predice el transcriptoma completo desde cero. Predice el <b>residual</b>: la desviación de esa célula respecto a la respuesta promedio del conjunto de datos, que es la parte específica del contexto y la que los métodos previos no lograban recuperar.</p>
+    <div class="cards">
+      <div class="card">
+        <span class="n">ETAPA 1</span>
+        <h3>Generación del residual</h3>
+        <p>El modelo recibe el perfil basal de la célula y la descripción de la perturbación, y devuelve una lista ordenada de genes al alza y a la baja, ordenada por magnitud del efecto.</p>
+      </div>
+      <div class="card">
+        <span class="n">ETAPA 2</span>
+        <h3>Reconstrucción de expresión</h3>
+        <p>Un decoder específico del conjunto de datos convierte esa lista en expresión continua y log-fold change, de donde se extrae el efecto predicho sobre el antígeno de interés.</p>
+      </div>
+      <div class="card">
+        <span class="n">ETAPA 3</span>
+        <h3>Priorización</h3>
+        <p>Cada compuesto se predice varias veces y se calcula un índice de consistencia entre repeticiones. Se retienen los que inducen el antígeno de forma reproducible.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Del tamizaje al banco</h2>
+    <p class="sub">La predicción es el primer paso de cinco. Ninguno es opcional.</p>
+    <ol class="flow">
+      <li>
+        <h3>Tamizaje químico</h3>
+        <p>Biblioteca de compuestos contra la línea celular de interés, con repeticiones para medir consistencia.</p>
+      </li>
+      <li>
+        <h3>Tamizaje genético y concordancia</h3>
+        <p>Silenciamiento <i>in silico</i> de genes y cruce con el tamizaje químico. Se retienen los compuestos cuyo blanco anotado también induce el antígeno al silenciarse. Esta doble evidencia es la que más depura la lista.</p>
+      </li>
+      <li>
+        <h3>Filtros de viabilidad y farmacología</h3>
+        <p>Exclusión de compuestos citotóxicos y de blancos esenciales, con datos públicos de viabilidad y dependencia génica.</p>
+      </li>
+      <li>
+        <h3>Citometría de superficie</h3>
+        <p>Un aumento de transcrito no garantiza antígeno accesible en membrana. Citometría sin permeabilizar, 48 h de tratamiento, curva concentración–respuesta.</p>
+      </li>
+      <li>
+        <h3>Ensayo de citotoxicidad</h3>
+        <p>Co-cultivo con CAR-T y control no transducido del mismo donador, con ambos brazos tratados igual.</p>
+      </li>
+    </ol>
+  </section>
+
+  <section>
+    <h2>Especificaciones</h2>
+    <table class="spec">
+      <tr><th>Modelo base</th><td>CellGemma (<code>google/cellgemma-e4b</code>), Gemma 4 E4B, 8B parámetros totales / 4.5B efectivos</td></tr>
+      <tr><th>Perturbaciones</th><td>Moléculas pequeñas, silenciamiento génico, citocinas y tratamientos clínicos, con un solo juego de pesos</td></tr>
+      <tr><th>Entrada</th><td>Perfil de expresión basal de la línea celular y descriptor de la perturbación (SMILES o símbolo HGNC)</td></tr>
+      <tr><th>Salida</th><td>Ranking de compuestos por efecto predicho sobre el antígeno, con índice de consistencia, en Excel con hoja de métodos</td></tr>
+      <tr><th>Cómputo</th><td>Una GPU. 18 GB de VRAM en precisión completa; opera cuantizado en 16 GB</td></tr>
+      <tr><th>Licencia</th><td>Apache 2.0, igual que el modelo base</td></tr>
+    </table>
+  </section>
+
+  <section>
+    <h2>Límites</h2>
+    <div class="limits">
+      <ul>
+        <li><b>Genera hipótesis, no resultados.</b> En el estudio original, de cinco compuestos priorizados y probados en el laboratorio, tres indujeron el antígeno y dos no. El efecto varió además entre líneas celulares.</li>
+        <li><b>Los decoders son específicos del conjunto de datos.</b> No transfieren entre tecnologías de secuenciación ni normalizaciones distintas. Con datos propios, el orden del ranking es interpretable; los valores absolutos no.</li>
+        <li><b>No modela toxicidad ni ventana terapéutica.</b> Esos filtros se aplican después, con datos independientes.</li>
+        <li><b>El entrenamiento se concentra en líneas celulares inmortalizadas y células mononucleares de sangre periférica.</b> La extrapolación a tejido primario está poco caracterizada.</li>
+        <li><b>Investigación preclínica únicamente.</b> No es una herramienta diagnóstica ni de decisión clínica.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section>
+    <div class="cta">
+      <div>
+        <h2>Abrir la herramienta</h2>
+        <p>Notebook en español, documentado paso a paso. Código abierto bajo Apache 2.0.</p>
+      </div>
+      <div class="cta-btns">
+        <a class="btn btn--go" href="https://colab.research.google.com/github/yairchaveze/cellgemma-tamizaje-cart/blob/main/CellGemma_tamizaje_antigeno_CAR-T.ipynb">Abrir en Colab</a>
+        <a class="btn btn--ghost" href="https://github.com/yairchaveze/cellgemma-tamizaje-cart">Ver el repositorio</a>
+        <a class="btn btn--ghost" href="contacto.html">Solicitar un tamizaje</a>
+      </div>
+    </div>
+  </section>
+
+  <p class="foot-note">
+    Desarrollado por YoCellTherapy sobre CellGemma, modelo abierto de Google DeepMind, Google Research y la Universidad de Pensilvania, publicado bajo licencia Apache 2.0. Esta página describe una herramienta de investigación preclínica; YoCellTherapy no ofrece servicios diagnósticos ni de atención clínica.
+  </p>
+
+</div>
+</main>
+
+<div class="page"><!-- yct:footer -->
+<div class="yct-foot"><div class="yct-foot-in">
+<div><a class="yct-brand" href="/"><img src="yct-favicon.svg" alt="" width="34" height="34"><span>Yo<b>Cell</b>Therapy</span></a><p>Consultoría científica en terapia celular, manufactura cGMP e inteligencia artificial aplicada a la salud. Monterrey, México.</p></div>
+<div><h4>Sitio</h4><ul><li><a href="/#plataforma">Plataforma</a></li><li><a href="cart-vector.html">CAR-T</a></li><li><a href="ia-salud.html">Herramientas</a></li><li><a href="/#publicaciones">Publicaciones</a></li><li><a href="contacto.html">Contacto</a></li></ul></div>
+<div><h4>Perfil</h4><ul><li><a href="https://www.linkedin.com/in/yair-chaveze/">LinkedIn</a></li><li><a href="https://orcid.org/0000-0002-8418-7655">ORCID</a></li><li><a href="https://scholar.google.com/citations?user=MBKYLVsAAAAJ&amp;hl=es">Google Académico</a></li><li><a href="https://www.instagram.com/yairchaveze/">Instagram</a></li><li><a href="/laboratorio/">YoCellTherapy Laboratorio</a></li><li><a href="la-celula-mexicana.html">La Célula Mexicana</a></li></ul></div>
+</div><div class="yct-foot-bot"><span>© 2026 YoCellTherapy · Yair Omar Chávez-Estrada</span><span>Cell Therapy · AI · R&amp;D</span></div></div>
+<script src="yct-site.js" defer></script>
+<!-- /yct:footer -->
+</div>
+</body>
+</html>
