@@ -179,3 +179,6 @@ legend small { margin-left: var(--space-xs); font: 400 var(--text-sm)/1 var(--fo
   .rp-foot { display: grid; grid-template-columns: 1fr auto 1fr; gap: 4mm; margin-top: auto; padding-top: 2mm; border-top: 0.3mm solid var(--color-rule); font-size: 7.5pt; color: var(--color-muted); }
 }
 @media (prefers-reduced-motion: reduce) { .btn, .f input, .seg label { transition: none; } }
+
+.autoria { max-width: 70ch; margin: var(--space-xl) auto 0; color: var(--color-muted, #506267); font-size: .8125rem; line-height: 1.5; text-align: center; }
+@media print { .autoria { display: none; } }

@@ -184,6 +184,8 @@
   </div>
 </section>
 
+<p class="autoria">Modelo YOCE © 2026 Yair Omar Chávez-Estrada · YoCellTherapy. Herramienta de apoyo para uso clínico de referencia; no sustituye el juicio del equipo médico. Prohibida su reproducción o uso para entrenar otros modelos sin autorización.</p>
+
 <section class="cta">
   <p>¿Quieres colaborar o conocer más sobre el modelo?</p>
   <a class="btn btn--quiet" href="contacto.html">Contactar</a>
@@ -278,6 +280,7 @@
     if (bad.length) { msg.textContent = 'Completa los campos marcados con un valor dentro del rango validado.'; bad[0].focus(); return; }
     msg.textContent = ''; $('goBtn').setAttribute('aria-busy', 'true'); $('goBtn').textContent = 'Calculando...';
     post('/predict', body).then(function(r){
+      if (r.status === 429) { msg.textContent = 'Hiciste muchos cálculos seguidos. Espera un minuto e inténtalo de nuevo.'; return; }
       if (r.status !== 200) { msg.textContent = 'Algún dato está fuera del rango validado.'; return; }
       last = Object.assign({}, body, r.body, { when: new Date() }); show();
     }).catch(function(){ msg.textContent = 'No se pudo conectar con el servidor. Inténtalo de nuevo.'; })
