@@ -19,7 +19,15 @@
     $('stage').scrollTop = 0; window.scrollTo(0, 0);
   }
   function expired() { signOut(); $('msg').textContent = 'Tu sesión terminó. Entra de nuevo.'; }
+  // cierre por inactividad: 5 minutos sin mover el mouse, teclear, tocar o desplazar
+  var IDLE = 5 * 60 * 1000, lastAct = Date.now();
+  ['mousemove', 'mousedown', 'keydown', 'touchstart', 'scroll', 'wheel'].forEach(function (ev) { window.addEventListener(ev, function () { lastAct = Date.now(); }, { passive: true }); });
+  setInterval(function () {
+    if (token && Date.now() - lastAct > IDLE) { signOut(); $('msg').textContent = 'Se cerró la sesión por 5 minutos de inactividad. Entra de nuevo.'; }
+  }, 10000);
+  document.addEventListener('visibilitychange', function () { if (!document.hidden && token && Date.now() - lastAct > IDLE) { signOut(); $('msg').textContent = 'Se cerró la sesión por 5 minutos de inactividad. Entra de nuevo.'; } });
   function signIn(t, p) {
+    lastAct = Date.now();
     token = t; profile = p; store.set({ token: t, profile: p });
     $('who').hidden = false; $('whoName').textContent = p.name.split(' ')[0];
     $('hello').textContent = 'Hola, ' + p.name.split(' ')[0] + '.';
