@@ -22,12 +22,14 @@ body > .page { max-width: none; margin: 0; padding: 0; }
 
 /* head */
 .pv-head { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--space-md) var(--gap-columns); }
-.pv-head h1 { grid-column: 1 / span 10; font-size: clamp(2rem, 3vw + 0.75rem, 3.4rem); line-height: 1.06; max-width: 24ch; }
+.pv-head h1 { grid-column: 1 / span 7; grid-row: 1; font-size: clamp(2rem, 2.6vw + 0.75rem, 3.2rem); line-height: 1.06; }
 .pv-head h1 em { font-style: normal; font-weight: 400; color: var(--color-accent); }
-.pv-head .lead { grid-column: 1 / span 7; color: var(--color-muted); }
-.figs { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin: var(--space-md) 0 0; border-block: 1px solid var(--color-rule); }
+.pv-head .lead { grid-column: 1 / span 7; grid-row: 2; color: var(--color-muted); }
+.figs { grid-column: 8 / -1; grid-row: 1 / span 2; align-self: center; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin: 0; border-block: 1px solid var(--color-rule); }
 .figs > div { padding: var(--space-md) var(--space-lg) var(--space-md) 0; }
 .figs > div + div { padding-left: var(--space-lg); border-left: 1px solid var(--color-rule); }
+.figs > div:nth-child(3) { padding-left: 0; border-left: 0; }
+.figs > div:nth-child(n+3) { border-top: 1px solid var(--color-rule); }
 .figs dt { font: 300 var(--text-3xl)/1 var(--font-display); font-variant-numeric: tabular-nums; }
 .figs dd { margin: var(--space-xs) 0 0; color: var(--color-muted); font-size: var(--text-sm); line-height: 1.4; }
 
@@ -131,7 +133,7 @@ legend small { margin-left: var(--space-xs); font: 400 var(--text-sm)/1 var(--fo
 .cta p { font: 300 var(--text-2xl)/1.2 var(--font-display); }
 
 @media (max-width: 60rem) {
-  .pv-head > * { grid-column: 1 / -1 !important; }
+  .pv-head > * { grid-column: 1 / -1 !important; grid-row: auto !important; }
   .figs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .figs > div:nth-child(3) { padding-left: 0; border-left: 0; }
   .figs > div:nth-child(n+3) { border-top: 1px solid var(--color-rule); }
