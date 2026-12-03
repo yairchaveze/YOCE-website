@@ -239,3 +239,7 @@ legend small { margin-left: var(--space-xs); font: 400 var(--text-sm)/1 var(--fo
 .plx-box b { color: var(--color-ink); }
 .plx-box .plx-t { font-weight: 600; color: var(--color-accent); text-transform: uppercase; letter-spacing: .06em; font-size: 0.7rem; text-align: left; }
 @media (max-width: 40rem) { .plx { grid-template-columns: minmax(0, 1fr); } }
+.r-save { display: grid; gap: 2px; margin-top: var(--space-md); padding-top: var(--space-sm); border-top: 1px solid var(--color-band-rule); font-size: var(--text-xs); color: var(--color-band-muted); }
+.r-save a { justify-self: start; color: var(--color-band-ink); font-size: var(--text-sm); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--color-band-muted); }
+.r-save a:hover { color: var(--color-mint); text-decoration-color: currentColor; }
+.r-save a:focus-visible { outline: 2px solid var(--color-focus-on-band); outline-offset: 2px; }
