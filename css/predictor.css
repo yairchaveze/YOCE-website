@@ -224,3 +224,5 @@ legend small { margin-left: var(--space-xs); font: 400 var(--text-sm)/1 var(--fo
 .autoria { max-width: 70ch; margin: var(--space-lg) auto 0; color: var(--color-muted, #506267); font-size: .8125rem; line-height: 1.5; text-align: center; }
 @media print { .autoria { display: none; } }
 .pv .cta { margin-top: var(--space-lg); }
+.r-warn { padding: var(--space-xs) var(--space-sm); border-left: 3px solid var(--color-gold); background: rgba(233,196,106,.12); color: var(--color-band-ink); font-size: var(--text-sm); line-height: 1.4; }
+.r-rows div.over dd { color: var(--color-gold); }

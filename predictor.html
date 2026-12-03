@@ -10,7 +10,7 @@
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
 <link rel="preload" href="fonts/bricolage-grotesque-latin-300-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="yct-theme.css">
-<link rel="stylesheet" href="css/predictor.css?v=7">
+<link rel="stylesheet" href="css/predictor.css?v=8">
 <script>document.documentElement.classList.add('js');</script>
 </head>
 <body data-api="https://predictor-volemias.yairchaveze.workers.dev">
@@ -79,7 +79,7 @@
         <div class="f"><label for="sexo">Sexo <span>para la volemia</span></label><select id="sexo"><option value="">—</option><option value="M">Hombre</option><option value="F">Mujer</option></select></div>
         <div class="f"><label for="volemia">Volemia <span>mL</span></label><input id="volemia" type="number" inputmode="numeric" min="1000" max="9000" step="1" required></div>
       </div>
-      <p class="note" id="volNote">Escribe la volemia del Optia o llena talla y sexo para calcularla (Nadler).</p>
+      <p class="note" id="volNote">Escribe la volemia (VST) del Optia; si no la tienes, llena talla y sexo y se calcula con Nadler.</p>
     </fieldset>
 
     <fieldset id="fsRec">
@@ -108,7 +108,6 @@
       <div class="fields">
         <div class="f"><label for="rep_don" id="lbRepDon">Folio o iniciales del donador</label><input id="rep_don" type="text" autocomplete="off" maxlength="40"></div>
         <div class="f" id="repRecWrap"><label for="rep_rec">Folio o iniciales del receptor</label><input id="rep_rec" type="text" autocomplete="off" maxlength="40"></div>
-        <div class="f"><label for="rep_by">Calculó</label><input id="rep_by" type="text" autocomplete="name" maxlength="60"></div>
       </div>
       <p class="note">Solo aparecen en el reporte impreso. No se envían al servidor ni se guardan.</p>
     </fieldset>
@@ -140,6 +139,7 @@
         </dl>
         <svg class="r-chart" id="rChart" viewBox="0 0 320 170" role="img" aria-label="Dosis CD34+ esperada según las volemias procesadas"></svg>
         <p class="badge" id="sBadge"></p>
+        <p class="r-warn" id="sTimeWarn" hidden></p>
       </div>
       <p class="r-meta" id="rMeta"></p>
       <button class="btn btn--band" type="button" id="printBtn">Imprimir reporte</button>
@@ -219,7 +219,6 @@
   <dl class="rp-grid" id="rpData"></dl>
   <h2>Interpretación</h2>
   <p class="rp-int" id="rpInt"></p>
-  <div class="rp-sign"><div><span></span><p>Calculó</p></div><div><span></span><p>Revisó (médico responsable)</p></div></div>
   <p class="rp-note">Herramienta de apoyo para planear la aféresis; no sustituye el juicio clínico ni los protocolos de la unidad. Modelo YOCE v6: dosis = precuenta CD34+ × volemia × volemias × eficiencia de colecta estimada ÷ peso del receptor; eficiencia estimada con datos previos a la aféresis (862 aféresis, HU-UANL, Spectra Optia, kit IDL). Confirmar siempre la cuenta de CD34+ del producto en el laboratorio.</p>
   <footer class="rp-foot"><span>YCT-FMT-001, versión 02, emisión 03/12/2026</span><span>Página 1 de 1</span><span>yocelltherapy.com</span></footer>
 </section>
@@ -240,6 +239,7 @@
   var auto = function(){ return radio('tipo') === 'AUTO'; };
 
   // volemia con Nadler (L) = k1·talla³ + k2·peso + k3
+  var volManual = false;
   function nadler(){
     var h = parseFloat($('talla').value), w = parseFloat($('peso_don').value), s = $('sexo').value;
     if (!(h > 0.5 && w > 0 && s)) return null;
@@ -253,17 +253,20 @@
     $('lbRepDon').textContent = a ? 'Folio o iniciales del paciente' : 'Folio o iniciales del donador';
     var t = radio('tipo');
     $('metaNote').innerHTML = !t ? 'Elige el tipo de trasplante para ver la meta.' : a ? 'Meta autólogo: mínimo <b>2</b>, preferible <b>≥4</b> ×10⁶ CD34+/kg.' : 'Meta: <b>5 a 10</b> ×10⁶ CD34+/kg del receptor. Más de 10 es decisión médica (p. ej. criopreservar).';
-    if (e && ['talla', 'sexo', 'peso_don'].indexOf(e.target.id) >= 0) { var v = nadler(); if (v) $('volemia').value = v; }
+    if (e && e.target.id === 'volemia') volManual = $('volemia').value.trim() !== '';
+    var nv = nadler();
+    if (e && ['talla', 'sexo', 'peso_don'].indexOf(e.target.id) >= 0 && nv && !volManual) $('volemia').value = nv;
     var li = parseFloat($('linf').value), mo = parseFloat($('mono').value), wb = parseFloat($('wbc').value);
     if (isFinite(li) || isFinite(mo)) { var mp = (isFinite(li) ? li : 0) + (isFinite(mo) ? mo : 0); $('mncNote').innerHTML = 'MNC (linfocitos + monocitos): <b>' + fmt(mp, 1) + ' %</b>' + (isFinite(wb) ? ' · <b>' + fmt(wb * mp / 100, 2) + ' k/µL</b>' : '') + '.'; } else $('mncNote').textContent = '';
     var vol = parseFloat($('volemia').value), pd = parseFloat($('peso_don').value);
-    $('volNote').innerHTML = vol > 0 && pd > 0 ? 'Volemia: <b>' + fmt(vol, 0) + ' mL</b> (' + fmt(vol / pd, 0) + ' mL/kg)' + (vol / pd < 40 || vol / pd > 110 ? ' — <b>no cuadra con el peso</b>; revisa que no se haya capturado la edad en el peso.' : '.') : 'Escribe la volemia del Optia o llena talla y sexo para calcularla (Nadler).';
+    $('volNote').innerHTML = (vol > 0 && pd > 0 ? 'Volemia: <b>' + fmt(vol, 0) + ' mL</b> (' + fmt(vol / pd, 0) + ' mL/kg)' + (vol / pd < 40 || vol / pd > 110 ? ' — <b>no cuadra con el peso</b>; revisa que no se haya capturado la edad en el peso.' : '.') : 'Escribe la volemia (VST) del Optia; si no la tienes, llena talla y sexo y se calcula con Nadler.') +
+      (nv && volManual && Math.abs(nv - vol) > 50 ? ' Nadler daría ' + fmt(nv, 0) + ' mL; se usa la que escribiste.' : '');
   }
   $('calc').addEventListener('input', notes); $('calc').addEventListener('change', notes); notes();
 
   var last = null;
   function clearAll(){
-    $('calc').reset(); [].forEach.call($('calc').querySelectorAll('[aria-invalid]'), function(el){ el.removeAttribute('aria-invalid'); });
+    $('calc').reset(); volManual = false; [].forEach.call($('calc').querySelectorAll('[aria-invalid]'), function(el){ el.removeAttribute('aria-invalid'); });
     $('calcMsg').textContent = ''; last = null; $('resOut').hidden = true; $('resEmpty').hidden = false; notes();
     document.querySelector('input[name=tipo]').focus();
   }
@@ -318,12 +321,15 @@
     var ok = last.V != null;
     $('rLead').textContent = ok ? 'Procesar' : 'Resultado';
     $('rNum').textContent = ok ? fmt(last.V, 1) : '—'; $('rUnit').textContent = ok ? 'volemias' : 'sin volemias suficientes';
-    $('rGoal').textContent = goalText();
+    $('rGoal').textContent = goalText() + (last.V != null && timeOf(last.V) > TMAX ? ' Ojo: tomaría ' + timeOf(last.V) + ' min, más de 300.' : '');
     var v = ok ? last.V : 4; $('vsim').value = v; $('vsimR').value = v; scen();
     $('rMeta').textContent = 'YOCE ' + last.version + '. ' + desc() + '. ' + last.when.toLocaleString('es-MX', { dateStyle: 'short', timeStyle: 'short' });
     $('resOut').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   }
-  function timeOf(v){ if (!last.vel_ini) return null; var vf = last.acceso ? 85 : 71.5; return Math.round(last.volemia * v / ((last.vel_ini + vf) / 2)); }
+  var TMAX = 300;
+  function timeOf(v){ var vf = last.acceso ? 85 : 71.5, vi = last.vel_ini || vf; return Math.round(last.volemia * v / ((vi + vf) / 2)); }
+  function vAtMax(){ var vf = last.acceso ? 85 : 71.5, vi = last.vel_ini || vf; return Math.floor(TMAX * ((vi + vf) / 2) / last.volemia * 10) / 10; }
+  function timeTxt(t){ return t + ' min (' + fmt(t / 60, 1) + ' h)' + (last.vel_ini ? '' : ', vel. estimada'); }
   function scen(){
     if (!last) return;
     var v = parseFloat($('vsim').value); if (!isFinite(v)) return; v = Math.min(7, Math.max(1, v));
@@ -331,7 +337,8 @@
     $('sMed').textContent = fmt(p.p50, 1) + ' ×10⁶/kg';
     $('sRange').textContent = fmt(p.p10, 1) + ' a ' + fmt(p.p90, 1);
     $('sBlood').textContent = fmt(last.volemia * p.v, 0) + ' mL';
-    var t = timeOf(p.v); $('sTimeRow').hidden = t == null; if (t != null) $('sTime').textContent = t + ' min (' + fmt(t / 60, 1) + ' h)';
+    var t = timeOf(p.v); $('sTime').textContent = timeTxt(t); $('sTimeRow').classList.toggle('over', t > TMAX);
+    $('sTimeWarn').hidden = t <= TMAX; $('sTimeWarn').textContent = 'Pasa de ' + TMAX + ' min (≈' + fmt(vAtMax(), 1) + ' volemias en 300 min): las guías permiten seguir, pero hay que vigilar al paciente por más síntomas asociados a la recolección.';
     var j = judge(p); $('sBadge').className = 'badge ' + j[0]; $('sBadge').textContent = j[1];
     $('rChart').innerHTML = chart(p.v, true);
   }
@@ -362,13 +369,13 @@
     if (!last) return;
     var a = last.tipo === 'AUTO', p = last.scen || at(last.V || 4);
     $('rpMeta').textContent = 'Cálculo: ' + last.when.toLocaleString('es-MX', { dateStyle: 'long', timeStyle: 'short' }) + ' · modelo YOCE ' + last.version + ' · ' + desc();
-    var ids = a ? [['Paciente', $('rep_don').value.trim()], ['Diagnóstico', DX[last.dx_grupo]], ['Calculó', $('rep_by').value.trim()]] : [['Donador', $('rep_don').value.trim()], ['Receptor', $('rep_rec').value.trim()], ['Calculó', $('rep_by').value.trim()]];
+    var ids = a ? [['Paciente', $('rep_don').value.trim()], ['Diagnóstico', DX[last.dx_grupo]]] : [['Donador', $('rep_don').value.trim()], ['Receptor', $('rep_rec').value.trim()]];
     $('rpIds').innerHTML = ids.map(function(x){ return dd(x[0], x[1] || ' '); }).join('');
     $('rpNum').textContent = last.V != null ? fmt(last.V, 1) : '—';
     $('rpUnit').textContent = last.V != null ? 'volemias' : 'meta no alcanzable';
     $('rpGoal').textContent = goalText();
     var t = timeOf(p.v), j = judge(p);
-    $('rpRes').innerHTML = dd('Volemias planeadas', fmt(p.v, 1)) + dd('Dosis CD34+ esperada', fmt(p.p50, 1) + ' ×10⁶/kg') + dd('Rango probable (P10 a P90)', fmt(p.p10, 1) + ' a ' + fmt(p.p90, 1) + ' ×10⁶/kg') + dd('Valoración', j[1]) + dd('Sangre a procesar', fmt(last.volemia * p.v, 0) + ' mL') + (t != null ? dd('Tiempo estimado', t + ' min (' + fmt(t / 60, 1) + ' h)') : '');
+    $('rpRes').innerHTML = dd('Volemias planeadas', fmt(p.v, 1)) + dd('Dosis CD34+ esperada', fmt(p.p50, 1) + ' ×10⁶/kg') + dd('Rango probable (P10 a P90)', fmt(p.p10, 1) + ' a ' + fmt(p.p90, 1) + ' ×10⁶/kg') + dd('Valoración', j[1]) + dd('Sangre a procesar', fmt(last.volemia * p.v, 0) + ' mL') + dd('Tiempo estimado', timeTxt(t) + (t > TMAX ? ' — más de 300 min' : ''));
     var vs = [2, 3, 4, 5, 6]; if (last.V != null) vs.push(last.V); if (vs.indexOf(p.v) < 0) vs.push(p.v);
     vs = vs.filter(function(v, i){ return vs.indexOf(v) === i; }).sort(function(x, y){ return x - y; });
     $('rpTab').innerHTML = vs.map(function(v){ var q = at(v), k = judge(q), mark = v === last.V ? ' class="rec"' : v === p.v ? ' class="plan"' : '';
@@ -383,6 +390,8 @@
     else if (a) txt = 'Con ' + fmt(last.V, 1) + ' volemias se espera una dosis de ' + fmt(last.p50, 1) + ' ×10⁶ CD34+/kg (P10 ' + fmt(last.p10, 1) + ' a P90 ' + fmt(last.p90, 1) + '). ' + (last.estado === 'preferible' ? 'Con 90% de probabilidad se alcanza el preferible de ≥4 ×10⁶/kg.' : 'Con 90% de probabilidad se alcanza el mínimo de 2 ×10⁶/kg; el preferible de ≥4 no es alcanzable en una sola recolección.');
     else txt = 'Con ' + fmt(last.V, 1) + ' volemias se espera una dosis de ' + fmt(last.p50, 1) + ' ×10⁶ CD34+/kg del receptor (P10 ' + fmt(last.p10, 1) + ' a P90 ' + fmt(last.p90, 1) + '), con 90% de probabilidad de alcanzar ≥5 ×10⁶/kg.' + (last.aviso_max ? ' Existe posibilidad de superar 10 ×10⁶/kg; procesar más volemias es decisión médica.' : '');
     if (Math.abs(p.v - (last.V || 0)) > 0.05 && last.V != null) txt += ' El escenario revisado (' + fmt(p.v, 1) + ' volemias) da ' + fmt(p.p50, 1) + ' ×10⁶/kg esperado (' + fmt(p.p10, 1) + ' a ' + fmt(p.p90, 1) + ').';
+    if (t > TMAX) txt += ' El tiempo estimado (' + t + ' min) pasa de los 300 min que recomiendan las guías (≈' + fmt(vAtMax(), 1) + ' volemias en 300 min); si se continúa, vigilar al paciente por síntomas asociados a la recolección.';
+    else if (last.V != null && timeOf(last.V) > TMAX) txt += ' Nota: las volemias recomendadas tomarían ' + timeOf(last.V) + ' min, más de los 300 min que recomiendan las guías; vigilar síntomas si se procesan.';
     $('rpInt').textContent = txt;
     window.print();
   });
