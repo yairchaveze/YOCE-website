@@ -3,14 +3,14 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Predictor YOCE v6 · aféresis de CPH | YoCellTherapy</title>
-<meta name="description" content="Predictor YOCE v6: dosis de CD34+ esperada y volemias a procesar en aféresis de CPH (alogénico, haploidéntico y autólogo), entrenado con 862 aféresis en Spectra Optia.">
+<title>Predictor YOCE v6 · aféresis de células progenitoras hematopoyéticas (CPH) | YoCellTherapy</title>
+<meta name="description" content="Predictor YOCE v6: dosis de CD34+ esperada y volemias a procesar en aféresis de células progenitoras hematopoyéticas (CPH), alogénico y autólogo, entrenado con 862 aféresis en Spectra Optia.">
 <link rel="icon" type="image/svg+xml" href="/yct-favicon.svg">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
 <link rel="preload" href="fonts/bricolage-grotesque-latin-300-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="yct-theme.css">
-<link rel="stylesheet" href="css/predictor.css?v=12">
+<link rel="stylesheet" href="css/predictor.css?v=13">
 <script>document.documentElement.classList.add('js');</script>
 </head>
 <body data-api="https://predictor-volemias.yairchaveze.workers.dev">
@@ -33,11 +33,11 @@
 <div class="pv-wrap">
 
 <section class="pv-head">
-  <h1>Predictor YOCE para <em>aféresis de CPH.</em></h1>
+  <h1>Predictor YOCE para <em>aféresis de células progenitoras hematopoyéticas (CPH).</em></h1>
   <p class="lead">Estima la dosis de células CD34+ que vas a cosechar y cuántas volemias procesar para alcanzar la meta, en trasplante alogénico (idéntico o haploidéntico) y autólogo, con Spectra Optia y kit IDL.</p>
   <dl class="figs">
     <div><dt>862</dt><dd>aféresis en Optia, 2016 a 2026</dd></div>
-    <div><dt>±1.8</dt><dd>×10⁶/kg de error de dosis en alo/haplo, prueba con casos de 2026</dd></div>
+    <div><dt>±1.8</dt><dd>×10⁶/kg de error de dosis en alogénico, prueba con casos de 2026</dd></div>
     <div><dt>80%</dt><dd>de las cosechas reales caen dentro del rango P10 a P90</dd></div>
     <div><dt>2</dt><dd>modelos: alogénico (idéntico o haploidéntico) y autólogo</dd></div>
   </dl>
@@ -173,7 +173,7 @@
     <div><dt>Eficiencia de colecta</dt><dd>Regresión ridge sobre datos previos a la aféresis: precuenta, biometría, volemias, acceso, plerixafor, recolección, tipo y diagnóstico</dd></div>
     <div><dt>Datos</dt><dd>862 aféresis, Spectra Optia, kit IDL, HU-UANL; entrenamiento 2016 a 2025, prueba 2026</dd></div>
     <div><dt>Grupos</dt><dd>Alogénico, idéntico y haploidéntico juntos (n=292; misma eficiencia de colecta, p=0.42); autólogo (n=440)</dd></div>
-    <div><dt>Prueba 2026</dt><dd>Alo/haplo: error ±1.8 ×10⁶/kg, 76% dentro de ±20%. Autólogo: ±1.3 ×10⁶/kg</dd></div>
+    <div><dt>Prueba 2026</dt><dd>Alogénico: error ±1.8 ×10⁶/kg, 76% dentro de ±20%. Autólogo: ±1.3 ×10⁶/kg</dd></div>
     <div><dt>Volemias</dt><dd>1 a 7</dd></div>
     <div><dt>Versión</dt><dd>v6.0, diciembre 2026</dd></div>
     <div><dt>Referencias</dt><dd>Nadler SB et al. Surgery 1962;51:224-32 (volemia). Bojanić I et al. Large volume leukapheresis: efficacy and safety of processing patient's total blood volume six times (2011). Blood Transfus 2017;15:85-92 (LVL de hasta 5 h). ASFA Clinical Applications Committee: calcio y electrolitos en leucocitaféresis (2025). Ficha técnica de plerixafor (FDA/EMA).</dd></div>

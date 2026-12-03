@@ -22,7 +22,7 @@ body > .page { max-width: none; margin: 0; padding: 0; }
 
 /* head */
 .pv-head { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--space-md) var(--gap-columns); }
-.pv-head h1 { grid-column: 1 / span 8; font-size: clamp(2.25rem, 3.6vw + 0.75rem, 4rem); line-height: 1.04; max-width: 18ch; }
+.pv-head h1 { grid-column: 1 / span 10; font-size: clamp(2rem, 3vw + 0.75rem, 3.4rem); line-height: 1.06; max-width: 24ch; }
 .pv-head h1 em { font-style: normal; font-weight: 400; color: var(--color-accent); }
 .pv-head .lead { grid-column: 1 / span 7; color: var(--color-muted); }
 .figs { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin: var(--space-md) 0 0; border-block: 1px solid var(--color-rule); }
