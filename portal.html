@@ -10,7 +10,7 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preload" href="fonts/bricolage-grotesque-latin-300-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/lab-report.css?v=2">
-<link rel="stylesheet" href="css/calidad.css?v=20261130c">
+<link rel="stylesheet" href="css/calidad.css?v=20261203">
 </head>
 <body data-api="https://yocelltherapy-calidad.yairchaveze.workers.dev">
 <div class="app">
@@ -40,6 +40,7 @@
       <div class="tiles" id="tiles">
 <button type="button" class="tile" data-mod="calidad" hidden><span class="t-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6l1 2h3v16H5V5h3z"/><path d="M9 12l2 2 4-4"/></svg></span><span class="t-tx"><span class="t-name">Calidad</span><span class="t-desc">Manual, procedimientos y formatos vigentes</span></span><span class="t-state" data-state="calidad">En construcción</span></button>
 <button type="button" class="tile" data-mod="laboratorio" hidden><span class="t-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6M10 3v6.5L5.5 17a2.5 2.5 0 0 0 2.2 3.7h8.6a2.5 2.5 0 0 0 2.2-3.7L14 9.5V3"/><path d="M7.5 14h9"/></svg></span><span class="t-tx"><span class="t-name">Laboratorio</span><span class="t-desc">Recepción, muestras, captura, validación e informes</span></span><span class="t-state" data-state="laboratorio">Sistema</span></button>
+<button type="button" class="tile" data-mod="yoce" hidden><span class="t-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/><path d="M9 14.5h6M12 11.5v6"/></svg></span><span class="t-tx"><span class="t-name">Predictor YOCE v6</span><span class="t-desc">Dosis CD34+ esperada, registro de casos y validación</span></span><span class="t-state ok" data-state="yoce">Prueba</span></button>
 <button type="button" class="tile" data-mod="administracion" hidden><span class="t-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h4"/></svg></span><span class="t-tx"><span class="t-name">Administración</span><span class="t-desc">Facturas, contabilidad, precios y cotizaciones</span></span><span class="t-state" data-state="administracion">Facturación</span></button>
 <button type="button" class="tile" data-mod="asesorias" hidden><span class="t-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h9l5 5v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><path d="M14 3v5h5M8 13h8M8 17h5"/></svg></span><span class="t-tx"><span class="t-name">Asesorías</span><span class="t-desc">Protocolos de referencia y guía para nuevas implementaciones</span></span><span class="t-state" data-state="asesorias">Biblioteca</span></button>
 <button type="button" class="tile" data-mod="cultivo" hidden><span class="t-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3v6L4 18a2 2 0 0 0 2 3h12a2 2 0 0 0 2-3l-5-9V3"/><path d="M8 3h8M7 15h10"/></svg></span><span class="t-tx"><span class="t-name">Cultivo celular</span><span class="t-desc">Seguimiento de cultivos y bancos celulares</span></span><span class="t-state" data-state="cultivo">En construcción</span></button>
@@ -135,6 +136,70 @@
         <div class="ord-acts" id="ordActs"></div>
         <form id="capForm" class="cap" novalidate></form>
         <details class="howto" id="ordHist"><summary>Historial de la orden</summary><ol id="ordHistList"></ol></details>
+      </div>
+    </section>
+
+<section class="mod" id="m-yoce" hidden>
+      <div class="m-top"><button type="button" class="back" data-home>Portal</button><h2>Predictor YOCE</h2><span class="pill ok" id="yVer">v6</span></div>
+      <div class="tabs" role="tablist" aria-label="Predictor YOCE">
+        <button type="button" role="tab" id="tb-ycalc" aria-controls="p-ycalc" aria-selected="true">Calcular</button>
+        <button type="button" role="tab" id="tb-ycases" aria-controls="p-ycases" aria-selected="false">Casos</button>
+        <button type="button" role="tab" id="tb-yval" aria-controls="p-yval" aria-selected="false">Validación</button>
+      </div>
+
+      <div class="panel" role="tabpanel" id="p-ycalc" aria-labelledby="tb-ycalc">
+        <form class="nf" id="yForm" novalidate>
+          <fieldset><legend>Procedimiento</legend>
+            <label>Folio<input name="folio" autocomplete="off" required></label>
+            <label>Tipo<select name="tipo"><option value="HAPLO">Haploidéntico</option><option value="ALO">Alogénico</option><option value="AUTO">Autólogo</option></select></label>
+            <label id="yDxL" hidden>Diagnóstico<select name="dx_grupo"><option value="MM">Mieloma múltiple</option><option value="LNH">Linfoma no Hodgkin</option><option value="LH">Linfoma de Hodgkin</option><option value="EM">Esclerosis múltiple</option><option value="DM">Diabetes</option><option value="OTRO">Otro</option></select></label>
+            <label>Recolección<select name="rec"><option value="1">1.ª</option><option value="2">2.ª</option><option value="3">3.ª</option></select></label>
+            <label>Acceso<select name="acceso"><option value="1">Catéter</option><option value="0">Punción venosa</option></select></label>
+            <label>Plerixafor<select name="plx"><option value="0">No</option><option value="0.24">Sí</option></select></label>
+          </fieldset>
+          <fieldset><legend>Precuenta y pesos</legend>
+            <label>CD34+ precuenta <small>/µL</small><input name="cd34" type="number" inputmode="decimal" step="0.1" required></label>
+            <label>Volemia donador <small>mL</small><input name="volemia" type="number" inputmode="numeric" required></label>
+            <label>Peso donador <small>kg</small><input name="peso_don" type="number" inputmode="decimal" step="0.1" required></label>
+            <label>Peso receptor <small>kg</small><input name="peso_rec" type="number" inputmode="decimal" step="0.1" required></label>
+          </fieldset>
+          <fieldset><legend>Biometría pre-aféresis <small>(opcional; mejora la estimación)</small></legend>
+            <label>WBC <small>k/µL</small><input name="wbc" type="number" inputmode="decimal" step="0.01"></label>
+            <label>MNC <small>%</small><input name="mnc_pct" type="number" inputmode="decimal" step="0.1"></label>
+            <label>HTO <small>%</small><input name="hto" type="number" inputmode="decimal" step="0.1"></label>
+            <label>PLT <small>k/µL</small><input name="plt" type="number" inputmode="numeric"></label>
+          </fieldset>
+          <div class="nf-act"><button class="btn" type="submit">Calcular</button><span class="msg" id="yMsg" role="status" aria-live="polite"></span></div>
+        </form>
+        <div class="y-res" id="yRes" hidden aria-live="polite"></div>
+      </div>
+
+      <div class="panel" role="tabpanel" id="p-ycases" aria-labelledby="tb-ycases" hidden>
+        <div class="toolbar"><select id="yFil" aria-label="Filtrar casos"><option value="abiertos">Pendientes de cerrar</option><option value="todos">Todos</option><option value="cerrados">Cerrados</option></select><button type="button" class="btn btn--quiet" id="yCsv">Exportar CSV</button><span class="msg" id="yCMsg" role="status" aria-live="polite"></span></div>
+        <div class="tablewrap"><table class="ft"><thead><tr><th scope="col">Fecha</th><th scope="col">Folio</th><th scope="col">Tipo</th><th scope="col">Precuenta</th><th scope="col">Plan</th><th scope="col">Esperado</th><th scope="col">Real</th><th scope="col"><span class="visually-hidden">Acción</span></th></tr></thead><tbody id="yRows"></tbody></table></div>
+        <form class="nf y-close" id="yClose" hidden novalidate>
+          <fieldset><legend id="yCLeg">Registrar lo que realmente se procesó</legend>
+            <label>Volemias procesadas<input name="V" type="number" inputmode="decimal" step="0.01" required></label>
+            <label>Volumen de cosecha <small>mL</small><input name="cosecha_ml" type="number" inputmode="decimal" step="0.1"></label>
+            <label>CD34+ en cosecha <small>/µL</small><input name="cd34_cosecha" type="number" inputmode="decimal" step="0.1"></label>
+            <label>Dosis CD34+ <small>×10⁶/kg receptor</small><input name="dose" type="number" inputmode="decimal" step="0.01"></label>
+            <p class="full y-dcalc" id="yDCalc"></p>
+            <label class="full">Nota<input name="nota" autocomplete="off" placeholder="p. ej. G-CSF mal aplicado"></label>
+            <label class="chk"><input type="checkbox" name="excluir"> No usar este caso para entrenar <small>(caso atípico o dato dudoso)</small></label>
+          </fieldset>
+          <div class="nf-act"><button class="btn" type="submit">Guardar resultado</button><button class="btn btn--quiet" type="button" id="yCCancel">Cancelar</button></div>
+        </form>
+        <p class="note">La dosis se calcula sola con CD34+/µL de la cosecha × volumen ÷ peso del receptor. Si ya la tienes calculada, escríbela directo.</p>
+      </div>
+
+      <div class="panel" role="tabpanel" id="p-yval" aria-labelledby="tb-yval" hidden>
+        <div id="yStats"></div>
+        <div id="yAdm" hidden>
+          <h3 class="y-h">Reentrenar con los casos registrados</h3>
+          <p class="note">Junta la base histórica con los casos cerrados, entrena un modelo nuevo y lo compara con el actual. No cambia nada hasta que lo publiques con tu contraseña.</p>
+          <div class="nf-act"><button type="button" class="btn" id="yRetrain">Reentrenar</button><span class="msg" id="yAMsg" role="status" aria-live="polite"></span></div>
+          <div id="yCand"></div>
+        </div>
       </div>
     </section>
 
@@ -304,7 +369,7 @@
           <label class="wide">Nombre completo<input name="name" autocomplete="off" required></label>
           <label>Puesto<input name="role" placeholder="Recepción, químico..." autocomplete="off"></label>
           <label class="wide">Contraseña <small id="uPwHint">mínimo 8 caracteres</small><input name="password" type="text" autocomplete="new-password" spellcheck="false"></label>
-          <div class="full"><p class="f-lbl">Qué puede ver</p><div class="mod-grid"><label class="est"><input type="checkbox" name="mod" value="calidad"><span><b>Calidad</b></span></label><label class="est"><input type="checkbox" name="mod" value="laboratorio"><span><b>Laboratorio</b></span></label><label class="est"><input type="checkbox" name="mod" value="administracion"><span><b>Administración</b></span></label><label class="est"><input type="checkbox" name="mod" value="asesorias"><span><b>Asesorías</b></span></label><label class="est"><input type="checkbox" name="mod" value="cultivo"><span><b>Cultivo celular</b></span></label><label class="est"><input type="checkbox" name="mod" value="qc"><span><b>QC CAR-T y terapia celular</b></span></label></div></div>
+          <div class="full"><p class="f-lbl">Qué puede ver</p><div class="mod-grid"><label class="est"><input type="checkbox" name="mod" value="calidad"><span><b>Calidad</b></span></label><label class="est"><input type="checkbox" name="mod" value="laboratorio"><span><b>Laboratorio</b></span></label><label class="est"><input type="checkbox" name="mod" value="yoce"><span><b>Predictor YOCE</b></span></label><label class="est"><input type="checkbox" name="mod" value="administracion"><span><b>Administración</b></span></label><label class="est"><input type="checkbox" name="mod" value="asesorias"><span><b>Asesorías</b></span></label><label class="est"><input type="checkbox" name="mod" value="cultivo"><span><b>Cultivo celular</b></span></label><label class="est"><input type="checkbox" name="mod" value="qc"><span><b>QC CAR-T y terapia celular</b></span></label></div></div>
           <label id="uLabRole" hidden>Rol en el laboratorio<select name="labRole"><option value="recepcion">Recepción</option><option value="quimico">Químico analista</option><option value="responsable">Responsable sanitario</option></select></label>
           <label class="chk"><input type="checkbox" name="admin"> Administrador del portal <small>(puede crear usuarios y dar accesos)</small></label>
           <label class="chk"><input type="checkbox" name="active" checked> Activo</label>
@@ -332,10 +397,12 @@
 <style id="pageBoxes"></style>
 <script src="js/qrcode.js?v=1" defer></script>
 <script src="js/lab-report.js?v=2" defer></script>
-<script src="js/portal.js?v=20261130b" defer></script>
+<script src="js/portal.js?v=20261203" defer></script>
 <script src="js/admin.js?v=20261130b" defer></script>
 <script src="js/portal-lab.js?v=2" defer></script>
-<script src="js/portal-users.js?v=1" defer></script>
+<script src="js/portal-users.js?v=2" defer></script>
 <script src="js/asesorias.js?v=20261130b" defer></script>
+<script src="js/yoce-math.js?v=1" defer></script>
+<script src="js/portal-yoce.js?v=1" defer></script>
 </body>
 </html>

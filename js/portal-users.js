@@ -2,7 +2,7 @@
 (function () {
   var $ = function (id) { return document.getElementById(id); };
   var esc = function (t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
-  var MODN = { calidad: 'Calidad', laboratorio: 'Laboratorio', administracion: 'Administración', asesorias: 'Asesorías', cultivo: 'Cultivo', qc: 'QC CAR-T' };
+  var MODN = { calidad: 'Calidad', laboratorio: 'Laboratorio', yoce: 'Predictor YOCE', administracion: 'Administración', asesorias: 'Asesorías', cultivo: 'Cultivo', qc: 'QC CAR-T' };
   var LABN = { recepcion: 'Recepción', quimico: 'Químico analista', responsable: 'Responsable sanitario' };
   var users = [], editing = null;
   function call(p, b) { return window.YCT.call(p, b).then(function (r) { if (r.status === 401) { window.YCT.expired(); throw new Error('sesion'); } return r; }); }
