@@ -621,3 +621,13 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid 
 
 /* Encabezados de columna de la verificación */
 .mfg-e h4 em { font-style: normal; font-weight: 400; text-transform: none; letter-spacing: 0; color: var(--color-muted); }
+
+/* Lector de códigos */
+.dlg-scan { width: min(94vw, 34rem); padding: var(--space-lg); border: 1px solid var(--color-rule); border-radius: var(--radius-card); background: var(--color-paper); color: var(--color-ink); }
+.dlg-scan::backdrop { background: rgba(12, 26, 29, .55); }
+.dlg-scan h3 { font: 400 var(--text-xl)/1.2 var(--font-display); margin-bottom: var(--space-2xs); }
+#scanVid { width: 100%; max-height: 46vh; margin: var(--space-sm) 0; border-radius: var(--radius-inner); background: #0C1A1D; object-fit: cover; }
+.fila-scan { display: flex; gap: var(--space-xs); margin-top: var(--space-xs); }
+.fila-scan input { flex: 1 1 auto; min-width: 0; min-height: 40px; padding: 0 var(--space-sm); border: 1px solid var(--color-muted); border-radius: var(--radius-inner); background: var(--color-paper-2); color: var(--color-ink); font: 400 var(--text-md)/1.3 var(--font-body); }
+.mfg-e h4 .btn--mini { margin-left: var(--space-sm); text-transform: none; letter-spacing: 0; }
+@media print { .mfg-e h4 .btn--mini { display: none; } }

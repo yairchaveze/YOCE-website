@@ -221,13 +221,13 @@
       var g = (hoja.etapas || {})[e.n];
       var mats = (e.materiales || []).concat(['', '']).map(function (m, i) {
         return '<tr><td><input type="text" data-k="' + p + 'm' + i + '.i" value="' + esc(st[p + 'm' + i + '.i'] != null ? st[p + 'm' + i + '.i'] : m) + '"></td>' +
-          ['p', 'l', 'c'].map(function (f) { return '<td><input type="' + (f === 'c' ? 'date' : 'text') + '"' + (f === 'c' ? ' required' : '') + ' data-k="' + p + 'm' + i + '.' + f + '" value="' + esc(st[p + 'm' + i + '.' + f] || '') + '"></td>'; }).join('') + '</tr>';
+          ['p', 'l', 'c'].map(function (f) { return '<td><input type="' + (f === 'c' ? 'date' : 'text') + '"' + (f === 'c' ? ' required' : '') + ' data-k="' + p + 'm' + i + '.' + f + '" value="' + esc(st[p + 'm' + i + '.' + f] || '') + '"' + (f === 'l' && st[p + 'm' + i + '.g'] ? ' title="Leído del código ' + esc(st[p + 'm' + i + '.g']) + '"' : '') + '></td>'; }).join('') + '</tr>';
       }).join('');
       var hechos = e.pasos.filter(function (_, i) { return st[p + 'p' + i]; }).length;
       return '<section class="mfg-e" id="mfg-' + e.n + '">' +
         '<h3><b>' + e.n + '</b> ' + esc(e.t) + '</h3>' +
         '<div class="mfg-hr">' + campo(p + 'ini', ['h', 'Hora de inicio'], st[p + 'ini']) + campo(p + 'fin', ['h', 'Hora de término'], st[p + 'fin']) + '</div>' +
-        (e.materiales ? '<h4>Materiales</h4><div class="tablewrap"><table class="mfg-m"><thead><tr><th>Insumo</th><th>Proveedor</th><th>Lote</th><th>Caducidad</th></tr></thead><tbody>' + mats + '</tbody></table></div>' : '') +
+        (e.materiales ? '<h4>Materiales <button type="button" class="btn btn--quiet btn--mini" data-scan="' + e.n + '"' + (ro ? ' disabled' : '') + '>Escanear código</button></h4><div class="tablewrap"><table class="mfg-m"><thead><tr><th>Insumo</th><th>Proveedor</th><th>Lote</th><th>Caducidad</th></tr></thead><tbody>' + mats + '</tbody></table></div>' : '') +
         (e.campos ? '<h4>Datos</h4><div class="mfg-f">' + e.campos.map(function (c, i) { return campo(p + 'c' + i, c, st[p + 'c' + i]); }).join('') + '</div>' : '') +
         '<h4>Verificación <em>· punto, quién lo verificó y comentario</em></h4><ul class="mfg-p">' + e.pasos.map(function (t, i) {
           var k = p + 'p' + i, v = verif[k], ajeno = v && !mio(v), bloq = ro || ajeno;
@@ -304,6 +304,33 @@
     });
   }
 
+  // Lectura del código de barras del insumo: llena lote y caducidad sin escribirlos.
+  function escanear(n) {
+    if (!window.YCTScan) { msg('El lector no está disponible.'); return; }
+    var e = E.filter(function (x) { return x.n === n; })[0];
+    window.YCTScan.abrir('Insumo de la etapa ' + n, function (g, crudo) {
+      var p = 'e' + n + '.', filas = (e.materiales || []).length + 2, destino = -1;
+      for (var i = 0; i < filas; i++) if (g.gtin && datos[p + 'm' + i + '.g'] === g.gtin) { destino = i; break; }
+      if (destino < 0) for (var i2 = 0; i2 < filas; i2++) {
+        var nom = datos[p + 'm' + i2 + '.i'] != null ? datos[p + 'm' + i2 + '.i'] : (e.materiales || [])[i2] || '';
+        if (nom && !datos[p + 'm' + i2 + '.l']) { destino = i2; break; }
+      }
+      if (destino < 0) for (var i3 = 0; i3 < filas; i3++) {
+        var nom3 = datos[p + 'm' + i3 + '.i'] != null ? datos[p + 'm' + i3 + '.i'] : (e.materiales || [])[i3] || '';
+        if (!nom3 && !datos[p + 'm' + i3 + '.l']) { destino = i3; break; }
+      }
+      if (destino < 0) { msg('Ya no hay renglón libre en los materiales de esta etapa.'); return; }
+      var base = p + 'm' + destino + '.';
+      if (g.lote) put(base + 'l', g.lote);
+      if (g.caducidad) put(base + 'c', g.caducidad);
+      if (g.gtin) put(base + 'g', g.gtin);
+      if (!datos[base + 'i'] && !(e.materiales || [])[destino]) put(base + 'i', g.gtin ? 'GTIN ' + g.gtin : g.crudo.slice(0, 40));
+      render();
+      msg(crudo ? 'El código no venía en formato GS1: se guardó tal cual en el lote.' :
+        'Renglón ' + (destino + 1) + ': lote ' + (g.lote || '—') + (g.caducidad ? ', caducidad ' + g.caducidad : '') + '.');
+    });
+  }
+
   function bind() {
     var el = $('mfgList');
     el.addEventListener('input', function (ev) {
@@ -317,6 +344,7 @@
     });
     el.addEventListener('click', function (ev) {
       var b = ev.target.closest('button[data-save]'); if (b) return guardarEtapa(+b.dataset.save);
+      var sc = ev.target.closest('button[data-scan]'); if (sc) return escanear(+sc.dataset.scan);
       var f = ev.target.closest('button[data-firma]');
       if (f) { var q = f.dataset.firma.split(':'); return firmar(+q[0], q[1], q[2] === '1'); }
       var rp = ev.target.closest('button[data-rep]');
