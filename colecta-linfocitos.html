@@ -127,9 +127,10 @@
       <p class="r-warn" id="rWarn" hidden></p>
       <div class="scen" id="scen">
         <h3>Escenario</h3>
-        <label for="cesim">¿Y si la eficiencia fuera…?</label>
-        <div class="row"><input type="range" id="cesimR" min="10" max="90" step="1" aria-label="Eficiencia de recolección"><input type="number" id="cesim" min="10" max="90" step="1"></div>
-        <dl class="r-rows"><div><dt>Sangre a procesar</dt><dd id="sVt"></dd></div><div><dt>Volemias</dt><dd id="sVol"></dd></div><div id="sTRow"><dt>Tiempo</dt><dd id="sT"></dd></div></dl>
+        <label for="volsim">¿Y si procesara… volemias?</label>
+        <div class="row"><input type="range" id="volsimR" min="0.5" max="6" step="0.1" aria-label="Volemias a procesar"><input type="number" id="volsim" min="0.5" max="6" step="0.1"></div>
+        <dl class="r-rows"><div><dt>Sangre a procesar</dt><dd id="sVt"></dd></div><div><dt>CD3+ cosechados</dt><dd id="sCd3"></dd></div><div><dt>Contra la meta</dt><dd id="sPct"></dd></div><div id="sTRow"><dt>Tiempo</dt><dd id="sT"></dd></div></dl>
+        <p class="note" id="sNote"></p>
       </div>
       <details class="r-calc"><summary>Ver el cálculo</summary><pre id="oCalc"></pre></details>
       <button class="btn btn--band" type="button" id="printBtn">Imprimir hoja de colecta</button>
@@ -192,8 +193,8 @@
     <div><p class="rp-lbl" id="rpLbl"></p><p class="rp-num" id="rpNum"></p><p id="rpUnit"></p></div>
     <div><p class="rp-goal" id="rpGoal"></p><dl id="rpRes"></dl></div>
   </div>
-  <div id="rpScenWrap"><h2>Sangre a procesar según la eficiencia</h2>
-  <table class="rp-tab"><thead><tr><th scope="col">Eficiencia (CE)</th><th scope="col">Sangre a procesar</th><th scope="col">Volemias</th><th scope="col">Tiempo</th></tr></thead><tbody id="rpTab"></tbody></table></div>
+  <div id="rpScenWrap"><h2>Cosecha esperada según las volemias procesadas</h2>
+  <table class="rp-tab"><thead><tr><th scope="col">Volemias</th><th scope="col">Sangre a procesar</th><th scope="col">CD3+ esperados</th><th scope="col">% de la meta</th><th scope="col">Tiempo</th></tr></thead><tbody id="rpTab"></tbody></table></div>
   <h2>Datos del paciente</h2>
   <dl class="rp-grid" id="rpData"></dl>
   <h2>Observaciones</h2>
@@ -274,19 +275,29 @@
       $('rLead').textContent = 'Sangre a procesar'; $('rNum').textContent = fmt(x.vt, 1); $('rUnit').textContent = 'L';
       $('rGoal').textContent = 'Para cosechar ' + fmt(x.T / 1000, 2) + ' ×10⁹ CD3+ con una eficiencia de ' + fmt(x.ce) + '%.'; $('rBadge').hidden = true;
       $('oRows').innerHTML = row('Volemias', fmt(x.vol, 1) + ' × VST') + (x.t != null ? row('Tiempo estimado', x.t + ' min (' + fmt(x.t / 60, 1) + ' h)') : row('Tiempo', 'Escribe el flujo de entrada')) + row('VST', fmt(x.vst, 2) + ' L') + row('CD3+ en sangre', fmt(x.c, 0) + ' células/µL');
-      $('scen').hidden = false; $('cesim').value = $('cesimR').value = Math.round(x.ce); scen();
+      $('scen').hidden = false; $('volsim').value = $('volsimR').value = Math.max(0.5, Math.min(6, Math.round(x.vol * 10) / 10)); scen();
     }
     var w = warns(x, x.vt, x.t); $('rWarn').hidden = !w.length; $('rWarn').textContent = w.join(' ');
     $('oCalc').textContent = calcText(x);
     $('resOut').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   }
+  // Cosecha esperada si se procesan N volemias, con la eficiencia capturada.
+  function cosechaPorVolemias(x, vol){ var vt = vol * x.vst; return { vt: vt, T: x.cpl * vt * x.ce / 100, t: x.flujo ? Math.round(vt * 1000 / x.flujo) : null }; }
   function scen(){
-    if (!last || last.real) return; var ce = parseFloat($('cesim').value); if (!(ce > 0)) return;
-    var vt = last.T / (last.cpl * ce / 100); $('sVt').textContent = fmt(vt, 1) + ' L'; $('sVol').textContent = fmt(vt / last.vst, 1);
-    $('sTRow').hidden = !last.flujo; if (last.flujo) { var t = Math.round(vt * 1000 / last.flujo); $('sT').textContent = t + ' min' + (t > TMAX ? ' (más de 300)' : ''); }
+    if (!last || last.real) return; var vol = parseFloat($('volsim').value); if (!(vol > 0)) return;
+    var r = cosechaPorVolemias(last, vol), pct = r.T / last.T * 100;
+    $('sVt').textContent = fmt(r.vt, 1) + ' L';
+    $('sCd3').textContent = fmt(r.T / 1000, 2) + ' ×10⁹';
+    $('sPct').textContent = fmt(pct, 0) + '% de la meta';
+    $('sTRow').hidden = !last.flujo;
+    if (last.flujo) $('sT').textContent = r.t + ' min' + (r.t > TMAX ? ' (más de 300)' : '');
+    var n = [];
+    if (vol > 3) n.push('Más de 3 volemias: vigila citrato y tolerancia.');
+    if (r.T < 1000) n.push('Quedaría debajo de 1.0 ×10⁹ CD3+, que es el mínimo que suele pedirse.');
+    $('sNote').textContent = n.join(' ');
   }
-  $('cesim').addEventListener('input', function(){ $('cesimR').value = this.value; scen(); });
-  $('cesimR').addEventListener('input', function(){ $('cesim').value = this.value; scen(); });
+  $('volsim').addEventListener('input', function(){ $('volsimR').value = this.value; scen(); });
+  $('volsimR').addEventListener('input', function(){ $('volsim').value = this.value; scen(); });
 
   function dd(a, b){ return '<div><dt>' + esc(a) + '</dt><dd>' + esc(b) + '</dd></div>'; }
   $('printBtn').addEventListener('click', function(){
@@ -298,8 +309,10 @@
     $('rpGoal').textContent = $('rGoal').textContent + (x.real && x.meta ? ' ' + $('rBadge').textContent + '.' : '');
     $('rpRes').innerHTML = (x.real ? dd('CD3+ cosechados', fmt(x.T / 1000, 2) + ' ×10⁹') + dd('Sangre procesada', fmt(x.vt, 2) + ' L') + (x.meta ? dd('Meta', fmt(x.meta / 1000, 2) + ' ×10⁹') : '') : dd('Meta de CD3+', fmt(x.T / 1000, 2) + ' ×10⁹') + dd('Eficiencia esperada', fmt(x.ce) + '%')) + dd('Volemias', fmt(x.vol, 1)) + dd('Tiempo estimado', x.t != null ? x.t + ' min (' + fmt(x.t / 60, 1) + ' h)' : 'Sin flujo capturado');
     var tab = '';
-    if (!x.real) [30, 40, 50, 60].concat([Math.round(x.ce)]).filter(function(v, i, a){ return a.indexOf(v) === i; }).sort(function(a, b){ return a - b; }).forEach(function(ce){ var vt = x.T / (x.cpl * ce / 100), t = x.flujo ? Math.round(vt * 1000 / x.flujo) : null;
-      tab += '<tr' + (ce === Math.round(x.ce) ? ' class="rec"' : '') + '><td>' + ce + '%' + (ce === Math.round(x.ce) ? ' ★' : '') + '</td><td><b>' + fmt(vt, 1) + ' L</b></td><td>' + fmt(vt / x.vst, 1) + '</td><td>' + (t != null ? t + ' min' : '—') + '</td></tr>'; });
+    var vref = Math.round(x.vol * 10) / 10;
+    if (!x.real) [1, 1.5, 2, 2.5, 3].concat([vref]).filter(function(v, i, a){ return a.indexOf(v) === i; }).sort(function(a, b){ return a - b; }).forEach(function(vol){
+      var r = cosechaPorVolemias(x, vol), es = vol === vref;
+      tab += '<tr' + (es ? ' class="rec"' : '') + '><td>' + fmt(vol, 1) + (es ? ' ★' : '') + '</td><td>' + fmt(r.vt, 1) + ' L</td><td><b>' + fmt(r.T / 1000, 2) + ' ×10⁹</b></td><td>' + fmt(r.T / x.T * 100, 0) + '%</td><td>' + (r.t != null ? r.t + ' min' : '—') + '</td></tr>'; });
     $('rpScenWrap').hidden = x.real; $('rpTab').innerHTML = tab;
     $('rpData').innerHTML = dd('Sexo', x.sexo ? (x.sexo === 'M' ? 'Hombre' : 'Mujer') : '—') + dd('Peso', x.peso ? fmt(x.peso, 1) + ' kg' : '—') + dd('Talla', x.talla ? fmt(x.talla) + ' cm' : '—') + dd('VST', fmt(x.vst * 1000) + ' mL' + (x.manual ? ' (equipo)' : ' (Nadler)')) + dd('CD3+ en sangre', fmt(x.c, 0) + ' células/µL') + dd('Flujo de entrada', x.flujo ? x.flujo + ' mL/min' : '—');
     var w = warns(x, x.vt, x.t); $('rpNotes').textContent = w.length ? w.join(' ') : 'Sin observaciones.';
