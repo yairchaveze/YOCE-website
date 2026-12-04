@@ -79,20 +79,22 @@
       <div class="fields two">
         <div class="f"><label for="proc">Procedimiento <span>Spectra Optia</span></label><select id="proc">
           <option value="">Elige o escribe el VEC</option>
-          <option value="147">Recolección de mononucleares (MNC) · 147 mL</option>
-          <option value="253">Mononucleares continuo (CMNC, IDL) · 253 mL</option>
-          <option value="253b">Recolección de polimorfonucleares (IDL) · 253 mL</option>
-          <option value="253c">Depleción de leucocitos (IDL) · 253 mL</option>
-          <option value="253d">Depleción de plaquetas (IDL) · 253 mL</option>
-          <option value="141">Recambio eritrocitario o plasmático · 141 mL</option>
+          <option value="0">Recolección de mononucleares (MNC) · 147 / 191 mL</option>
+          <option value="1">Mononucleares continuo (CMNC, IDL) · 253 / 297 mL</option>
+          <option value="2">Depleción de leucocitos (IDL) · 253 / 297 mL</option>
+          <option value="3">Depleción de plaquetas (IDL) · 253 / 297 mL</option>
+          <option value="4">Recambio eritrocitario (RBCX) · 141 / 185 mL</option>
+          <option value="5">Recambio plasmático (TPE) · 141 / 185 mL</option>
+          <option value="6">Procesamiento de médula ósea · 141 / 185 mL</option>
           <option value="custom">Otro</option>
         </select></div>
         <div class="f"><label for="vec">VEC del circuito <span>mL</span></label><input id="vec" type="number" inputmode="numeric" min="20" max="600" step="1" placeholder="p. ej. 147"></div>
       </div>
       <div class="fields two">
         <div class="f"><label for="htoce">Hematocrito del concentrado eritrocitario <span>%</span></label><input id="htoce" type="number" inputmode="decimal" min="40" max="90" step="1" value="60"></div>
+        <div class="f"><label class="check" for="usarMax"><input type="checkbox" id="usarMax"> Planear con el VEC máximo</label></div>
       </div>
-      <p class="note">El VEC lo da el manual del equipo según el set y el procedimiento. Si tu set no está en la lista, escribe el valor.</p>
+      <p class="note" id="procNote">Cada procedimiento tiene un VEC típico y uno máximo. En pacientes de bajo peso conviene planear con el máximo. El valor exacto depende del set y de la versión de software: confírmalo en el manual del equipo. Si tu set no está en la lista, escribe el valor.</p>
     </fieldset>
 
     <fieldset>
@@ -158,7 +160,8 @@
     <div><dt>Porcentaje</dt><dd>% = VEC ÷ VST × 100. Límites: 10 % de margen amplio, 15 % como máximo aceptado</dd></div>
     <div><dt>Peso mínimo</dt><dd>Peso al que el VEC llega al límite: VEC ÷ (límite × mL por kg)</dd></div>
     <div><dt>Cebado</dt><dd>Concentrado eritrocitario = VEC × hematocrito del paciente ÷ hematocrito del concentrado; el resto, solución salina o albúmina</dd></div>
-    <div><dt>Referencias</dt><dd>Nadler SB et al. Surgery 1962;51:224-32. J Clin Apher 2015;30:38-42. Manual del operador Spectra Optia, Terumo BCT. Práctica de cebado por arriba del 15 % del VST descrita en la literatura de aféresis pediátrica.</dd></div>
+    <div><dt>VEC por procedimiento</dt><dd>Fichas de protocolo del Spectra Optia, Terumo BCT: recolección de mononucleares (MNC) 147 mL típico y 191 mL máximo; CMNC y depleción de leucocitos o plaquetas con set IDL 253 y 297 mL; recambio plasmático, recambio eritrocitario y procesamiento de médula ósea 141 y 185 mL. El valor cambia con el set y la versión de software: confírmalo en el manual del equipo.</dd></div>
+    <div><dt>Referencias</dt><dd>Nadler SB et al. Surgery 1962;51:224-32. J Clin Apher 2015;30:38-42. Fichas de protocolo y manual del operador del Spectra Optia, Terumo BCT (terumobct.com). Pham HP, Francis RO. Practical and advanced calculations in transfusion medicine, apheresis and hemostasis, cap. 20. Práctica de cebado por arriba del 15 % del VST descrita en la literatura de aféresis pediátrica.</dd></div>
     <div><dt>Versión</dt><dd>2.0, diciembre 2026</dd></div>
   </dl>
 </section>
@@ -196,7 +199,7 @@
   </div>
   <div id="rpPrimeWrap"><h2>Cebado del circuito</h2><dl class="rp-grid" id="rpPrime"></dl></div>
   <h2>Procedimientos disponibles con este paciente</h2>
-  <table class="rp-tab"><thead><tr><th scope="col">Procedimiento</th><th scope="col">VEC</th><th scope="col">% del VST</th><th scope="col">Situación</th></tr></thead><tbody id="rpTab"></tbody></table>
+  <table class="rp-tab"><thead><tr><th scope="col">Procedimiento</th><th scope="col">VEC típico / máximo</th><th scope="col">% del VST</th><th scope="col">Situación en el máximo</th></tr></thead><tbody id="rpTab"></tbody></table>
   <h2>Datos del paciente</h2>
   <dl class="rp-grid" id="rpData"></dl>
   <h2>Interpretación</h2>
@@ -215,9 +218,11 @@
   var radio = function(n){ var r = document.querySelector('input[name=' + n + ']:checked'); return r ? r.value : ''; };
   var vstManual = false, vecManual = false, last = null;
   var ML_KG = { rn: 90, bebe: 80, nino: 70 };
-  var PROCS = [['Recolección de mononucleares (MNC)', 147], ['Mononucleares continuo (CMNC, IDL)', 253],
-    ['Recolección de polimorfonucleares (IDL)', 253], ['Depleción de leucocitos (IDL)', 253],
-    ['Depleción de plaquetas (IDL)', 253], ['Recambio eritrocitario o plasmático', 141]];
+  // Procedimiento, VEC típico y VEC máximo (mL), según las fichas de protocolo de Terumo BCT.
+  var PROCS = [['Recolección de mononucleares (MNC)', 147, 191], ['Mononucleares continuo (CMNC, IDL)', 253, 297],
+    ['Depleción de leucocitos (IDL)', 253, 297], ['Depleción de plaquetas (IDL)', 253, 297],
+    ['Recambio eritrocitario (RBCX)', 141, 185], ['Recambio plasmático (TPE)', 141, 185],
+    ['Procesamiento de médula ósea', 141, 185]];
 
   function nadler(s, cm, kg){ var h = cm / 100; return Math.round((s === 'M' ? 0.3669 * h * h * h + 0.03219 * kg + 0.6041 : 0.3561 * h * h * h + 0.03308 * kg + 0.1833) * 1000); }
   function vstDe(grupo, kg, sexo, cm){
@@ -244,10 +249,10 @@
   function sync(e){
     if (e && e.target.id === 'vst') vstManual = $('vst').value.trim() !== '';
     if (e && e.target.id === 'vec') vecManual = true;
-    if (e && e.target.id === 'proc') {
-      var pv = $('proc').value;
-      if (pv && pv !== 'custom') { $('vec').value = parseInt(pv, 10); vecManual = false; }
-      else if (pv === 'custom') { $('vec').value = ''; $('vec').focus(); }
+    if (e && (e.target.id === 'proc' || e.target.id === 'usarMax')) {
+      var pv = $('proc').value, max = $('usarMax').checked;
+      if (pv && pv !== 'custom') { $('vec').value = PROCS[+pv][max ? 2 : 1]; vecManual = false; }
+      else if (pv === 'custom' && e.target.id === 'proc') { $('vec').value = ''; $('vec').focus(); }
     }
     var grupo = $('grupo').value;
     $('fsTalla').hidden = grupo !== 'nadler';
@@ -375,8 +380,8 @@
     $('rpPrimeWrap').hidden = !ceba;
     if (ceba) $('rpPrime').innerHTML = (x.hto ? dd('Concentrado eritrocitario', fmt(x.ceCebado) + ' mL (Hto ' + fmt(x.htoce) + '%)') + dd('Solución salina o albúmina', fmt(x.dilCebado) + ' mL') : dd('Hematocrito', 'No capturado: la mezcla no se calculó')) + dd('Volumen total del cebado', fmt(x.vec) + ' mL');
     $('rpTab').innerHTML = PROCS.map(function(p){
-      var pct = p[1] / x.vst * 100, e = estado(pct, x.kg);
-      return '<tr' + (p[1] === x.vec ? ' class="rec"' : '') + '><td>' + esc(p[0]) + (p[1] === x.vec ? ' ★' : '') + '</td><td>' + fmt(p[1]) + ' mL</td><td><b>' + fmt(pct, 1) + '%</b></td><td>' + esc(e.t) + '</td></tr>';
+      var pct = p[1] / x.vst * 100, pctMax = p[2] / x.vst * 100, e = estado(pctMax, x.kg), es = p[1] === x.vec || p[2] === x.vec;
+      return '<tr' + (es ? ' class="rec"' : '') + '><td>' + esc(p[0]) + (es ? ' ★' : '') + '</td><td>' + fmt(p[1]) + ' / ' + fmt(p[2]) + ' mL</td><td><b>' + fmt(pct, 1) + ' / ' + fmt(pctMax, 1) + '%</b></td><td>' + esc(e.t) + '</td></tr>';
     }).join('');
     $('rpData').innerHTML = dd('Grupo', GRUPO[x.grupo] || '—') + dd('Peso', x.kg ? fmt(x.kg, 1) + ' kg' : '—') + dd('Talla', x.cm ? fmt(x.cm) + ' cm' : '—') +
       dd('Sexo', x.sexo ? (x.sexo === 'M' ? 'Hombre' : 'Mujer') : '—') + dd('Hematocrito', x.hto ? fmt(x.hto, 1) + '%' : '—') +
