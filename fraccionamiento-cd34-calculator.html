@@ -1,340 +1,18 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Calculadora de fraccionamiento de unidades de CD34+ con distribución de albúmina">
-    <title>Calculadora Fraccionamiento CD34+ · YoCellTherapy</title>
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
-        body {
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', sans-serif;
-            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
-            min-height: 100vh;
-            padding: 0;
-            color: #333;
-        }
-
-        .container {
-            max-width: 900px;
-            margin: 24px auto;
-            background: white;
-            border-radius: 12px;
-            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
-            overflow: hidden;
-        }
-
-        header {
-            background: linear-gradient(135deg, #0A6B57 0%, #0C1A1D 100%);
-            color: white;
-            padding: 30px;
-            text-align: center;
-        }
-
-        header h1 {
-            font-size: 28px;
-            margin-bottom: 8px;
-        }
-
-        header p {
-            font-size: 14px;
-            opacity: 0.9;
-        }
-
-        .content {
-            padding: 30px;
-        }
-
-        .section {
-            margin-bottom: 30px;
-        }
-
-        .section-title {
-            font-size: 16px;
-            font-weight: 600;
-            color: #0A6B57;
-            margin-bottom: 15px;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-
-        .section-title::before {
-            content: '';
-            width: 4px;
-            height: 20px;
-            background: #0A6B57;
-            border-radius: 2px;
-        }
-
-        .input-group {
-            margin-bottom: 15px;
-        }
-
-        label {
-            display: block;
-            font-size: 13px;
-            font-weight: 500;
-            color: #555;
-            margin-bottom: 5px;
-            
-            letter-spacing:0;
-        }
-
-        input[type="number"],
-        input[type="text"] {
-            width: 100%;
-            padding: 10px 12px;
-            border: 2px solid #e0e0e0;
-            border-radius: 6px;
-            font-size: 14px;
-            transition:color 0.3s ease,background-color 0.3s ease,border-color 0.3s ease,opacity 0.3s ease,transform 0.3s ease,box-shadow 0.3s ease;
-        }
-
-        input[type="number"]:focus,
-        input[type="text"]:focus {
-            outline: none;
-            border-color: #0A6B57;
-            box-shadow: 0 0 0 3px rgba(10, 107, 87, 0.1);
-        }
-
-        input[type="checkbox"],
-        input[type="radio"] {
-            cursor: pointer;
-            width: 18px;
-            height: 18px;
-        }
-
-        .row {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 20px;
-        }
-
-        .button-group {
-            display: flex;
-            gap: 10px;
-            justify-content: center;
-            margin-top: 25px;
-        }
-
-        button {
-            padding: 12px 28px;
-            border: none;
-            border-radius: 6px;
-            font-size: 14px;
-            font-weight: 600;
-            cursor: pointer;
-            transition:color 0.3s ease,background-color 0.3s ease,border-color 0.3s ease,opacity 0.3s ease,transform 0.3s ease,box-shadow 0.3s ease;
-            
-            letter-spacing:0;
-        }
-
-        .btn-calculate {
-            background: linear-gradient(135deg, #0A6B57 0%, #0C1A1D 100%);
-            color: white;
-            flex: 1;
-        }
-
-        .btn-calculate:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 5px 20px rgba(10, 107, 87, 0.4);
-        }
-
-        .btn-clear {
-            background: #f0f0f0;
-            color: #555;
-            flex: 1;
-        }
-
-        .btn-clear:hover {
-            background: #e0e0e0;
-        }
-
-        .results {
-            background: #F2F7F5;
-            border: 2px solid #e0e8ff;
-            border-radius: 8px;
-            padding: 20px;
-            margin-top: 25px;
-            display: none;
-        }
-
-        .results.visible {
-            display: block;
-            animation: slideDown 0.3s ease;
-        }
-
-        @keyframes slideDown {
-            from {
-                opacity: 0;
-                transform: translateY(-10px);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
-        }
-
-        .results-title {
-            font-size: 16px;
-            font-weight: 600;
-            color: #0A6B57;
-            margin-bottom: 15px;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-
-        .results-title::before {
-            content: '✓';
-            width: 24px;
-            height: 24px;
-            background: #0A6B57;
-            color: white;
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 14px;
-            font-weight: bold;
-        }
-
-        .table-results {
-            width: 100%;
-            border-collapse: collapse;
-            margin-top: 15px;
-            font-size: 14px;
-        }
-
-        .table-results th {
-            background: #0A6B57;
-            color: white;
-            padding: 10px;
-            text-align: left;
-            font-size: 12px;
-            font-weight: 600;
-            
-            letter-spacing:0;
-        }
-
-        .table-results td {
-            padding: 12px 10px;
-            border-bottom: 1px solid #e0e8ff;
-            font-size: 14px;
-        }
-
-        .table-results tr:last-child td {
-            border-bottom: none;
-        }
-
-        .table-results tbody tr:hover {
-            background: rgba(10, 107, 87, 0.05);
-        }
-
-        .table-results .label-col {
-            font-weight: 600;
-            color: #555;
-        }
-
-        .footer {
-            background: #f5f7fa;
-            padding: 20px 30px;
-            font-size: 12px;
-            color: #999;
-            text-align: center;
-            border-top: 1px solid #e0e0e0;
-        }
-
-        .formula-box {
-            background: white;
-            border: 1px solid #e0e0e0;
-            padding: 15px;
-            border-radius: 6px;
-            margin: 15px 0;
-            font-size: 13px;
-            line-height: 1.6;
-        }
-
-        .formula-box code {
-            background: #f5f7fa;
-            padding: 2px 6px;
-            border-radius: 3px;
-            font-family: 'Bricolage Grotesque', 'Helvetica Neue', Arial, sans-serif;
-            color: #0A6B57;
-        }
-
-        .auto-calculated {
-            background: #f5f7fa;
-            padding: 12px;
-            border-radius: 6px;
-            margin-top: 8px;
-            font-size: 13px;
-            color: #666;
-            border-left: 4px solid #0A6B57;
-        }
-
-        .radio-group {
-            display: flex;
-            gap: 15px;
-            margin-top: 8px;
-            flex-wrap: wrap;
-        }
-
-        .radio-option {
-            display: flex;
-            align-items: center;
-            gap: 6px;
-            cursor: pointer;
-            font-weight: 400;
-            text-transform: none;
-            font-size: 14px;
-        }
-
-        @media (max-width: 600px) {
-            .row {
-                grid-template-columns: 1fr;
-            }
-
-            header h1 {
-                font-size: 22px;
-            }
-
-            .button-group {
-                flex-direction: column;
-            }
-
-            .radio-group {
-                flex-direction: column;
-                gap: 10px;
-            }
-
-            .table-results {
-                font-size: 12px;
-            }
-
-            .table-results th,
-            .table-results td {
-                padding: 8px 6px;
-            }
-        }
-    </style>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300;12..96,400;12..96,600&family=Hanken+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calculadora de fraccionamiento de unidades de CD34+ | YoCellTherapy</title>
+<meta name="description" content="Fraccionamiento de unidades de células progenitoras hematopoyéticas: volumen, CD34+/kg y albúmina por fracción (2 a 4), bolsas para criopreservar y hoja imprimible.">
 <link rel="icon" type="image/svg+xml" href="/yct-favicon.svg">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="preload" href="fonts/bricolage-grotesque-latin-300-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="yct-theme.css">
+<link rel="stylesheet" href="css/predictor.css?v=16">
+<link rel="stylesheet" href="css/herramientas.css?v=3">
 <script>document.documentElement.classList.add('js');</script>
-<style>
-/* Hallmark · checked · built: the project · redesign: polish · v2.0.0 */
-html,body{overflow-x:clip}
-:where(a,button,summary,input,select,textarea,[tabindex]):focus-visible{outline:2px solid currentColor;outline-offset:2px}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
-</style>
 </head>
 <body>
 <!-- yct:header -->
@@ -352,350 +30,132 @@ html,body{overflow-x:clip}
 <button type="button" class="yct-burger" id="yctBurger" aria-expanded="false" aria-controls="yctLinks" aria-label="Menú"><span></span><span></span></button>
 </div></div>
 <!-- /yct:header -->
+<main class="pv">
+<div class="pv-wrap">
 
+<section class="pv-head">
+  <h1>Calculadora de <em>fraccionamiento de unidades de CD34+.</em></h1>
+  <p class="lead">Divide una unidad de células progenitoras hematopoyéticas en 2 a 4 fracciones según la dosis de CD34+ que quieres en cada una: calcula el volumen y la albúmina de cada fracción y, si capturas los leucocitos, las bolsas para criopreservar.</p>
+  <dl class="figs">
+    <div><dt>2–4</dt><dd>fracciones (A para trasplante; el resto para criopreservar)</dd></div>
+    <div><dt>B</dt><dd>se calcula sola con lo que sobra</dd></div>
+    <div><dt>%</dt><dd>la albúmina se reparte en proporción al volumen</dd></div>
+    <div><dt>1</dt><dd>hoja de fraccionamiento imprimible</dd></div>
+  </dl>
+</section>
 
+<section class="tool" id="calculadora" aria-labelledby="t-tool">
+  <div class="tool-intro">
+    <h2 id="t-tool">Calcular</h2>
+    <p>El cálculo se hace en tu navegador; no se envía ni se guarda ningún dato.</p>
+  </div>
 
+  <form class="calc" id="calc" novalidate>
+    <fieldset>
+      <legend>Unidad original</legend>
+      <div class="fields">
+        <div class="f"><label for="vol">Volumen total <span>mL</span></label><input id="vol" type="number" inputmode="decimal" min="1" max="2000" step="0.1" required></div>
+        <div class="f"><label for="cd34">CD34+ total <span>×10⁶/kg receptor</span></label><input id="cd34" type="number" inputmode="decimal" min="0.01" max="200" step="0.01" required></div>
+        <div class="f"><label for="peso">Peso del receptor <span>kg, opcional</span></label><input id="peso" type="number" inputmode="decimal" min="2" max="250" step="0.1"></div>
+      </div>
+      <label class="check"><input type="checkbox" id="conAlb" checked> Se agregó albúmina al 5%</label>
+      <div class="fields" id="albWrap"><div class="f"><label for="alb">Volumen de albúmina 5% <span>mL</span></label><input id="alb" type="number" inputmode="decimal" min="0.1" max="1000" step="0.1"></div></div>
+      <p class="note">El volumen total incluye la albúmina agregada.</p>
+    </fieldset>
 
+    <fieldset>
+      <legend>Fracciones</legend>
+      <div class="seg" role="radiogroup" aria-label="Número de fracciones">
+        <input type="radio" name="nf" id="n2" value="2" checked><label for="n2">2 fracciones</label>
+        <input type="radio" name="nf" id="n3" value="3"><label for="n3">3 fracciones</label>
+        <input type="radio" name="nf" id="n4" value="4"><label for="n4">4 fracciones</label>
+      </div>
+      <div class="fields frs" style="margin-top:var(--space-md)">
+        <div class="f"><label for="fA">Fracción A, trasplante <span>×10⁶/kg</span></label><input id="fA" type="number" inputmode="decimal" min="0.01" max="200" step="0.01" required></div>
+        <div class="f" id="wC" hidden><label for="fC">Fracción C <span>×10⁶/kg</span></label><input id="fC" type="number" inputmode="decimal" min="0.01" max="200" step="0.01"></div>
+        <div class="f" id="wD" hidden><label for="fD">Fracción D <span>×10⁶/kg</span></label><input id="fD" type="number" inputmode="decimal" min="0.01" max="200" step="0.01"></div>
+        <div class="f"><label for="fB">Fracción B <span>lo que sobra</span></label><output id="fB" class="out">—</output></div>
+      </div>
+      <p class="note" id="frNote">Escribe la dosis de cada fracción; B se calcula con lo que queda.</p>
+    </fieldset>
 
-    <div class="container">
-        <header>
-            <h1>Calculadora Fraccionamiento CD34+</h1>
-            <p>Distribución de unidades y cálculo de albúmina en fracciones</p>
-        </header>
+    <fieldset>
+      <legend>Para criopreservar <small>opcional</small></legend>
+      <div class="fields">
+        <div class="f"><label for="wbc">WBC de la unidad <span>×10³/µL</span></label><input id="wbc" type="number" inputmode="decimal" min="1" max="2000" step="0.1"></div>
+        <div class="f"><label for="lim">Máx. WBC por bolsa <span>×10⁸</span></label><input id="lim" type="number" inputmode="numeric" min="100" max="1000" step="10" value="500"></div>
+        <div class="f"><label for="vmax">Máx. producto por bolsa <span>mL</span></label><input id="vmax" type="number" inputmode="numeric" min="10" max="100" step="1" value="60"></div>
+      </div>
+      <p class="note">Con el WBC calcula cuántas bolsas lleva cada fracción que se criopreserva (B, C y D), con los mismos criterios de la calculadora de criopreservación.</p>
+    </fieldset>
 
-        <div class="content">
-            <!-- DATOS INICIALES -->
-            <div class="section">
-                <div class="section-title">Unidad Original</div>
+    <fieldset>
+      <legend>Datos para el reporte <small>opcional</small></legend>
+      <div class="fields">
+        <div class="f"><label for="rep_folio">Folio de la unidad</label><input id="rep_folio" type="text" autocomplete="off" maxlength="40"></div>
+        <div class="f"><label for="rep_pac">Receptor (folio o iniciales)</label><input id="rep_pac" type="text" autocomplete="off" maxlength="40"></div>
+      </div>
+    </fieldset>
 
-                <div class="row">
-                    <div class="input-group">
-                        <label for="volumenTotal">Volumen Total de la Cosecha (mL)</label>
-                        <input type="number" id="volumenTotal" placeholder="188.1" step="0.1" min="0">
-                    </div>
-                    <div class="input-group">
-                        <label for="cd34Total">CD34+ Total · cel/kg receptor (× 10⁶)</label>
-                        <input type="number" id="cd34Total" placeholder="9.6" step="0.1" min="0">
-                    </div>
-                </div>
-
-                <div class="input-group">
-                    <label style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0;">
-                        <span>¿Se suplementó con albúmina al 5%?</span>
-                        <input type="checkbox" id="conAlbumin" checked onchange="toggleAlbumin()">
-                    </label>
-                </div>
-
-                <div class="input-group" id="albuminaGroup" style="margin-bottom: 20px;">
-                    <label for="albuminaVolumen">Volumen Albúmina 5% (mL)</label>
-                    <input type="number" id="albuminaVolumen" placeholder="19" step="0.1" min="0">
-                </div>
-
-                <div class="input-group">
-                    <label style="text-transform: none; letter-spacing: normal; font-weight: 400; font-size: 14px;">
-                        ¿Cuántas fracciones necesitas?
-                    </label>
-                    <div class="radio-group">
-                        <label class="radio-option">
-                            <input type="radio" name="numFracciones" value="2" checked onchange="cambiarFracciones()">
-                            2 fracciones (A, B)
-                        </label>
-                        <label class="radio-option">
-                            <input type="radio" name="numFracciones" value="3" onchange="cambiarFracciones()">
-                            3 fracciones (A, B, C)
-                        </label>
-                        <label class="radio-option">
-                            <input type="radio" name="numFracciones" value="4" onchange="cambiarFracciones()">
-                            4 fracciones (A, B, C, D)
-                        </label>
-                    </div>
-                </div>
-
-                <div class="formula-box">
-                    Concentración CD34+ = Total CD34+ ÷ Volumen Total
-                </div>
-            </div>
-
-            <!-- FRACCIONES -->
-            <div class="section">
-                <div class="section-title">Fracción A (Para Trasplantar)</div>
-                <div class="input-group">
-                    <label for="cd34A">CD34+ Deseado (× 10⁶)</label>
-                    <input type="number" id="cd34A" placeholder="8.0" step="0.1" min="0" oninput="actualizarRemanenteAutomatico()">
-                </div>
-            </div>
-
-            <div class="section">
-                <div class="section-title">Fracción B</div>
-                <div class="input-group" id="inputCD34B" style="display: none;">
-                    <label for="cd34B">CD34+ Deseado (× 10⁶)</label>
-                    <input type="number" id="cd34B" placeholder="1.0" step="0.1" min="0" oninput="actualizarRemanenteAutomatico()">
-                </div>
-                <div class="auto-calculated" id="autoCd34B">
-                    <strong>CD34+ Calculado (× 10⁶):</strong> <span id="cd34BDisplay">—</span>
-                </div>
-            </div>
-
-            <div class="section" id="seccionC" style="display: none;">
-                <div class="section-title">Fracción C</div>
-                <div class="input-group">
-                    <label for="cd34C">CD34+ Deseado (× 10⁶)</label>
-                    <input type="number" id="cd34C" placeholder="0.3" step="0.1" min="0" oninput="actualizarRemanenteAutomatico()">
-                </div>
-            </div>
-
-            <div class="section" id="seccionD" style="display: none;">
-                <div class="section-title">Fracción D</div>
-                <div class="input-group">
-                    <label for="cd34D">CD34+ Deseado (× 10⁶)</label>
-                    <input type="number" id="cd34D" placeholder="0.3" step="0.1" min="0" oninput="actualizarRemanenteAutomatico()">
-                </div>
-            </div>
-
-            <!-- BOTONES -->
-            <div class="button-group">
-                <button class="btn-calculate" onclick="calcular()">Calcular Fraccionamiento</button>
-                <button class="btn-clear" onclick="limpiar()">Limpiar</button>
-            </div>
-
-            <!-- RESULTADOS -->
-            <div class="results" id="resultados">
-                <div class="results-title">Cálculo de Fraccionamiento</div>
-
-                <table class="table-results" id="tablaResultados">
-                    <thead>
-                        <tr id="headerResultados">
-                            <th>Parámetro</th>
-                            <th>Fracción A</th>
-                            <th>Fracción B</th>
-                            <th id="headerC" style="display: none;">Fracción C</th>
-                            <th id="headerD" style="display: none;">Fracción D</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr>
-                            <td class="label-col">CD34+ (× 10⁶)</td>
-                            <td><span id="resultCD34A">—</span></td>
-                            <td><span id="resultCD34B">—</span></td>
-                            <td id="cellCD34C" style="display: none;"><span id="resultCD34C">—</span></td>
-                            <td id="cellCD34D" style="display: none;"><span id="resultCD34D">—</span></td>
-                        </tr>
-                        <tr>
-                            <td class="label-col">Volumen (mL)</td>
-                            <td><span id="resultVolA">—</span></td>
-                            <td><span id="resultVolB">—</span></td>
-                            <td id="cellVolC" style="display: none;"><span id="resultVolC">—</span></td>
-                            <td id="cellVolD" style="display: none;"><span id="resultVolD">—</span></td>
-                        </tr>
-                        <tr>
-                            <td class="label-col">Albúmina (mL)</td>
-                            <td><span id="resultAlbA">—</span></td>
-                            <td><span id="resultAlbB">—</span></td>
-                            <td id="cellAlbC" style="display: none;"><span id="resultAlbC">—</span></td>
-                            <td id="cellAlbD" style="display: none;"><span id="resultAlbD">—</span></td>
-                        </tr>
-                    </tbody>
-                </table>
-
-                <div class="formula-box">
-                    <strong>Fórmulas utilizadas:</strong><br>
-                    • Concentración = CD34 Total ÷ Volumen Total<br>
-                    • Volumen Fracción = CD34 Fracción ÷ Concentración<br>
-                    • Proporción Albúmina = Volumen Albúmina ÷ Volumen Total<br>
-                    • Albúmina Fracción = Volumen Fracción × Proporción
-                </div>
-
-                <div style="margin-top: 15px; padding: 12px; background: white; border-radius: 6px; font-size: 13px; color: #666;">
-                    <strong>Validación:</strong>
-                    CD34+ Total = <span id="validationCD34">—</span> × 10⁶
-                    | Volumen Total = <span id="validationVol">—</span> mL
-                    | Albúmina Total = <span id="validationAlb">—</span> mL
-                </div>
-            </div>
-        </div>
-
-        <div class="footer">
-            <p>© 2026 YoCell Therapy · Calculadora Científica para Terapia Celular</p>
-            <p style="margin-top: 8px;">Referencia: Fraccionamiento de unidades CD34+ con distribución proporcional de suplementos</p>
-        </div>
+    <div class="go">
+      <div class="go-row"><button class="btn" type="submit">Calcular</button><button class="btn btn--quiet" type="button" id="clearBtn">Limpiar datos</button></div>
+      <p class="msg" id="calcMsg" role="alert"></p>
     </div>
+  </form>
 
-    <script>
-        function toggleAlbumin() {
-            const conAlbumin = document.getElementById('conAlbumin').checked;
-            const albuminaGroup = document.getElementById('albuminaGroup');
-            const albuminaInput = document.getElementById('albuminaVolumen');
+  <aside class="result" aria-live="polite" aria-labelledby="t-res">
+    <h2 id="t-res" class="visually-hidden">Resultado</h2>
+    <p class="empty" id="resEmpty">El resultado aparece aquí al calcular.</p>
+    <div id="resOut" hidden>
+      <p class="r-unit">Fracción A, trasplante</p>
+      <div class="r-num" id="rNum">0</div>
+      <p class="r-unit">mL</p>
+      <p class="r-goal" id="rGoal"></p>
+      <div class="frtab-wrap"><table class="frtab"><thead><tr><th scope="col">Fracción</th><th scope="col">CD34+ ×10⁶/kg</th><th scope="col">Volumen</th><th scope="col">Albúmina</th></tr></thead><tbody id="oBody"></tbody><tfoot id="oFoot"></tfoot></table></div>
+      <p class="r-warn" id="rWarn" hidden></p>
+      <details class="r-calc"><summary>Ver el cálculo</summary><pre id="oCalc"></pre></details>
+      <button class="btn btn--band" type="button" id="printBtn">Imprimir fraccionamiento</button>
+    </div>
+  </aside>
+</section>
 
-            if (conAlbumin) {
-                albuminaGroup.style.display = '';
-                albuminaInput.required = true;
-            } else {
-                albuminaGroup.style.display = 'none';
-                albuminaInput.value = '';
-                albuminaInput.required = false;
-            }
-        }
+<section class="medio" id="crioSec" hidden aria-labelledby="t-crio">
+  <h2 id="t-crio">Criopreservación de las fracciones</h2>
+  <div class="tablewrap"><table class="mtab"><thead><tr><th scope="col">Fracción</th><th scope="col">Volumen</th><th scope="col">WBC</th><th scope="col">Bolsas</th><th scope="col">Por bolsa</th><th scope="col">Medio crioprotector</th></tr></thead><tbody id="cBody"></tbody></table></div>
+  <p class="note">Mezcla 1:1 con el medio (HES, DMSO, albúmina y ACD-A con heparina). Para el detalle del medio usa la <a href="hppc-cryopreservation-calculator.html">calculadora de criopreservación</a>.</p>
+</section>
 
-        function cambiarFracciones() {
-            const numFracciones = document.querySelector('input[name="numFracciones"]:checked').value;
+<section class="warnbox" aria-labelledby="t-warn">
+  <h2 id="t-warn">Antes de usarlo</h2>
+  <ul>
+    <li>Supone que las CD34+ están repartidas de forma homogénea en la unidad: mezcla bien antes de separar las fracciones.</li>
+    <li>Confirma el volumen real de cada fracción por peso (1 mL ≈ 1 g) y, si es posible, la cuenta de CD34+ de cada una.</li>
+    <li>Es una herramienta de apoyo; el fraccionamiento lo valida el responsable del laboratorio de procesamiento.</li>
+  </ul>
+</section>
 
-            // Mostrar/ocultar campos de entrada
-            document.getElementById('inputCD34B').style.display = numFracciones >= 3 ? '' : 'none';
-            document.getElementById('autoCd34B').style.display = numFracciones === '2' ? '' : 'none';
-            document.getElementById('seccionC').style.display = numFracciones >= 3 ? '' : 'none';
-            document.getElementById('seccionD').style.display = numFracciones === '4' ? '' : 'none';
+<section aria-labelledby="t-specs">
+  <h2 id="t-specs">Ficha técnica</h2>
+  <dl class="specs">
+    <div><dt>Concentración</dt><dd>CD34+ total ÷ volumen total (×10⁶/kg por mL)</dd></div>
+    <div><dt>Volumen de cada fracción</dt><dd>CD34+ de la fracción ÷ concentración</dd></div>
+    <div><dt>Fracción B</dt><dd>CD34+ total − A − C − D</dd></div>
+    <div><dt>Albúmina por fracción</dt><dd>Volumen de la fracción × (albúmina agregada ÷ volumen total)</dd></div>
+    <div><dt>Bolsas (criopreservar)</dt><dd>La mayor de: WBC de la fracción ÷ límite por bolsa, y volumen ÷ 60 mL</dd></div>
+    <div><dt>Versión</dt><dd>2.0, diciembre 2026</dd></div>
+  </dl>
+</section>
 
-            // Mostrar/ocultar columnas en tabla
-            document.getElementById('headerC').style.display = numFracciones >= 3 ? '' : 'none';
-            document.getElementById('headerD').style.display = numFracciones === '4' ? '' : 'none';
-            document.getElementById('cellCD34C').style.display = numFracciones >= 3 ? '' : 'none';
-            document.getElementById('cellCD34D').style.display = numFracciones === '4' ? '' : 'none';
-            document.getElementById('cellVolC').style.display = numFracciones >= 3 ? '' : 'none';
-            document.getElementById('cellVolD').style.display = numFracciones === '4' ? '' : 'none';
-            document.getElementById('cellAlbC').style.display = numFracciones >= 3 ? '' : 'none';
-            document.getElementById('cellAlbD').style.display = numFracciones === '4' ? '' : 'none';
+<p class="autoria">© 2026 Yair Omar Chávez-Estrada · YoCellTherapy. Herramienta de apoyo para el laboratorio de procesamiento celular; no sustituye el criterio del responsable.</p>
 
-            // Limpiar valores de fracciones ocultas
-            if (numFracciones < 3) document.getElementById('cd34C').value = '';
-            if (numFracciones < 4) document.getElementById('cd34D').value = '';
+<section class="cta">
+  <p>¿Necesitas una herramienta para tu laboratorio de procesamiento?</p>
+  <a class="btn btn--quiet" href="contacto.html">Contactar</a>
+</section>
 
-            actualizarRemanenteAutomatico();
-        }
-
-        function actualizarRemanenteAutomatico() {
-            const numFracciones = document.querySelector('input[name="numFracciones"]:checked').value;
-            const cd34Total = parseFloat(document.getElementById('cd34Total').value);
-            const cd34A = parseFloat(document.getElementById('cd34A').value);
-            const cd34C = parseFloat(document.getElementById('cd34C').value) || 0;
-            const cd34D = parseFloat(document.getElementById('cd34D').value) || 0;
-
-            if (cd34Total && cd34A) {
-                if (numFracciones === '2') {
-                    const cd34B = cd34Total - cd34A;
-                    document.getElementById('cd34BDisplay').textContent = cd34B >= 0 ? cd34B.toFixed(2) : '—';
-                } else if (numFracciones === '3') {
-                    const cd34B = cd34Total - cd34A - cd34C;
-                    document.getElementById('cd34B').value = cd34B >= 0 ? cd34B.toFixed(2) : '';
-                } else if (numFracciones === '4') {
-                    const cd34B = cd34Total - cd34A - cd34C - cd34D;
-                    document.getElementById('cd34B').value = cd34B >= 0 ? cd34B.toFixed(2) : '';
-                }
-            } else {
-                if (numFracciones === '2') {
-                    document.getElementById('cd34BDisplay').textContent = '—';
-                }
-            }
-        }
-
-        function calcular() {
-            const numFracciones = document.querySelector('input[name="numFracciones"]:checked').value;
-            const volumenTotal = parseFloat(document.getElementById('volumenTotal').value);
-            const cd34Total = parseFloat(document.getElementById('cd34Total').value);
-            const cd34A = parseFloat(document.getElementById('cd34A').value);
-            const conAlbumin = document.getElementById('conAlbumin').checked;
-            const albuminaVolumen = conAlbumin ? parseFloat(document.getElementById('albuminaVolumen').value) : 0;
-
-            if (!volumenTotal || !cd34Total || !cd34A) {
-                alert('Por favor ingresa todos los valores requeridos');
-                return;
-            }
-
-            if (conAlbumin && !albuminaVolumen) {
-                alert('Por favor ingresa el volumen de albúmina');
-                return;
-            }
-
-            // Obtener valores de fracciones
-            let fracciones = {
-                A: cd34A
-            };
-
-            if (numFracciones === '2') {
-                fracciones.B = cd34Total - cd34A;
-            } else if (numFracciones === '3') {
-                const cd34C = parseFloat(document.getElementById('cd34C').value) || 0;
-                fracciones.B = cd34Total - cd34A - cd34C;
-                fracciones.C = cd34C;
-            } else if (numFracciones === '4') {
-                const cd34C = parseFloat(document.getElementById('cd34C').value) || 0;
-                const cd34D = parseFloat(document.getElementById('cd34D').value) || 0;
-                fracciones.B = cd34Total - cd34A - cd34C - cd34D;
-                fracciones.C = cd34C;
-                fracciones.D = cd34D;
-            }
-
-            // Validar que no hay fracciones negativas
-            for (let f in fracciones) {
-                if (fracciones[f] < 0) {
-                    alert('El total de CD34+ de las fracciones no puede ser mayor al total');
-                    return;
-                }
-            }
-
-            // Cálculos
-            const concentracion = cd34Total / volumenTotal;
-            const proporcionAlbumin = conAlbumin ? (albuminaVolumen / volumenTotal) : 0;
-
-            // Mostrar resultados
-            document.getElementById('resultCD34A').textContent = fracciones.A.toFixed(2);
-            document.getElementById('resultVolA').textContent = (fracciones.A / concentracion).toFixed(1);
-            document.getElementById('resultAlbA').textContent = conAlbumin ? ((fracciones.A / concentracion) * proporcionAlbumin).toFixed(1) : 'Sin suplemento';
-
-            document.getElementById('resultCD34B').textContent = fracciones.B.toFixed(2);
-            document.getElementById('resultVolB').textContent = (fracciones.B / concentracion).toFixed(1);
-            document.getElementById('resultAlbB').textContent = conAlbumin ? ((fracciones.B / concentracion) * proporcionAlbumin).toFixed(1) : 'Sin suplemento';
-
-            if (numFracciones >= 3) {
-                document.getElementById('resultCD34C').textContent = fracciones.C.toFixed(2);
-                document.getElementById('resultVolC').textContent = (fracciones.C / concentracion).toFixed(1);
-                document.getElementById('resultAlbC').textContent = conAlbumin ? ((fracciones.C / concentracion) * proporcionAlbumin).toFixed(1) : 'Sin suplemento';
-            }
-
-            if (numFracciones === '4') {
-                document.getElementById('resultCD34D').textContent = fracciones.D.toFixed(2);
-                document.getElementById('resultVolD').textContent = (fracciones.D / concentracion).toFixed(1);
-                document.getElementById('resultAlbD').textContent = conAlbumin ? ((fracciones.D / concentracion) * proporcionAlbumin).toFixed(1) : 'Sin suplemento';
-            }
-
-            // Validación totales
-            let sumCD34 = 0, sumVol = 0, sumAlb = 0;
-            for (let f in fracciones) {
-                sumCD34 += fracciones[f];
-                sumVol += fracciones[f] / concentracion;
-                if (conAlbumin) sumAlb += (fracciones[f] / concentracion) * proporcionAlbumin;
-            }
-
-            document.getElementById('validationCD34').textContent = sumCD34.toFixed(2);
-            document.getElementById('validationVol').textContent = sumVol.toFixed(1);
-            document.getElementById('validationAlb').textContent = conAlbumin ? sumAlb.toFixed(1) : 'N/A';
-
-            document.getElementById('resultados').classList.add('visible');
-        }
-
-        function limpiar() {
-            document.getElementById('volumenTotal').value = '';
-            document.getElementById('cd34Total').value = '';
-            document.getElementById('albuminaVolumen').value = '';
-            document.getElementById('cd34A').value = '';
-            document.getElementById('cd34B').value = '';
-            document.getElementById('cd34C').value = '';
-            document.getElementById('cd34D').value = '';
-            document.getElementById('conAlbumin').checked = true;
-            document.querySelector('input[name="numFracciones"][value="2"]').checked = true;
-            document.getElementById('cd34BDisplay').textContent = '—';
-            document.getElementById('resultados').classList.remove('visible');
-            toggleAlbumin();
-            cambiarFracciones();
-        }
-
-        // Permitir Enter para calcular
-        document.addEventListener('keypress', function(e) {
-            if (e.key === 'Enter') {
-                calcular();
-            }
-        });
-    </script>
-<!-- yct:footer -->
+</div>
+</main>
+<div class="page"><!-- yct:footer -->
 <div class="yct-foot"><div class="yct-foot-in">
 <div><a class="yct-brand" href="/"><img src="yct-favicon.svg" alt="" width="34" height="34"><span>Yo<b>Cell</b>Therapy</span></a><p>Consultoría científica en terapia celular, manufactura cGMP e inteligencia artificial aplicada a la salud. Monterrey, México.</p></div>
 <div><h4>Sitio</h4><ul><li><a href="/#plataforma">Plataforma</a></li><li><a href="cart-vector.html">CAR-T</a></li><li><a href="ia-salud.html">Herramientas</a></li><li><a href="/#publicaciones">Publicaciones</a></li><li><a href="contacto.html">Contacto</a></li></ul></div>
@@ -703,5 +163,111 @@ html,body{overflow-x:clip}
 </div><div class="yct-foot-bot"><span>© 2026 YoCellTherapy · Yair Omar Chávez-Estrada</span><span>Cell Therapy · AI · R&amp;D</span></div></div>
 <script src="yct-site.js" defer></script>
 <!-- /yct:footer -->
+</div>
+
+<section class="report" id="report" aria-hidden="true">
+  <header class="rp-head">
+    <div class="rp-logo"><svg viewBox="0 0 512 512" aria-hidden="true"><defs><radialGradient id="rpg"><stop offset="0" stop-color="#7F9CFF" stop-opacity=".55"/><stop offset="1" stop-color="#7F9CFF" stop-opacity="0"/></radialGradient></defs><g transform="translate(256 256) scale(1.55) translate(-256 -256)"><circle cx="256" cy="256" r="96" fill="#43C6A5" fill-opacity="0.17"/><circle cx="256" cy="256" r="150" fill="none" stroke="#43C6A5" stroke-width="24"/><path d="M202 199L256 260.5L310 199M256 260.5V323.5" fill="none" stroke="#0C1A1D" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"/><circle cx="371.8" cy="183.8" r="52" fill="url(#rpg)"/><circle cx="371.8" cy="183.8" r="28" fill="#7F9CFF"/></g></svg><span>Yo<b>Cell</b>Therapy</span></div>
+    <div class="rp-title"><p>Fraccionamiento de unidad de CD34+</p><p>Volumen, CD34+ y albúmina por fracción</p></div>
+    <div class="rp-code"><p>YCT-FMT-004</p><p>Versión 01</p></div>
+  </header>
+  <p class="rp-meta" id="rpMeta"></p>
+  <dl class="rp-ids" id="rpIds"></dl>
+  <h2>Fracciones</h2>
+  <table class="rp-tab rp-ftab"><thead><tr><th scope="col">Fracción</th><th scope="col">Destino</th><th scope="col">CD34+ ×10⁶/kg (totales)</th><th scope="col">Volumen</th><th scope="col">Albúmina</th><th scope="col">Criopreservar</th></tr></thead><tbody id="rpTab"></tbody></table>
+  <h2>Datos de la unidad</h2>
+  <dl class="rp-grid" id="rpData"></dl>
+  <h2>Cálculo</h2>
+  <pre class="rp-calc" id="rpCalc"></pre>
+  <p class="rp-note">Herramienta de apoyo; el fraccionamiento lo valida el responsable del laboratorio de procesamiento. Supone distribución homogénea de las CD34+: mezclar bien antes de separar y confirmar el volumen de cada fracción por peso.</p>
+  <footer class="rp-foot"><span>YCT-FMT-004, versión 01, emisión 04/12/2026</span><span>Página 1 de 1</span><span>yocelltherapy.com</span></footer>
+</section>
+
+<script>
+(function(){
+  var $ = function(id){ return document.getElementById(id); };
+  var fmt = function(n, d){ return (+n).toLocaleString('es-MX', { minimumFractionDigits: d || 0, maximumFractionDigits: d || 0 }); };
+  var esc = function(t){ return String(t).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); };
+  var num = function(id){ var v = $(id).value.trim(); return v === '' ? null : parseFloat(v); };
+  var nf = function(){ return +document.querySelector('input[name=nf]:checked').value; };
+  var last = null;
+  var DEST = { A: 'Trasplante', B: 'Criopreservar', C: 'Criopreservar', D: 'Criopreservar' };
+
+  function sync(){
+    var n = nf(); $('wC').hidden = n < 3; $('wD').hidden = n < 4; $('albWrap').hidden = !$('conAlb').checked;
+    var t = num('cd34'), a = num('fA'), c = n >= 3 ? num('fC') || 0 : 0, d = n >= 4 ? num('fD') || 0 : 0;
+    if (t != null && a != null) { var b = t - a - c - d; $('fB').textContent = b >= 0 ? fmt(b, 2) + ' ×10⁶/kg' : 'Pasa del total'; $('fB').classList.toggle('bad', b < 0); }
+    else $('fB').textContent = '—';
+  }
+  $('calc').addEventListener('input', sync); $('calc').addEventListener('change', sync); sync();
+  $('clearBtn').addEventListener('click', function(){ $('calc').reset(); last = null; $('calcMsg').textContent = ''; $('resOut').hidden = true; $('resEmpty').hidden = false; $('crioSec').hidden = true;
+    [].forEach.call($('calc').querySelectorAll('[aria-invalid]'), function(el){ el.removeAttribute('aria-invalid'); }); sync(); $('vol').focus(); });
+
+  function bags(wbcT, V, lim, vmax){ return Math.max(Math.ceil(wbcT / lim - 1e-9), Math.ceil(V / vmax - 1e-9), 1); }
+
+  $('calc').addEventListener('submit', function(e){
+    e.preventDefault();
+    var msg = $('calcMsg'), bad = [], n = nf(), alb = $('conAlb').checked;
+    var req = ['vol', 'cd34', 'fA'].concat(n >= 3 ? ['fC'] : [], n >= 4 ? ['fD'] : [], alb ? ['alb'] : []);
+    var opt = ['peso', 'wbc', 'lim', 'vmax'];
+    req.concat(opt).forEach(function(k){
+      var el = $(k), s = el.value.trim(), v = parseFloat(s), o = opt.indexOf(k) >= 0;
+      var ok = s === '' ? o : isFinite(v) && v >= +el.min && v <= +el.max;
+      el.setAttribute('aria-invalid', ok ? 'false' : 'true'); if (!ok) bad.push(el);
+    });
+    if (bad.length) { msg.textContent = 'Completa los campos marcados con un valor válido.'; bad[0].focus(); return; }
+    var x = { V: num('vol'), T: num('cd34'), peso: num('peso'), alb: alb ? num('alb') : 0, wbc: num('wbc'), lim: num('lim') || 500, vmax: num('vmax') || 60, n: n, when: new Date() };
+    if (x.alb >= x.V) { msg.textContent = 'La albúmina no puede ser igual o mayor que el volumen total.'; $('alb').focus(); return; }
+    var fr = [['A', num('fA')]]; if (n >= 3) fr.push(['C', num('fC')]); if (n >= 4) fr.push(['D', num('fD')]);
+    var used = fr.reduce(function(s, f){ return s + f[1]; }, 0), b = x.T - used;
+    if (b < 0) { msg.textContent = 'La suma de las fracciones (' + fmt(used, 2) + ') pasa del total de la unidad (' + fmt(x.T, 2) + ').'; $('fA').focus(); return; }
+    fr.splice(1, 0, ['B', b]);
+    msg.textContent = '';
+    x.conc = x.T / x.V; x.pAlb = x.alb / x.V;
+    x.fr = fr.map(function(f){ var v = f[1] / x.conc; return { k: f[0], cd: f[1], v: v, alb: v * x.pAlb, wbcT: x.wbc ? x.wbc * v / 100 : null }; });
+    last = x; show();
+  });
+
+  function calcText(x){
+    var t = 'Concentración = ' + fmt(x.T, 2) + ' ÷ ' + fmt(x.V, 1) + ' mL = ' + fmt(x.conc, 4) + ' ×10⁶/kg por mL\n';
+    x.fr.forEach(function(f){ t += f.k + ': ' + fmt(f.cd, 2) + ' ÷ ' + fmt(x.conc, 4) + ' = ' + fmt(f.v, 1) + ' mL' + (x.alb ? ' · albúmina ' + fmt(f.v, 1) + ' × ' + fmt(x.pAlb, 3) + ' = ' + fmt(f.alb, 1) + ' mL' : '') + '\n'; });
+    return t.trim();
+  }
+  function show(){
+    var x = last, A = x.fr[0];
+    $('resEmpty').hidden = true; $('resOut').hidden = false;
+    $('rNum').textContent = fmt(A.v, 1);
+    $('rGoal').textContent = fmt(A.cd, 2) + ' ×10⁶ CD34+/kg' + (x.peso ? ' (' + fmt(A.cd * x.peso, 1) + ' ×10⁶ totales)' : '') + (x.alb ? ', con ' + fmt(A.alb, 1) + ' mL de albúmina.' : '.');
+    $('oBody').innerHTML = x.fr.map(function(f){ return '<tr><th scope="row">' + f.k + ' <small>' + DEST[f.k] + '</small></th><td>' + fmt(f.cd, 2) + '</td><td>' + fmt(f.v, 1) + ' mL</td><td>' + (x.alb ? fmt(f.alb, 1) + ' mL' : '—') + '</td></tr>'; }).join('');
+    var sv = x.fr.reduce(function(s, f){ return s + f.v; }, 0), sa = x.fr.reduce(function(s, f){ return s + f.alb; }, 0);
+    $('oFoot').innerHTML = '<tr><th scope="row">Total</th><td>' + fmt(x.T, 2) + '</td><td>' + fmt(sv, 1) + ' mL</td><td>' + (x.alb ? fmt(sa, 1) + ' mL' : '—') + '</td></tr>';
+    var w = [];
+    x.fr.forEach(function(f){ if (f.v < 2) w.push('La fracción ' + f.k + ' queda en ' + fmt(f.v, 1) + ' mL: un volumen tan chico es difícil de medir con precisión.'); });
+    if (x.fr[1].cd === 0) w.push('La fracción B queda vacía: todas las CD34+ se fueron a las otras fracciones.');
+    $('rWarn').hidden = !w.length; $('rWarn').textContent = w.join(' ');
+    $('oCalc').textContent = calcText(x);
+    // criopreservación
+    if (x.wbc) {
+      $('cBody').innerHTML = x.fr.filter(function(f){ return f.k !== 'A' && f.v > 0; }).map(function(f){ var n = bags(f.wbcT, f.v, x.lim, x.vmax);
+        return '<tr><td><b>' + f.k + '</b></td><td>' + fmt(f.v, 1) + ' mL</td><td>' + fmt(f.wbcT, 1) + ' ×10⁸</td><td><b>' + n + '</b></td><td>' + fmt(f.v / n, 1) + ' mL · ' + fmt(f.wbcT / n, 1) + ' ×10⁸ · ' + fmt(f.cd / n, 2) + ' ×10⁶/kg</td><td>' + fmt(f.v, 1) + ' mL (' + fmt(f.v / n, 1) + ' por bolsa)</td></tr>'; }).join('');
+      $('crioSec').hidden = false;
+    } else $('crioSec').hidden = true;
+    $('resOut').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+
+  function dd(a, b){ return '<div><dt>' + esc(a) + '</dt><dd>' + esc(b) + '</dd></div>'; }
+  $('printBtn').addEventListener('click', function(){
+    var x = last; if (!x) return;
+    $('rpMeta').textContent = 'Cálculo: ' + x.when.toLocaleString('es-MX', { dateStyle: 'long', timeStyle: 'short' }) + ' · calculadora YoCellTherapy 2.0';
+    $('rpIds').innerHTML = dd('Folio de la unidad', $('rep_folio').value.trim() || ' ') + dd('Receptor', $('rep_pac').value.trim() || ' ') + dd('Fracciones', String(x.n));
+    $('rpTab').innerHTML = x.fr.map(function(f){ var n = x.wbc && f.k !== 'A' ? bags(f.wbcT, f.v, x.lim, x.vmax) : null;
+      return '<tr><td><b>' + f.k + '</b></td><td>' + DEST[f.k] + '</td><td>' + fmt(f.cd, 2) + (x.peso ? ' (' + fmt(f.cd * x.peso, 1) + ')' : '') + '</td><td><b>' + fmt(f.v, 1) + ' mL</b></td><td>' + (x.alb ? fmt(f.alb, 1) + ' mL' : '—') + '</td><td>' + (n ? n + (n === 1 ? ' bolsa' : ' bolsas') : '—') + '</td></tr>'; }).join('') + $('oFoot').innerHTML.replace('<th scope="row">Total</th>', '<td><b>Total</b></td><td></td>').replace(/<\/td><\/tr>$/, '</td><td></td></tr>');
+    $('rpData').innerHTML = dd('Volumen total', fmt(x.V, 1) + ' mL') + dd('CD34+ total', fmt(x.T, 2) + ' ×10⁶/kg') + dd('Peso del receptor', x.peso ? fmt(x.peso, 1) + ' kg' : 'No capturado') + dd('Albúmina 5% agregada', x.alb ? fmt(x.alb, 1) + ' mL' : 'No') + dd('Concentración', fmt(x.conc, 4) + ' ×10⁶/kg por mL') + dd('WBC de la unidad', x.wbc ? fmt(x.wbc, 1) + ' ×10³/µL' : 'No capturado');
+    $('rpCalc').textContent = calcText(x);
+    window.print();
+  });
+})();
+</script>
+
 </body>
 </html>
