@@ -10,7 +10,7 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preload" href="fonts/bricolage-grotesque-latin-300-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/lab-report.css?v=2">
-<link rel="stylesheet" href="css/calidad.css?v=20261204">
+<link rel="stylesheet" href="css/calidad.css?v=20261204c">
 </head>
 <body data-api="https://yocelltherapy-calidad.yairchaveze.workers.dev">
 <div class="app">
@@ -386,7 +386,9 @@
       <div class="m-top"><button type="button" class="back" data-home>Portal</button><h2>QC CAR-T y terapia celular</h2></div>
       <div class="tabs" role="tablist" aria-label="QC CAR-T">
         <button type="button" role="tab" id="tb-qdoc" aria-controls="p-qdoc" aria-selected="true">Documentos</button>
+        <button type="button" role="tab" id="tb-qguia" aria-controls="p-qguia" aria-selected="false">Buscar en las guías</button>
         <button type="button" role="tab" id="tb-qtct" aria-controls="p-qtct" aria-selected="false">Prodigy TCT</button>
+        <button type="button" role="tab" id="tb-qchk" aria-controls="p-qchk" aria-selected="false">Lista de verificación</button>
         <button type="button" role="tab" id="tb-qcalc" aria-controls="p-qcalc" aria-selected="false">Material de inicio</button>
       </div>
 
@@ -406,9 +408,34 @@
         <p class="empty" id="qEmpty" hidden>Aún no hay documentos. Sube el protocolo de manufactura de CAR-T con CliniMACS Prodigy y sus hojas técnicas.</p>
       </div>
 
+      <div class="panel" role="tabpanel" id="p-qguia" aria-labelledby="tb-qguia" hidden>
+        <p class="note">Índice de las guías de referencia de Miltenyi Biotec que tenemos en el portal. Busca el tema y abre el documento en su página. El contenido no se copia aquí: se consulta en el PDF.</p>
+        <div class="toolbar"><label class="f-inline">Tema <input type="search" id="guiaQ" placeholder="presión, matriz, priming, vector..."></label></div>
+        <p class="note qc-conf" id="guiaMiss" hidden>Falta subir alguna de las guías. Sube los PDF en la pestaña Documentos para que los enlaces abran el archivo.</p>
+        <div class="guia-ix" id="guiaList"></div>
+      </div>
+
       <div class="panel" role="tabpanel" id="p-qtct" aria-labelledby="tb-qtct" hidden>
         <p class="note">Guía rápida del proceso T Cell Transduction (TCT) 2.0 en CliniMACS Prodigy, día por día, con el control de proceso (IPC/QC) de cada paso. "Ver en el protocolo" abre el PDF en la página correspondiente.</p>
         <ol class="tct" id="tctList"></ol>
+      </div>
+
+      <div class="panel" role="tabpanel" id="p-qchk" aria-labelledby="tb-qchk" hidden>
+        <p class="note">Lista de verificación propia de la unidad, en español y con nuestros criterios. No reemplaza el protocolo del fabricante: lo complementa con lo que hemos aprendido en las corridas. Se marca, se anota y se imprime para el expediente del lote.</p>
+        <h3 class="chk-ph">Lista de verificación de manufactura CAR-T <small>YoCellTherapy · Hospital Universitario</small></h3>
+        <form class="nf" id="chkHead" novalidate>
+          <fieldset><legend>Datos de la corrida</legend>
+            <label>Lote del producto<input name="lote" placeholder="CART-2026-00"></label>
+            <label>Folio del paciente<input name="folio" placeholder="Folio interno"></label>
+            <label>Fecha de inicio<input name="fecha" type="date"></label>
+            <label>Operador<input name="operador" placeholder="Nombre"></label>
+            <label>Caso del protocolo<select name="caso"><option value="">Sin definir</option><option>Caso 1</option><option>Caso 2</option><option>Caso 3</option><option>Caso 4</option></select></label>
+            <label>Matriz usada<input name="matriz" placeholder="1, 2, 3 o propia"></label>
+          </fieldset>
+        </form>
+        <div class="chk" id="chkList"></div>
+        <div class="nf-act"><button type="button" class="btn" id="chkPrint">Imprimir</button><button type="button" class="btn btn--quiet" id="chkReset">Limpiar marcas</button><span class="msg" id="chkMsg" role="status" aria-live="polite"></span></div>
+        <p class="note">Formato YCT-FMT-007. Las marcas se guardan en este navegador mientras no las limpies; no se envían a ningún servidor.</p>
       </div>
 
       <div class="panel" role="tabpanel" id="p-qcalc" aria-labelledby="tb-qcalc" hidden>
@@ -454,6 +481,6 @@
 <script src="js/asesorias.js?v=20261130b" defer></script>
 <script src="js/yoce-math.js?v=1" defer></script>
 <script src="js/portal-yoce.js?v=5" defer></script>
-<script src="js/portal-qc.js?v=1" defer></script>
+<script src="js/portal-qc.js?v=2" defer></script>
 </body>
 </html>
