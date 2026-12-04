@@ -2,119 +2,17 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
-<title>Calculadora de Colecta de Linfocitos T · CAR-T · YoCellTherapy</title>
-<meta name="description" content="Calculadora clínica para leucoaféresis de linfocitos T CD3+ en manufactura de CAR-T. Cálculo de eficiencia de recolección (CE%) y volumen a procesar.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@200;300;400;500;600&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
-<style>
-*{box-sizing:border-box;margin:0;padding:0}
-:root{
-  --g:#006b52;--gl:#00c49a;--g3:rgba(0,196,154,0.12);
-  --b:#0355a0;--bl:#2196f3;--b2:rgba(33,150,243,0.1);
-  --p:#6d28d9;--pl:#a78bfa;--p2:rgba(109,40,217,0.1);
-  --bg:#f0f4f8;
-  --bord2:rgba(15,23,42,0.09);--bord3:rgba(0,196,154,0.4);
-  --t:#0f172a;--t2:#1e293b;--m:#3d5166;--m2:#536880;
-  --warn:#92400e;--warn-bg:rgba(251,191,36,0.1);--warn-bord:rgba(251,191,36,0.35);
-  --danger:#991b1b;--danger-bg:rgba(239,68,68,0.08);--danger-bord:rgba(239,68,68,0.25);
-  --success-bg:rgba(0,196,154,0.08);--success-bord:rgba(0,196,154,0.3);
-}
-html{scroll-behavior:smooth;background:var(--bg)}
-body{background:transparent;color:var(--t);font-family:'Plus Jakarta Sans',sans-serif;overflow-x:clip;line-height:1;font-size:16px}
-#c{position:fixed;inset:0;pointer-events:none;z-index:0}
-.page{position:relative;z-index:1;max-width:920px;margin:0 auto;padding:0 1.25rem 4rem}
-nav{display:flex;align-items:center;justify-content:space-between;padding:1.2rem 0 2rem;border-bottom:1px solid var(--bord2);margin-bottom:2rem}
-.logo-wrap{display:flex;align-items:center;gap:10px;flex-shrink:0;text-decoration:none}
-.logo-mark{width:34px;height:34px;border-radius:8px;background:var(--p2);border:1px solid rgba(109,40,217,.35);display:flex;align-items:center;justify-content:center}
-.logo-text{font-family:'Bricolage Grotesque',"Helvetica Neue",Arial,sans-serif;font-size:14px;color:var(--t2);letter-spacing:.08em;line-height:1.4}
-.logo-text span{display:block;font-size:10px;color:var(--m2);letter-spacing:.15em;margin-top:2px}
-.back-btn{display:flex;align-items:center;gap:6px;font-family:'Bricolage Grotesque',"Helvetica Neue",Arial,sans-serif;font-size:14px;color:var(--m);text-decoration:none;letter-spacing:.08em;transition:color .2s}
-.back-btn:hover{color:var(--g)}
-
-/* HERO */
-.hero{background:rgba(255,255,255,0.9);border:1px solid var(--bord2);border-radius:16px;padding:1.75rem;margin-bottom:1.5rem;box-shadow:0 4px 24px rgba(0,0,0,.06);position:relative;overflow:hidden}
-.hero::before{content:'';position:absolute;top:0;left:0;right:0;height:4px;background:linear-gradient(90deg,var(--p),var(--g),var(--bl));border-radius:16px 16px 0 0}
-.kicker{font-family:'Bricolage Grotesque',"Helvetica Neue",Arial,sans-serif;font-size:11px;color:var(--p);letter-spacing:0;margin-bottom:.8rem;display:flex;align-items:center;gap:7px}
-.kicker::before{content:'';width:16px;height:1.5px;background:var(--pl);border-radius:2px}
-.hero h1{font-size:clamp(1.4rem,3vw,1.9rem);font-weight:700;letter-spacing:-.03em;color:var(--t);margin-bottom:.4rem;line-height:1.2}
-.hero p{font-size:18px;color:var(--m);line-height:1.82}
-.asfa-badge{display:inline-flex;align-items:center;gap:5px;background:var(--p2);border:1px solid rgba(109,40,217,.3);border-radius:20px;font-family:'Bricolage Grotesque',"Helvetica Neue",Arial,sans-serif;font-size:11px;color:var(--p);padding:4px 11px;letter-spacing:.1em;margin-top:.8rem;font-weight:500}
-
-/* DISCLAIMER */
-.disclaimer{background:var(--danger-bg);border:1px solid var(--danger-bord);border-radius:10px;padding:.85rem 1.1rem;font-size:15px;color:var(--danger);margin-bottom:1.5rem;line-height:1.7}
-.disclaimer strong{font-weight:600}
-
-/* STEP CARDS */
-.sc{background:rgba(255,255,255,0.88);border:1px solid var(--bord2);border-radius:14px;padding:1.25rem;margin-bottom:1rem;backdrop-filter:blur(4px)}
-.sh{display:flex;align-items:center;gap:10px;margin-bottom:.6rem}
-.sn{width:28px;height:28px;border-radius:50%;background:var(--p2);color:var(--p);display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:600;flex-shrink:0;border:1px solid rgba(109,40,217,.3)}
-.st{font-size:18px;font-weight:600;color:var(--t)}
-.sd{font-size:15px;color:var(--m);margin-bottom:.85rem;line-height:1.7}
-.ref-tag{display:inline-block;background:var(--success-bg);color:var(--g);border:0.5px solid var(--success-bord);border-radius:4px;font-size:11px;padding:1px 7px;margin-left:6px;font-weight:500;font-family:'Bricolage Grotesque',"Helvetica Neue",Arial,sans-serif}
-
-/* MODE / FORMULA SELECTOR */
-.formula-sel{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:.85rem}
-.fs-btn{padding:6px 15px;border-radius:8px;border:1px solid var(--bord2);font-size:14px;cursor:pointer;background:transparent;color:var(--m);transition:color .15s,background-color .15s,border-color .15s,opacity .15s,transform .15s,box-shadow .15s;font-family:'Plus Jakarta Sans',sans-serif}
-.fs-btn.a{background:var(--p2);border-color:rgba(109,40,217,.35);color:var(--p);font-weight:500}
-
-/* INPUTS */
-.ir{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:.85rem}
-.ig label{display:block;font-size:14px;color:var(--m2);margin-bottom:4px}
-input[type=number],select{width:100%;padding:8px 10px;border:1px solid var(--bord2);border-radius:8px;font-size:16px;color:var(--t);background:rgba(255,255,255,0.9);font-family:'Plus Jakarta Sans',sans-serif;transition:border-color .2s}
-input[type=number]:focus,select:focus{outline:none;border-color:var(--pl)}
-input[type=number]::placeholder{color:#b6bfca;font-style:italic}
-input[type=number].missing{border-color:#e53e3e;background:rgba(239,68,68,0.06)}
-.req-mark{color:#e53e3e;font-weight:700;margin-left:3px;display:none}
-.req-mark.show{display:inline}
-
-/* SEX TABS */
-.vt{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:.85rem}
-.vb{padding:6px 16px;border-radius:8px;border:1px solid var(--bord2);font-size:15px;cursor:pointer;background:transparent;color:var(--m);transition:color .15s,background-color .15s,border-color .15s,opacity .15s,transform .15s,box-shadow .15s;font-family:'Plus Jakarta Sans',sans-serif}
-.vb.a{background:var(--p2);border-color:rgba(109,40,217,.35);color:var(--p);font-weight:500}
-
-/* FORMULA BOX */
-.fb{background:var(--b2);border:1px solid rgba(33,150,243,.2);border-radius:8px;padding:.6rem .9rem;font-size:14px;color:var(--b);font-family:'Bricolage Grotesque',"Helvetica Neue",Arial,sans-serif;margin-bottom:.85rem;white-space:pre-wrap;line-height:1.6}
-
-/* RESULT GRID */
-.rg{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
-.rc{background:rgba(255,255,255,0.7);border:1px solid var(--bord2);border-radius:10px;padding:.75rem 1rem}
-.rl{font-size:13px;color:var(--m2);margin-bottom:4px;line-height:1.4}
-.rv{font-size:25px;font-weight:600;color:var(--t)}
-.ru{font-size:13px;color:var(--m)}
-.rc.success{background:var(--success-bg);border-color:var(--success-bord)}.rc.success .rv{color:var(--g)}.rc.success .rl{color:var(--g)}
-.rc.warn{background:var(--warn-bg);border-color:var(--warn-bord)}.rc.warn .rv{color:var(--warn)}.rc.warn .rl{color:var(--warn)}
-.rc.p{background:var(--p2);border-color:rgba(109,40,217,.3)}.rc.p .rv{color:var(--p)}.rc.p .rl{color:var(--p)}
-
-/* WARN BOX */
-.warn-box{background:var(--warn-bg);border:1px solid var(--warn-bord);border-radius:8px;padding:.6rem .9rem;font-size:14.5px;color:var(--warn);margin-bottom:.85rem;display:none;line-height:1.6}
-
-/* SUMMARY */
-.sum-box{background:rgba(255,255,255,0.85);border:1px solid var(--success-bord);border-radius:10px;padding:1rem 1.25rem;font-size:15.5px;color:var(--t);line-height:2.1}
-.sum-box strong{color:var(--g)}
-.refs{margin-top:1rem;font-size:12px;color:var(--m2);line-height:1.8;padding-top:.75rem;border-top:1px solid var(--bord2)}
-.refs em{font-style:italic}
-
-footer{border-top:1px solid var(--bord2);padding-top:1.2rem;display:flex;justify-content:space-between;align-items:center;margin-top:2rem;flex-wrap:wrap;gap:.5rem}
-footer p{font-size:13px;color:var(--m2)}
-.f-mark{font-family:'Bricolage Grotesque',"Helvetica Neue",Arial,sans-serif;font-size:13px;color:var(--g);letter-spacing:.12em;font-weight:500}
-
-@media(max-width:680px){
-  .page{padding:0 .9rem 3rem}
-  .rg{grid-template-columns:1fr 1fr}
-}
-</style>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300;12..96,400;12..96,600&family=Hanken+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calculadora de colecta de linfocitos T para CAR-T | YoCellTherapy</title>
+<meta name="description" content="Planea la leucoaféresis de linfocitos T CD3+ para CAR-T: sangre a procesar según la meta y la eficiencia, tiempo y volemias, o calcula la eficiencia real de una colecta. Hoja imprimible.">
 <link rel="icon" type="image/svg+xml" href="/yct-favicon.svg">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="preload" href="fonts/bricolage-grotesque-latin-300-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="yct-theme.css">
+<link rel="stylesheet" href="css/predictor.css?v=18">
+<link rel="stylesheet" href="css/herramientas.css?v=7">
 <script>document.documentElement.classList.add('js');</script>
-<style>
-/* Hallmark · checked · built: the project · redesign: polish · v2.0.0 */
-html,body{overflow-x:clip}
-:where(a,button,summary,input,select,textarea,[tabindex]):focus-visible{outline:2px solid currentColor;outline-offset:2px}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
-</style>
 </head>
 <body>
 <!-- yct:header -->
@@ -132,167 +30,145 @@ html,body{overflow-x:clip}
 <button type="button" class="yct-burger" id="yctBurger" aria-expanded="false" aria-controls="yctLinks" aria-label="Menú"><span></span><span></span></button>
 </div></div>
 <!-- /yct:header -->
+<main class="pv">
+<div class="pv-wrap">
 
+<section class="pv-head">
+  <h1>Calculadora de <em>colecta de linfocitos T para CAR-T.</em></h1>
+  <p class="lead">Planea la leucoaféresis de linfocitos T CD3+ antes de la manufactura de CAR-T: cuánta sangre procesar para llegar a la meta de células, cuánto tiempo tomará y cuántas volemias son; o calcula la eficiencia real de una colecta ya hecha.</p>
+  <dl class="figs">
+    <div><dt>CD3+</dt><dd>concentración en sangre del paciente y meta total en la bolsa</dd></div>
+    <div><dt>CE%</dt><dd>eficiencia de recolección: esperada para planear o real para evaluar</dd></div>
+    <div><dt>VT</dt><dd>sangre a procesar, tiempo y volemias</dd></div>
+    <div><dt>1</dt><dd>hoja de colecta imprimible</dd></div>
+  </dl>
+</section>
 
-
-
-
-<canvas id="c"></canvas>
-<div class="page">
-
-<nav>
-  <a href="/" class="logo-wrap">
-    <div class="logo-mark">
-      <img src="YOCE_logo.svg" width="22" height="22" alt="YOCE" style="display:block" onerror="this.parentElement.innerHTML='<span style=font-family:monospace;font-size:9px;color:#6d28d9;font-weight:600>YOCE</span>'"/>
-    </div>
-    <div class="logo-text">Yo<b>Cell</b>Therapy<span>Asesoría Científica · Cell Therapy</span></div>
-  </a>
-  <a href="/" class="back-btn">Volver al inicio</a>
-</nav>
-
-<!-- HERO -->
-<div class="hero">
-  <div class="kicker">IA en Ciencias de la Salud · Herramientas Clínicas</div>
-  <h1>Calculadora de Colecta de Linfocitos T para CAR-T</h1>
-  <p>Herramienta didáctica para planear la leucoaféresis de linfocitos T CD3+ previa a la manufactura de CAR-T: cálculo del Volumen Sanguíneo Total (VST), la Eficiencia de Recolección (CE%) y el volumen total de sangre a procesar (V<sub>T</sub>).</p>
-  <div class="asfa-badge">Basado en el modelo de eficiencia de recolección de aféresis (Huang et al. 2022) · Curso Universidad de los Andes / TERUMO BCT / GCIAMT</div>
-</div>
-
-<!-- DISCLAIMER -->
-<div class="disclaimer">
-  <strong>⚠ Nota importante:</strong> Esta calculadora es una herramienta de apoyo didáctico únicamente. Los resultados deben ser siempre revisados y validados por el personal de aféresis certificado y/o el médico tratante antes de iniciar cualquier procedimiento. No sustituye el juicio clínico profesional.
-</div>
-
-<!-- PASO 1 -->
-<div class="sc">
-  <div class="sh"><div class="sn">1</div><div class="st">Datos del paciente</div></div>
-  <p class="sd">
-    El <strong>Volumen Sanguíneo Total (V<sub>B</sub>)</strong> se calcula con la fórmula de <strong>Nadler</strong>, distinguiendo entre hombres y mujeres.
-  </p>
-  <div class="vt">
-    <button class="vb a" onclick="setSex('F',this)">Mujer</button>
-    <button class="vb" onclick="setSex('M',this)">Hombre</button>
+<section class="tool" id="calculadora" aria-labelledby="t-tool">
+  <div class="tool-intro">
+    <h2 id="t-tool">Calcular</h2>
+    <p>El cálculo se hace en tu navegador; no se envía ni se guarda ningún dato.</p>
   </div>
-  <div class="ir">
-    <div class="ig"><label>Peso (kg)<span class="req-mark" id="rm-peso">*</span></label><input type="number" id="peso" placeholder="86.5" step="0.1" oninput="calc()"></div>
-    <div class="ig"><label>Talla (m)<span class="req-mark" id="rm-talla">*</span></label><input type="number" id="talla" placeholder="1.67" step="0.01" oninput="calc()"></div>
-  </div>
-  <div class="fb" id="f-vb">—</div>
-  <div class="rg">
-    <div class="rc success"><div class="rl">Volumen Sanguíneo Total (V<sub>B</sub>)</div><div class="rv" id="r-vb">—</div><div class="ru">L</div></div>
-  </div>
-</div>
 
-<!-- PASO 2 -->
-<div class="sc">
-  <div class="sh"><div class="sn">2</div><div class="st">Objetivo de recolección</div></div>
-  <p class="sd">
-    Define la <strong>concentración de linfocitos T CD3+</strong> en sangre del paciente (idealmente el promedio antes/después del procedimiento), tal como se reporta en la Biometría Hemática (BH), y la <strong>meta de células a recolectar</strong> para iniciar la manufactura de CAR-T.
-  </p>
-  <div class="ir">
-    <div class="ig">
-      <label>Concentración CD3+ en sangre<span class="req-mark" id="rm-cpre">*</span></label>
-      <div style="display:flex;gap:6px">
-        <input type="number" id="cpre" placeholder="0.593" step="0.001" oninput="calc()" style="flex:1">
-        <select id="cpre-exp" oninput="calc()" style="flex:0 0 150px">
-          <option value="3" selected>× 10³ cél./µL</option>
-          <option value="6">× 10⁶ cél./µL</option>
-        </select>
+  <form class="calc" id="calc" novalidate>
+    <fieldset>
+      <legend>¿Qué quieres hacer?</legend>
+      <div class="seg"><input type="radio" name="modo" id="m1" value="plan" checked><label for="m1">Planear la colecta</label><input type="radio" name="modo" id="m2" value="real"><label for="m2">Evaluar una colecta hecha</label></div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Paciente</legend>
+      <div class="segs"><div><p class="note">Sexo</p><div class="seg"><input type="radio" name="sexo" id="s1" value="M"><label for="s1">Hombre</label><input type="radio" name="sexo" id="s2" value="F"><label for="s2">Mujer</label></div></div></div>
+      <div class="fields four" style="margin-top:var(--space-md)">
+        <div class="f"><label for="peso">Peso <span>kg</span></label><input id="peso" type="number" inputmode="decimal" min="3" max="250" step="0.1" required></div>
+        <div class="f"><label for="talla">Talla <span>cm</span></label><input id="talla" type="number" inputmode="decimal" min="50" max="230" step="1" required></div>
+        <div class="f"><label for="vst">VST <span>mL</span></label><input id="vst" type="number" inputmode="numeric" min="300" max="12000" step="1" required></div>
+        <div class="f"><label for="flujo">Flujo de entrada <span>mL/min</span></label><input id="flujo" type="number" inputmode="numeric" min="10" max="200" step="1" placeholder="p. ej. 60"></div>
       </div>
+      <p class="note" id="vstNote">El VST se calcula con Nadler al poner sexo, peso y talla. Si el Optia da otro valor, escríbelo y se usa ese. El flujo sirve para estimar el tiempo.</p>
+    </fieldset>
+
+    <fieldset>
+      <legend>Linfocitos T CD3+ en sangre</legend>
+      <div class="fields">
+        <div class="f key"><label for="cd3">CD3+ en sangre</label><input id="cd3" type="number" inputmode="decimal" min="0.001" max="20000" step="0.001" required></div>
+        <div class="f"><label for="cd3u">Unidad</label><select id="cd3u"><option value="1000">×10³/µL (como en la biometría)</option><option value="1">células/µL (citometría)</option></select></div>
+      </div>
+      <details class="mini"><summary>¿Solo tienes linfocitos totales? Calcular CD3+</summary>
+        <div class="fields"><div class="f"><label for="linf">Linfocitos <span>×10³/µL</span></label><input id="linf" type="number" inputmode="decimal" min="0.01" max="200" step="0.01"></div><div class="f"><label for="pcd3">CD3+ <span>% de linfocitos</span></label><input id="pcd3" type="number" inputmode="decimal" min="1" max="100" step="0.1"></div><div class="f"><label>&nbsp;</label><button type="button" class="btn btn--quiet" id="useCd3">Usar este valor</button></div></div>
+        <p class="note" id="cd3Note">CD3+ = linfocitos × % CD3+ ÷ 100.</p>
+      </details>
+      <p class="note">Idealmente el promedio de antes y después del procedimiento.</p>
+    </fieldset>
+
+    <fieldset id="fsPlan">
+      <legend>Meta y eficiencia esperada</legend>
+      <div class="fields two">
+        <div class="f"><label for="meta">Meta de CD3+ en la bolsa <span>×10⁶ células</span></label><input id="meta" type="number" inputmode="numeric" min="1" max="1000000" step="1" placeholder="p. ej. 4000"></div>
+        <div class="f"><label for="ce">Eficiencia esperada (CE) <span>%</span></label><input id="ce" type="number" inputmode="decimal" min="5" max="100" step="1" placeholder="p. ej. 43"></div>
+      </div>
+      <p class="note">La meta es el total absoluto de CD3+ en toda la bolsa, no una concentración; depende de la plataforma de manufactura. La CE esperada es la habitual de tu unidad.</p>
+    </fieldset>
+
+    <fieldset id="fsReal" hidden>
+      <legend>Colecta realizada</legend>
+      <div class="fields two">
+        <div class="f"><label for="cosecha">CD3+ cosechados <span>×10⁶ células</span></label><input id="cosecha" type="number" inputmode="numeric" min="1" max="1000000" step="1"></div>
+        <div class="f"><label for="vt">Sangre procesada <span>L</span></label><input id="vt" type="number" inputmode="decimal" min="0.5" max="60" step="0.01"></div>
+      </div>
+      <div class="fields two"><div class="f"><label for="meta2">Meta de la manufactura <span>×10⁶, opcional</span></label><input id="meta2" type="number" inputmode="numeric" min="1" max="1000000" step="1"></div></div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Datos para el reporte <small>opcional</small></legend>
+      <div class="fields">
+        <div class="f"><label for="rep_pac">Paciente (folio o iniciales)</label><input id="rep_pac" type="text" autocomplete="off" maxlength="40"></div>
+        <div class="f"><label for="rep_prod">Producto o protocolo</label><input id="rep_prod" type="text" autocomplete="off" maxlength="60" placeholder="p. ej. CAR-T anti-CD19"></div>
+        <div class="f"><label for="rep_eq">Equipo</label><input id="rep_eq" type="text" autocomplete="off" maxlength="40" value="Spectra Optia · MNC"></div>
+      </div>
+    </fieldset>
+
+    <div class="go">
+      <div class="go-row"><button class="btn" type="submit">Calcular</button><button class="btn btn--quiet" type="button" id="clearBtn">Limpiar datos</button></div>
+      <p class="msg" id="calcMsg" role="alert"></p>
     </div>
-    <div class="ig">
-      <label>Meta de recolección (T), total en la cosecha (× 10⁶ células)<span class="req-mark" id="rm-tobj">*</span></label>
-      <input type="number" id="tobj" placeholder="4,000.0 millones" step="10" oninput="calc()">
+  </form>
+
+  <aside class="result" aria-live="polite" aria-labelledby="t-res">
+    <h2 id="t-res" class="visually-hidden">Resultado</h2>
+    <p class="empty" id="resEmpty">El resultado aparece aquí al calcular.</p>
+    <div id="resOut" hidden>
+      <p class="r-unit" id="rLead">Sangre a procesar</p>
+      <div class="r-num" id="rNum">0</div>
+      <p class="r-unit" id="rUnit">L</p>
+      <p class="r-goal" id="rGoal"></p>
+      <p class="badge" id="rBadge" hidden></p>
+      <dl class="r-rows" id="oRows"></dl>
+      <p class="r-warn" id="rWarn" hidden></p>
+      <div class="scen" id="scen">
+        <h3>Escenario</h3>
+        <label for="cesim">¿Y si la eficiencia fuera…?</label>
+        <div class="row"><input type="range" id="cesimR" min="10" max="90" step="1" aria-label="Eficiencia de recolección"><input type="number" id="cesim" min="10" max="90" step="1"></div>
+        <dl class="r-rows"><div><dt>Sangre a procesar</dt><dd id="sVt"></dd></div><div><dt>Volemias</dt><dd id="sVol"></dd></div><div id="sTRow"><dt>Tiempo</dt><dd id="sT"></dd></div></dl>
+      </div>
+      <details class="r-calc"><summary>Ver el cálculo</summary><pre id="oCalc"></pre></details>
+      <button class="btn btn--band" type="button" id="printBtn">Imprimir hoja de colecta</button>
     </div>
-  </div>
-  <div style="font-size:13px;color:var(--m2);line-height:1.6">
-    ℹ <strong>T</strong> es el número <strong>total absoluto</strong> de células CD3+ recolectadas en toda la bolsa de cosecha (producto final), independientemente del volumen que ocupe esa bolsa, no es una concentración.
-  </div>
+  </aside>
+</section>
+
+<section class="warnbox" aria-labelledby="t-warn">
+  <h2 id="t-warn">Antes de usarlo</h2>
+  <ul>
+    <li>Es una herramienta de apoyo. El plan lo valida el personal de aféresis y el médico tratante.</li>
+    <li>La eficiencia real depende mucho del control de la interfase: en el Spectra Optia la capa de mononucleares (donde están los linfocitos T) queda entre los eritrocitos y las plaquetas, y ajustarla durante todo el procedimiento es lo que acerca la colecta a la eficiencia esperada.</li>
+    <li>Más de 3 volemias o más de 300 min implica más citrato: vigila calcio, acceso vascular y tolerancia del paciente.</li>
+    <li>Los pacientes que van a CAR-T suelen tener linfocitos bajos por tratamientos previos; con CD3+ muy bajos la meta puede no ser alcanzable en una sola colecta.</li>
+  </ul>
+</section>
+
+<section aria-labelledby="t-specs">
+  <h2 id="t-specs">Ficha técnica</h2>
+  <dl class="specs">
+    <div><dt>VST (Nadler)</dt><dd>Hombre: 0.3669 × talla³ (m) + 0.03219 × peso + 0.6041. Mujer: 0.3561 × talla³ + 0.03308 × peso + 0.1833 (litros)</dd></div>
+    <div><dt>Eficiencia (CE)</dt><dd>CE% = células cosechadas ÷ (concentración en sangre × sangre procesada) × 100</dd></div>
+    <div><dt>Sangre a procesar</dt><dd>VT = meta ÷ (concentración CD3+ × CE)</dd></div>
+    <div><dt>Tiempo y volemias</dt><dd>Tiempo = VT ÷ flujo de entrada; volemias = VT ÷ VST</dd></div>
+    <div><dt>Referencias</dt><dd>Nadler SB et al. Surgery 1962;51:224-32. Fesnak A, Lin C, Siegel DL, Maus MV. CAR-T cell therapies from the transfusion medicine perspective. Transfus Med Rev 2016;30:139-45. Curso "Cálculos de aféresis", Universidad de los Andes / Terumo BCT / GCIAMT, 2026.</dd></div>
+    <div><dt>Versión</dt><dd>2.0, diciembre 2026</dd></div>
+  </dl>
+</section>
+
+<p class="autoria">© 2026 Yair Omar Chávez-Estrada · YoCellTherapy. Herramienta de apoyo para la colecta de linfocitos T; no sustituye el juicio del equipo médico.</p>
+
+<section class="cta">
+  <p>¿Estás montando un programa de CAR-T?</p>
+  <a class="btn btn--quiet" href="contacto.html">Contactar</a>
+</section>
+
 </div>
-
-<!-- PASO 3 -->
-<div class="sc">
-  <div class="sh"><div class="sn">3</div><div class="st">Eficiencia de recolección, CE% <span class="ref-tag">Huang 2022</span></div></div>
-  <p class="sd">
-    <strong>CE(%) = T / (C<sub>pro</sub> · V<sub>T</sub>)</strong>, donde T es el número de células recolectadas, C<sub>pro</sub> la concentración de células de interés en sangre y V<sub>T</sub> el volumen total de sangre procesado.
-    <br>Elige el modo según lo que quieras calcular:
-  </p>
-  <div class="formula-sel">
-    <button class="fs-btn a" onclick="setMode('plan',this)">Planear procedimiento (dado CE% típico)</button>
-    <button class="fs-btn" onclick="setMode('real',this)">Calcular CE% real (de una colecta ya hecha)</button>
-  </div>
-
-  <div id="mode-plan">
-    <div class="ir">
-      <div class="ig"><label>Eficiencia de recolección esperada, CE (%)<span class="req-mark" id="rm-ceplan">*</span></label><input type="number" id="ce-plan" placeholder="43" step="1" min="1" max="100" oninput="calc()"></div>
-    </div>
-    <div class="fb" id="f-vt-plan">—</div>
-    <div class="rg">
-      <div class="rc p"><div class="rl">Volumen total de sangre a procesar (V<sub>T</sub>)</div><div class="rv" id="r-vt-plan">—</div><div class="ru">L</div></div>
-    </div>
-  </div>
-
-  <div id="mode-real" style="display:none">
-    <div class="ir">
-      <div class="ig"><label>Volumen total de sangre ya procesado (L)<span class="req-mark" id="rm-vtreal">*</span></label><input type="number" id="vt-real" placeholder="15.69" step="0.1" oninput="calc()"></div>
-    </div>
-    <div class="fb" id="f-ce-real">—</div>
-    <div class="rg">
-      <div class="rc p"><div class="rl">Eficiencia de recolección real (CE%)</div><div class="rv" id="r-ce-real">—</div><div class="ru">%</div></div>
-    </div>
-  </div>
-
-  <!-- CONTROL DE INTERFASE -->
-  <div style="background:var(--p2);border:1px solid rgba(109,40,217,.25);border-radius:10px;padding:1.1rem 1.25rem;margin-top:1rem">
-    <div style="font-family:'Bricolage Grotesque',"Helvetica Neue",Arial,sans-serif;font-size:11px;color:var(--p);letter-spacing:.15em;text-transform:uppercase;margin-bottom:.6rem;font-weight:600">Personal capacitado, control de interfase</div>
-    <p style="font-size:14px;color:var(--m);line-height:1.75;margin-bottom:.9rem">
-      El CE% obtenido en la práctica no depende solo de los parámetros del equipo: depende en gran medida del <strong>control de la interfase</strong> por un aferesista capacitado. En el separador celular <strong>Optia Spectra (Kit IDL)</strong>, la capa de células mononucleares (MNC) —donde se encuentran los linfocitos T circulantes— se ubica entre la capa densa de eritrocitos/granulocitos y la capa menos densa de plaquetas. Ajustar correctamente esa interfase durante todo el procedimiento es lo que determina si la recolección se acerca al CE% esperado o cae muy por debajo de él.
-    </p>
-    <img src="colorgram-interfase.png" alt="Densidad del colorgrama y gradiente de interfase — Optia Spectra Kit IDL" style="width:100%;max-width:640px;display:block;margin:0 auto .6rem;border-radius:8px;border:1px solid var(--bord2)" onerror="this.style.display='none'">
-    <div style="font-size:12px;color:var(--m2);line-height:1.7">
-      Inspirado en el gradiente de densidad del WBC Colorgram™ (Spectra Optia) y en la figura de interfase de: Fesnak A, Lin C, Siegel DL, Maus MV. CAR-T Cell Therapies From the Transfusion Medicine Perspective. <em>Transfus Med Rev.</em> 2016;30(3):139-145. doi: 10.1016/j.tmrv.2016.03.001. PMID: 27067907; PMCID: PMC4914456.
-    </div>
-  </div>
-</div>
-
-<!-- PASO 4 -->
-<div class="sc">
-  <div class="sh"><div class="sn">4</div><div class="st">Parámetros del equipo de aféresis</div></div>
-  <p class="sd">
-    A partir del flujo promedio de entrada del separador celular se estima la <strong>duración del procedimiento</strong> y el número de <strong>volemias procesadas</strong> (V<sub>T</sub> / V<sub>B</sub>).
-  </p>
-  <div class="ir">
-    <div class="ig"><label>Flujo promedio de entrada (mL/min)<span class="req-mark" id="rm-flujo">*</span></label><input type="number" id="flujo" placeholder="140" step="1" oninput="calc()"></div>
-  </div>
-  <div class="fb" id="f-tiempo">—</div>
-  <div class="rg">
-    <div class="rc"><div class="rl">Duración estimada del procedimiento</div><div class="rv" id="r-tiempo">—</div><div class="ru">min</div></div>
-    <div class="rc"><div class="rl">Duración en horas</div><div class="rv" id="r-tiempo-h">—</div><div class="ru">h</div></div>
-    <div class="rc success"><div class="rl">Volemias procesadas (V<sub>T</sub>/V<sub>B</sub>)</div><div class="rv" id="r-volemias">—</div><div class="ru">× V<sub>B</sub></div></div>
-  </div>
-  <div class="warn-box" id="warn-volemias">⚠ El volumen a procesar supera <strong>3 volemias</strong>. Procedimientos prolongados requieren vigilancia estrecha de citrato/calcio, acceso vascular y tolerancia del paciente.</div>
-</div>
-
-<!-- PASO 5 RESUMEN -->
-<div class="sc" style="background:var(--success-bg);border-color:var(--success-bord)">
-  <div class="sh">
-    <div class="sn" style="background:var(--g);color:#fff;border-color:var(--g)">5</div>
-    <div class="st" style="color:var(--g)">Resumen de la colecta</div>
-  </div>
-  <div class="sum-box" id="r-sum">—</div>
-  <div class="refs">
-    <strong>Referencias bibliográficas:</strong><br>
-    1. Nadler SB, Hidalgo JU, Bloch T. Prediction of blood volume in normal human adults. <em>Surgery.</em> 1962;51(2):224-232.<br>
-    2. Huang H, et al. Modelo logarítmico de eficiencia de recolección en leucoaféresis de linfocitos T CD3+ (adaptado). 2022.<br>
-    3. Curso "Cálculos de aféresis", Universidad de los Andes / TERUMO Blood and Cell Technologies / GCIAMT, 2026.
-  </div>
-</div>
-
-<footer>
-  <p>© 2026 Yair Omar Chávez-Estrada · YOCE · Herramienta didáctica</p>
-  <span class="f-mark">yocelltherapy.com</span>
-</footer>
-<!-- yct:footer -->
+</main>
+<div class="page"><!-- yct:footer -->
 <div class="yct-foot"><div class="yct-foot-in">
 <div><a class="yct-brand" href="/"><img src="yct-favicon.svg" alt="" width="34" height="34"><span>Yo<b>Cell</b>Therapy</span></a><p>Consultoría científica en terapia celular, manufactura cGMP e inteligencia artificial aplicada a la salud. Monterrey, México.</p></div>
 <div><h4>Sitio</h4><ul><li><a href="/#plataforma">Plataforma</a></li><li><a href="cart-vector.html">CAR-T</a></li><li><a href="ia-salud.html">Herramientas</a></li><li><a href="/#publicaciones">Publicaciones</a></li><li><a href="contacto.html">Contacto</a></li></ul></div>
@@ -300,185 +176,136 @@ html,body{overflow-x:clip}
 </div><div class="yct-foot-bot"><span>© 2026 YoCellTherapy · Yair Omar Chávez-Estrada</span><span>Cell Therapy · AI · R&amp;D</span></div></div>
 <script src="yct-site.js" defer></script>
 <!-- /yct:footer -->
-
-
-
-
-
 </div>
 
-<!-- CANVAS ANIMATION — Linfocitos flotantes -->
-<script>
-const canvas=document.getElementById('c'),ctx=canvas.getContext('2d');
-let W,H,t=0;
-function resize(){W=canvas.width=window.innerWidth;H=canvas.height=window.innerHeight;}
-resize();window.addEventListener('resize',resize);
-const CC='0,107,82',TC='109,40,217';
-function drawDNA(ox,c1,c2){const amp=16,freq=.042;for(let y=-40;y<H+40;y+=3){const ph=y*freq+t,x1=ox+Math.sin(ph)*amp,x2=ox+Math.sin(ph+Math.PI)*amp,a=.07+.04*Math.abs(Math.sin(ph));ctx.beginPath();ctx.arc(x1,y,1.3,0,Math.PI*2);ctx.fillStyle=`rgba(${c1},${a})`;ctx.fill();ctx.beginPath();ctx.arc(x2,y,1.3,0,Math.PI*2);ctx.fillStyle=`rgba(${c2},${a})`;ctx.fill();}}
-function frame(){ctx.clearRect(0,0,W,H);t+=.016;drawDNA(42,CC,TC);drawDNA(W-42,'33,150,243',CC);requestAnimationFrame(frame);}
-frame();
-</script>
+<section class="report" id="report" aria-hidden="true">
+  <header class="rp-head">
+    <div class="rp-logo"><svg viewBox="0 0 512 512" aria-hidden="true"><defs><radialGradient id="rpg"><stop offset="0" stop-color="#7F9CFF" stop-opacity=".55"/><stop offset="1" stop-color="#7F9CFF" stop-opacity="0"/></radialGradient></defs><g transform="translate(256 256) scale(1.55) translate(-256 -256)"><circle cx="256" cy="256" r="96" fill="#43C6A5" fill-opacity="0.17"/><circle cx="256" cy="256" r="150" fill="none" stroke="#43C6A5" stroke-width="24"/><path d="M202 199L256 260.5L310 199M256 260.5V323.5" fill="none" stroke="#0C1A1D" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"/><circle cx="371.8" cy="183.8" r="52" fill="url(#rpg)"/><circle cx="371.8" cy="183.8" r="28" fill="#7F9CFF"/></g></svg><span>Yo<b>Cell</b>Therapy</span></div>
+    <div class="rp-title"><p>Colecta de linfocitos T para CAR-T</p><p>Leucoaféresis de células mononucleares</p></div>
+    <span></span>
+  </header>
+  <p class="rp-meta" id="rpMeta"></p>
+  <dl class="rp-ids" id="rpIds"></dl>
+  <div class="rp-result">
+    <div><p class="rp-lbl" id="rpLbl"></p><p class="rp-num" id="rpNum"></p><p id="rpUnit"></p></div>
+    <div><p class="rp-goal" id="rpGoal"></p><dl id="rpRes"></dl></div>
+  </div>
+  <div id="rpScenWrap"><h2>Sangre a procesar según la eficiencia</h2>
+  <table class="rp-tab"><thead><tr><th scope="col">Eficiencia (CE)</th><th scope="col">Sangre a procesar</th><th scope="col">Volemias</th><th scope="col">Tiempo</th></tr></thead><tbody id="rpTab"></tbody></table></div>
+  <h2>Datos del paciente</h2>
+  <dl class="rp-grid" id="rpData"></dl>
+  <h2>Observaciones</h2>
+  <p class="rp-int" id="rpNotes"></p>
+  <h2>Cálculo</h2>
+  <pre class="rp-calc" id="rpCalc"></pre>
+  <p class="rp-note">Herramienta de apoyo; el plan lo valida el personal de aféresis y el médico tratante. CE% = células cosechadas ÷ (concentración en sangre × sangre procesada) × 100. VST por Nadler (Surgery 1962;51:224-32) o el valor del equipo.</p>
+  <footer class="rp-foot"><span>YCT-FMT-006, versión 01, emisión 04/12/2026</span><span>Página 1 de 1</span><span>yocelltherapy.com</span></footer>
+</section>
 
-<!-- CALCULADORA -->
 <script>
-let sex='F';
-let mode='plan';
+(function(){
+  var $ = function(id){ return document.getElementById(id); };
+  var fmt = function(n, d){ return (+n).toLocaleString('es-MX', { minimumFractionDigits: d || 0, maximumFractionDigits: d || 0 }); };
+  var esc = function(t){ return String(t).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); };
+  var num = function(id){ var v = $(id).value.trim(); return v === '' ? null : parseFloat(v); };
+  var radio = function(n){ var r = document.querySelector('input[name=' + n + ']:checked'); return r ? r.value : ''; };
+  var vstManual = false, last = null, TMAX = 300;
 
-function setSex(s,btn){
-  sex=s;
-  document.querySelectorAll('#step1-tabs .vb, .vt .vb').forEach(()=>{});
-  document.querySelectorAll('.vt').forEach(group=>{
-    if(group.contains(btn)) group.querySelectorAll('.vb').forEach(b=>b.classList.remove('a'));
+  function nadler(s, cm, kg){ var h = cm / 100; return Math.round((s === 'M' ? 0.3669 * h * h * h + 0.03219 * kg + 0.6041 : 0.3561 * h * h * h + 0.03308 * kg + 0.1833) * 1000); }
+  function sync(e){
+    if (e && e.target.id === 'vst') vstManual = $('vst').value.trim() !== '';
+    var real = radio('modo') === 'real'; $('fsPlan').hidden = real; $('fsReal').hidden = !real;
+    var s = radio('sexo'), kg = num('peso'), cm = num('talla'), nv = s && kg && cm > 50 ? nadler(s, cm, kg) : null;
+    if (nv && !vstManual) $('vst').value = nv;
+    var v = num('vst');
+    $('vstNote').innerHTML = v && kg ? 'VST: <b>' + fmt(v) + ' mL</b> (' + fmt(v / kg) + ' mL/kg)' + (vstManual ? ' — escrito a mano' + (nv && Math.abs(nv - v) > 50 ? '; Nadler daría ' + fmt(nv) + ' mL.' : '.') : ', por Nadler.') + ' El flujo sirve para estimar el tiempo.' : 'El VST se calcula con Nadler al poner sexo, peso y talla. Si el Optia da otro valor, escríbelo y se usa ese. El flujo sirve para estimar el tiempo.';
+    var l = num('linf'), p = num('pcd3');
+    $('cd3Note').textContent = l && p ? 'CD3+ = ' + fmt(l, 2) + ' × ' + fmt(p, 1) + '% = ' + fmt(l * p / 100, 3) + ' ×10³/µL.' : 'CD3+ = linfocitos × % CD3+ ÷ 100.';
+  }
+  $('calc').addEventListener('input', sync); $('calc').addEventListener('change', sync); sync();
+  $('useCd3').addEventListener('click', function(){ var l = num('linf'), p = num('pcd3'); if (!(l && p)) { $('cd3Note').textContent = 'Escribe linfocitos y % de CD3+.'; return; } $('cd3').value = (l * p / 100).toFixed(3); $('cd3u').value = '1000'; $('cd3').focus(); });
+  $('clearBtn').addEventListener('click', function(){ $('calc').reset(); vstManual = false; last = null; $('calcMsg').textContent = ''; $('resOut').hidden = true; $('resEmpty').hidden = false;
+    [].forEach.call($('calc').querySelectorAll('[aria-invalid]'), function(el){ el.removeAttribute('aria-invalid'); }); sync(); });
+
+  $('calc').addEventListener('submit', function(e){
+    e.preventDefault();
+    var msg = $('calcMsg'), bad = [], real = radio('modo') === 'real';
+    var req = ['cd3', 'vst'].concat(real ? ['cosecha', 'vt'] : ['meta', 'ce']), opt = ['peso', 'talla', 'flujo'].concat(real ? ['meta2'] : []);
+    req.concat(opt).forEach(function(k){ var el = $(k), s = el.value.trim(), v = parseFloat(s), o = opt.indexOf(k) >= 0;
+      var ok = s === '' ? o : isFinite(v) && v >= +el.min && v <= +el.max; el.setAttribute('aria-invalid', ok ? 'false' : 'true'); if (!ok) bad.push(el); });
+    if (bad.length) { msg.textContent = bad[0].id === 'vst' ? 'Falta el VST: pon sexo, peso y talla, o escribe el VST del equipo.' : 'Completa los campos marcados con un valor válido.'; bad[0].focus(); return; }
+    msg.textContent = '';
+    var x = { real: real, sexo: radio('sexo'), peso: num('peso'), talla: num('talla'), vst: num('vst') / 1000, flujo: num('flujo'), cd3: num('cd3'), u: +$('cd3u').value, manual: vstManual, when: new Date() };
+    x.c = x.cd3 * x.u;               // células/µL
+    x.cpl = x.c * 1e6 / 1e6;         // ×10⁶ células por litro (células/µL × 10⁶ µL/L ÷ 10⁶)
+    if (real) { x.T = num('cosecha'); x.vt = num('vt'); x.meta = num('meta2'); x.ce = x.T / (x.cpl * x.vt) * 100; }
+    else { x.T = num('meta'); x.ce = num('ce'); x.vt = x.T / (x.cpl * x.ce / 100); }
+    x.vol = x.vt / x.vst; x.t = x.flujo ? Math.round(x.vt * 1000 / x.flujo) : null;
+    last = x; show();
   });
-  btn.classList.add('a');
-  calc();
-}
-
-function setMode(m,btn){
-  mode=m;
-  document.querySelectorAll('.formula-sel .fs-btn').forEach(b=>b.classList.remove('a'));
-  btn.classList.add('a');
-  document.getElementById('mode-plan').style.display = m==='plan' ? 'block' : 'none';
-  document.getElementById('mode-real').style.display = m==='real' ? 'block' : 'none';
-  calc();
-}
-
-function markField(id, rmId, isEmpty){
-  const el=document.getElementById(id);
-  const rm=rmId?document.getElementById(rmId):null;
-  if(!el)return;
-  if(isEmpty){el.classList.add('missing');if(rm)rm.classList.add('show');}
-  else{el.classList.remove('missing');if(rm)rm.classList.remove('show');}
-}
-
-function calc(){
-  const pesoVal=document.getElementById('peso').value;
-  const tallaVal=document.getElementById('talla').value;
-  const cpreVal=document.getElementById('cpre').value;
-  const tobjVal=document.getElementById('tobj').value;
-  const flujoVal=document.getElementById('flujo').value;
-
-  markField('peso','rm-peso',pesoVal==='');
-  markField('talla','rm-talla',tallaVal==='');
-  markField('cpre','rm-cpre',cpreVal==='');
-  markField('tobj','rm-tobj',tobjVal==='');
-  markField('flujo','rm-flujo',flujoVal==='');
-  if(mode==='plan'){
-    markField('ce-plan','rm-ceplan',document.getElementById('ce-plan').value==='');
-  } else {
-    markField('vt-real','rm-vtreal',document.getElementById('vt-real').value==='');
+  function warns(x, vt, t){
+    var w = [], vol = vt / x.vst;
+    if (vol > 3) w.push('Son ' + fmt(vol, 1) + ' volemias (más de 3): procedimiento prolongado, vigila citrato y calcio.');
+    if (t != null && t > TMAX) w.push('Tomaría ' + t + ' min (más de 300).');
+    if (!x.real && vol > 6) w.push('Con estos CD3+ la meta probablemente no se alcance en una sola colecta.');
+    return w;
   }
-
-  const peso=parseFloat(pesoVal)||0;
-  const talla=parseFloat(tallaVal)||0;
-  const cpre=parseFloat(cpreVal)||0;
-  const tobj=parseFloat(tobjVal)||0;
-  const flujo=parseFloat(flujoVal)||0;
-
-  // Paso 1 — VB Nadler (independiente de los demás pasos)
-  let vb=0;
-  if(peso&&talla){
-    if(sex==='M'){
-      vb=0.3669*Math.pow(talla,3)+0.03219*peso+0.6041;
-      document.getElementById('f-vb').textContent=
-        'V_B (Nadler, hombre) = (0.3669 × '+talla.toFixed(2)+'³) + (0.03219 × '+peso+') + 0.6041\n= '+vb.toFixed(2)+' L\nRef: Nadler SB et al. Surgery. 1962;51(2):224–232';
+  function calcText(x){
+    var t = (x.manual || !x.sexo ? 'VST = ' + fmt(x.vst, 2) + ' L' : 'VST (Nadler, ' + (x.sexo === 'M' ? 'hombre' : 'mujer') + ') = ' + fmt(x.vst, 2) + ' L') + '\n';
+    t += 'CD3+ en sangre = ' + fmt(x.c, 0) + ' células/µL = ' + fmt(x.cpl, 0) + ' ×10⁶ por litro\n';
+    t += x.real ? 'CE% = ' + fmt(x.T) + ' ÷ (' + fmt(x.cpl, 0) + ' × ' + fmt(x.vt, 2) + ' L) × 100 = ' + fmt(x.ce, 1) + '%\n' : 'VT = ' + fmt(x.T) + ' ÷ (' + fmt(x.cpl, 0) + ' × ' + fmt(x.ce / 100, 2) + ') = ' + fmt(x.vt, 2) + ' L\n';
+    t += 'Volemias = ' + fmt(x.vt, 2) + ' ÷ ' + fmt(x.vst, 2) + ' = ' + fmt(x.vol, 1);
+    if (x.t != null) t += '\nTiempo = ' + fmt(x.vt * 1000) + ' mL ÷ ' + x.flujo + ' mL/min = ' + x.t + ' min';
+    return t;
+  }
+  function row(a, b){ return '<div><dt>' + a + '</dt><dd>' + b + '</dd></div>'; }
+  function show(){
+    var x = last;
+    $('resEmpty').hidden = true; $('resOut').hidden = false;
+    if (x.real) {
+      $('rLead').textContent = 'Eficiencia de recolección'; $('rNum').textContent = fmt(x.ce, 1); $('rUnit').textContent = '% CE';
+      $('rGoal').textContent = 'De cada 100 linfocitos T que pasaron por la máquina, ' + fmt(x.ce, 0) + ' quedaron en la bolsa.';
+      $('rBadge').hidden = !x.meta; if (x.meta) { var ok = x.T >= x.meta; $('rBadge').className = 'badge ' + (ok ? 'ok' : 'warn'); $('rBadge').textContent = ok ? 'Meta alcanzada (' + fmt(x.T / x.meta * 100) + '%)' : 'Debajo de la meta (' + fmt(x.T / x.meta * 100) + '%)'; }
+      $('oRows').innerHTML = row('CD3+ cosechados', fmt(x.T) + ' ×10⁶') + row('Sangre procesada', fmt(x.vt, 2) + ' L') + row('Volemias', fmt(x.vol, 1)) + (x.t != null ? row('Tiempo estimado', x.t + ' min (' + fmt(x.t / 60, 1) + ' h)') : '') + row('VST', fmt(x.vst, 2) + ' L');
+      $('scen').hidden = true;
     } else {
-      vb=0.3561*Math.pow(talla,3)+0.03308*peso+0.1833;
-      document.getElementById('f-vb').textContent=
-        'V_B (Nadler, mujer) = (0.3561 × '+talla.toFixed(2)+'³) + (0.03308 × '+peso+') + 0.1833\n= '+vb.toFixed(2)+' L\nRef: Nadler SB et al. Surgery. 1962;51(2):224–232';
+      $('rLead').textContent = 'Sangre a procesar'; $('rNum').textContent = fmt(x.vt, 1); $('rUnit').textContent = 'L';
+      $('rGoal').textContent = 'Para cosechar ' + fmt(x.T) + ' ×10⁶ CD3+ con una eficiencia de ' + fmt(x.ce) + '%.'; $('rBadge').hidden = true;
+      $('oRows').innerHTML = row('Volemias', fmt(x.vol, 1) + ' × VST') + (x.t != null ? row('Tiempo estimado', x.t + ' min (' + fmt(x.t / 60, 1) + ' h)') : row('Tiempo', 'Escribe el flujo de entrada')) + row('VST', fmt(x.vst, 2) + ' L') + row('CD3+ en sangre', fmt(x.c, 0) + ' células/µL');
+      $('scen').hidden = false; $('cesim').value = $('cesimR').value = Math.round(x.ce); scen();
     }
-    document.getElementById('r-vb').textContent=vb.toFixed(2);
-  } else {
-    document.getElementById('f-vb').textContent='—';
-    document.getElementById('r-vb').textContent='—';
+    var w = warns(x, x.vt, x.t); $('rWarn').hidden = !w.length; $('rWarn').textContent = w.join(' ');
+    $('oCalc').textContent = calcText(x);
+    $('resOut').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   }
-
-  // Paso 3 — CE% / VT (independiente de Paso 1; solo necesita cpre y tobj)
-  let vt=0, cePct=0, paso3ok=false;
-  if(cpre&&tobj){
-    const cpreExp = parseInt(document.getElementById('cpre-exp').value) || 3;
-    const cpreCelulasPorUL = cpre * Math.pow(10, cpreExp);
-    const cproCelulasPorL = cpreCelulasPorUL * 1e6; // 1 L = 1e6 µL
-    const tCelulas = tobj*1e6;
-    const cpreLabel = cpre+' × 10'+(cpreExp===3?'³':'⁶')+' cél./µL';
-
-    if(mode==='plan'){
-      cePct=parseFloat(document.getElementById('ce-plan').value)||0;
-      if(cePct){
-        vt = tCelulas / (cproCelulasPorL * (cePct/100));
-        document.getElementById('f-vt-plan').textContent=
-          'V_T = T / (C_pro · CE%)\n= ('+tobj+'×10⁶) / ('+cpreLabel+' · 1000 µL/mL · 1000 mL/L · '+(cePct/100).toFixed(2)+')\n= '+vt.toFixed(2)+' L';
-        document.getElementById('r-vt-plan').textContent=vt.toFixed(2);
-        paso3ok=true;
-      } else {
-        document.getElementById('f-vt-plan').textContent='—';
-        document.getElementById('r-vt-plan').textContent='—';
-      }
-    } else {
-      vt=parseFloat(document.getElementById('vt-real').value)||0;
-      if(vt){
-        cePct = (tCelulas / (cproCelulasPorL * vt)) * 100;
-        document.getElementById('f-ce-real').textContent=
-          'CE(%) = T / (C_pro · V_T)\n= ('+tobj+'×10⁶) / ('+cpreLabel+' · 1000 µL/mL · 1000 mL/L · '+vt.toFixed(2)+' L)\n= '+cePct.toFixed(1)+' %';
-        document.getElementById('r-ce-real').textContent=cePct.toFixed(1);
-        paso3ok=true;
-      } else {
-        document.getElementById('f-ce-real').textContent='—';
-        document.getElementById('r-ce-real').textContent='—';
-      }
-    }
-  } else {
-    document.getElementById('f-vt-plan').textContent='—';
-    document.getElementById('r-vt-plan').textContent='—';
-    document.getElementById('f-ce-real').textContent='—';
-    document.getElementById('r-ce-real').textContent='—';
+  function scen(){
+    if (!last || last.real) return; var ce = parseFloat($('cesim').value); if (!(ce > 0)) return;
+    var vt = last.T / (last.cpl * ce / 100); $('sVt').textContent = fmt(vt, 1) + ' L'; $('sVol').textContent = fmt(vt / last.vst, 1);
+    $('sTRow').hidden = !last.flujo; if (last.flujo) { var t = Math.round(vt * 1000 / last.flujo); $('sT').textContent = t + ' min' + (t > TMAX ? ' (más de 300)' : ''); }
   }
+  $('cesim').addEventListener('input', function(){ $('cesimR').value = this.value; scen(); });
+  $('cesimR').addEventListener('input', function(){ $('cesim').value = this.value; scen(); });
 
-  // Paso 4 — tiempo y volemias (necesita VT del paso 3, y VB del paso 1 para la razón)
-  let tiempoMin=0,tiempoH=0,volemias=0;
-  if(flujo>0 && paso3ok){
-    tiempoMin = (vt*1000)/flujo;
-    tiempoH = tiempoMin/60;
-    document.getElementById('r-tiempo').textContent=tiempoMin.toFixed(0);
-    document.getElementById('r-tiempo-h').textContent=tiempoH.toFixed(1);
-    let fTiempo = 't = V_T / v = '+vt.toFixed(2)+' L / '+(flujo/1000).toFixed(3)+' L/min = '+tiempoMin.toFixed(0)+' min ≈ '+tiempoH.toFixed(1)+' horas';
-    if(vb){
-      volemias = vt/vb;
-      document.getElementById('r-volemias').textContent=volemias.toFixed(1)+'×';
-      document.getElementById('warn-volemias').style.display = volemias>3 ? 'block':'none';
-      fTiempo += '\nV_T / V_B = '+vt.toFixed(2)+' L / '+vb.toFixed(2)+' L = '+volemias.toFixed(1)+'×';
-    } else {
-      document.getElementById('r-volemias').textContent='—';
-      document.getElementById('warn-volemias').style.display='none';
-      fTiempo += '\nV_T / V_B: completa el Paso 1 (peso/talla) para calcular las volemias procesadas';
-    }
-    document.getElementById('f-tiempo').textContent=fTiempo;
-  } else {
-    document.getElementById('f-tiempo').textContent='—';
-    document.getElementById('r-tiempo').textContent='—';
-    document.getElementById('r-tiempo-h').textContent='—';
-    document.getElementById('r-volemias').textContent='—';
-    document.getElementById('warn-volemias').style.display='none';
-  }
-
-  // Resumen — solo si al menos el Paso 3 está completo
-  if(!paso3ok){
-    document.getElementById('r-sum').textContent='Completa los datos de arriba para ver el resumen de la colecta.';
-    return;
-  }
-  const cpreExpSum = parseInt(document.getElementById('cpre-exp').value) || 3;
-  const cpreLabelSum = cpre+' × 10'+(cpreExpSum===3?'³':'⁶')+' cél./µL';
-  document.getElementById('r-sum').innerHTML=
-    (peso&&talla ? '<strong>Paciente:</strong> '+(sex==='M'?'Hombre':'Mujer')+' · '+peso+' kg · '+talla+' m<br>' : '')+
-    (vb ? '<strong>Volumen Sanguíneo Total (V<sub>B</sub>, Nadler):</strong> <strong>'+vb.toFixed(2)+' L</strong><br>' : '')+
-    '<strong>Concentración CD3+ en sangre:</strong> '+cpreLabelSum+'<br>'+
-    '<strong>Meta de recolección (T, total en cosecha):</strong> '+tobj.toLocaleString('es-MX')+' × 10⁶ células<br>'+
-    '<strong>Eficiencia de recolección (CE%):</strong> '+cePct.toFixed(1)+' %<br>'+
-    '<strong>Volumen total a procesar (V<sub>T</sub>):</strong> '+vt.toFixed(2)+' L<br>'+
-    (flujo>0 ? '<strong>Duración estimada:</strong> '+tiempoMin.toFixed(0)+' min (≈'+tiempoH.toFixed(1)+' h)'+(vb?' · <strong>'+volemias.toFixed(1)+'×</strong> volemias procesadas':'')+'<br>' : '')+
-    '<strong>Producto esperado:</strong> ~'+tobj.toLocaleString('es-MX')+' × 10⁶ linfocitos T CD3+ para manufactura CAR-T';
-}
-calc();
+  function dd(a, b){ return '<div><dt>' + esc(a) + '</dt><dd>' + esc(b) + '</dd></div>'; }
+  $('printBtn').addEventListener('click', function(){
+    var x = last; if (!x) return;
+    $('rpMeta').textContent = 'Cálculo: ' + x.when.toLocaleString('es-MX', { dateStyle: 'long', timeStyle: 'short' }) + ' · calculadora YoCellTherapy 2.0 · ' + (x.real ? 'evaluación de colecta' : 'planeación de colecta');
+    $('rpIds').innerHTML = dd('Paciente', $('rep_pac').value.trim() || ' ') + dd('Producto o protocolo', $('rep_prod').value.trim() || ' ') + dd('Equipo', $('rep_eq').value.trim() || ' ');
+    $('rpLbl').textContent = x.real ? 'Eficiencia de recolección' : 'Sangre a procesar';
+    $('rpNum').textContent = x.real ? fmt(x.ce, 1) : fmt(x.vt, 1); $('rpUnit').textContent = x.real ? '% CE' : 'litros';
+    $('rpGoal').textContent = $('rGoal').textContent + (x.real && x.meta ? ' ' + $('rBadge').textContent + '.' : '');
+    $('rpRes').innerHTML = (x.real ? dd('CD3+ cosechados', fmt(x.T) + ' ×10⁶') + dd('Sangre procesada', fmt(x.vt, 2) + ' L') + (x.meta ? dd('Meta', fmt(x.meta) + ' ×10⁶') : '') : dd('Meta de CD3+', fmt(x.T) + ' ×10⁶') + dd('Eficiencia esperada', fmt(x.ce) + '%')) + dd('Volemias', fmt(x.vol, 1)) + dd('Tiempo estimado', x.t != null ? x.t + ' min (' + fmt(x.t / 60, 1) + ' h)' : 'Sin flujo capturado');
+    var tab = '';
+    if (!x.real) [30, 40, 50, 60].concat([Math.round(x.ce)]).filter(function(v, i, a){ return a.indexOf(v) === i; }).sort(function(a, b){ return a - b; }).forEach(function(ce){ var vt = x.T / (x.cpl * ce / 100), t = x.flujo ? Math.round(vt * 1000 / x.flujo) : null;
+      tab += '<tr' + (ce === Math.round(x.ce) ? ' class="rec"' : '') + '><td>' + ce + '%' + (ce === Math.round(x.ce) ? ' ★' : '') + '</td><td><b>' + fmt(vt, 1) + ' L</b></td><td>' + fmt(vt / x.vst, 1) + '</td><td>' + (t != null ? t + ' min' : '—') + '</td></tr>'; });
+    $('rpScenWrap').hidden = x.real; $('rpTab').innerHTML = tab;
+    $('rpData').innerHTML = dd('Sexo', x.sexo ? (x.sexo === 'M' ? 'Hombre' : 'Mujer') : '—') + dd('Peso', x.peso ? fmt(x.peso, 1) + ' kg' : '—') + dd('Talla', x.talla ? fmt(x.talla) + ' cm' : '—') + dd('VST', fmt(x.vst * 1000) + ' mL' + (x.manual ? ' (equipo)' : ' (Nadler)')) + dd('CD3+ en sangre', fmt(x.c, 0) + ' células/µL') + dd('Flujo de entrada', x.flujo ? x.flujo + ' mL/min' : '—');
+    var w = warns(x, x.vt, x.t); $('rpNotes').textContent = w.length ? w.join(' ') : 'Sin observaciones.';
+    $('rpCalc').textContent = calcText(x);
+    window.print();
+  });
+})();
 </script>
+
 </body>
 </html>

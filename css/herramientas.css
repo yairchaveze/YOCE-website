@@ -36,3 +36,7 @@
 .pv-head h1 em { display: block; }
 .fields.five { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 @media (max-width: 40rem) { .fields.five { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.mini { margin-top: var(--space-sm); font-size: var(--text-sm); }
+.mini summary { cursor: pointer; color: var(--color-accent); font-weight: 600; min-height: 32px; display: flex; align-items: center; }
+.mini .fields { margin-top: var(--space-xs); }
+.mini .btn { width: 100%; min-height: 48px; }
