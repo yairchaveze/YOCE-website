@@ -502,7 +502,8 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid 
   body.print-mfg #p-qmfg > .note { display: none; }
   body.print-mfg { font-size: 8.5pt; }
   body.print-mfg .mfg-ph { display: block; margin-bottom: 2mm; font: 400 14pt/1.15 var(--font-display); }
-  body.print-mfg .mfg-ph small { display: inline; margin-left: 2mm; font: 400 8pt/1.3 var(--font-body); color: #506267; }
+  body.print-mfg .mfg-ph small { display: block; font: 400 8.5pt/1.3 var(--font-body); color: #506267; }
+  body.print-mfg .mfg-ph small:empty, body.print-chk .chk-ph small:empty { display: none; }
   body.print-mfg .mfg-wrap { display: block; }
   body.print-mfg #mfgHead { margin-bottom: 3mm; }
   body.print-mfg #mfgHead fieldset { border: 0; padding: 0; }
@@ -609,3 +610,9 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid 
 .sol-i p { margin-top: var(--space-2xs); font-size: var(--text-sm); }
 .sol-r { color: var(--color-accent); }
 .sol-i .btn { margin-top: var(--space-sm); }
+
+@media print {
+  /* la institución ya va en el encabezado: no se repite en el formulario */
+  body.print-mfg #mfgHead label:has(input[name="centro"]),
+  body.print-chk #chkHead label:has(input[name="centro"]) { display: none; }
+}

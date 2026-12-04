@@ -245,6 +245,7 @@
     ]]
   ];
   var CHKKEY = 'yct.qc.chk';
+  function chkHeadSync() { $('chkPhC').textContent = ($('chkHead').centro || {}).value || ''; }
   function chkState() { try { return JSON.parse(localStorage.getItem(CHKKEY) || '{}'); } catch (err) { return {}; } }
   function chkSave(st) { try { localStorage.setItem(CHKKEY, JSON.stringify(st)); } catch (err) {} }
   function renderChk() {
@@ -259,6 +260,18 @@
     }).join('');
   }
   function chkTouch(k, patch) { var st = chkState(); st[k] = Object.assign({}, st[k], patch); chkSave(st); }
+  (function () {
+    var h = $('chkHead');
+    h.addEventListener('input', function () {
+      chkHeadSync();
+      try { localStorage.setItem('yct.qc.chkhead', JSON.stringify({ centro: h.centro.value, lote: h.lote.value, folio: h.folio.value, fecha: h.fecha.value, operador: h.operador.value, caso: h.caso.value, matriz: h.matriz.value })); } catch (err) {}
+    });
+    try {
+      var g = JSON.parse(localStorage.getItem('yct.qc.chkhead') || '{}');
+      Object.keys(g).forEach(function (k) { if (h[k]) h[k].value = g[k]; });
+    } catch (err) {}
+    chkHeadSync();
+  })();
   $('chkList').addEventListener('change', function (e) {
     var c = e.target.closest('input[data-k]'); if (c) chkTouch(c.dataset.k, { ok: c.checked });
   });
@@ -271,7 +284,7 @@
   });
   $('chkPrint').addEventListener('click', function () {
     var h = $('chkHead'), ctl = 'YCT-FMT-007 lista de verificación de manufactura CAR-T' + (h.lote.value ? ' · lote ' + h.lote.value : '');
-    $('pageBoxes').textContent = '@media print { @page { size: letter; margin: 15mm 15mm 18mm; @top-left { content: ""; } @top-center { content: ""; } @top-right { content: ""; } @bottom-left { content: "' + ctl.replace(/"/g, '') + '"; font: 8pt sans-serif; color: #506267; } @bottom-center { content: "Página " counter(page) " de " counter(pages); font: 8pt sans-serif; color: #506267; } @bottom-right { content: "yocelltherapy.com"; font: 8pt sans-serif; color: #506267; } } }';
+    $('pageBoxes').textContent = '@media print { @page { size: letter; margin: 15mm 15mm 18mm; @top-left { content: ""; } @top-center { content: ""; } @top-right { content: ""; } @bottom-left { content: "' + ctl.replace(/"/g, '') + '"; font: 8pt sans-serif; color: #506267; } @bottom-center { content: "Página " counter(page) " de " counter(pages); font: 8pt sans-serif; color: #506267; } @bottom-right { content: ""; } } }';
     document.body.classList.add('print-chk');
     window.print();
     setTimeout(function () { document.body.classList.remove('print-chk'); }, 400);

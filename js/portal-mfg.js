@@ -183,7 +183,8 @@
       datos = Object.assign({}, hoja.datos || {}, draft());
       sucias = {};
       var h = $('mfgHead');
-      ['lote', 'folio', 'peso', 'fecha', 'prod'].forEach(function (k) { if (h[k]) h[k].value = hoja[k] || ''; });
+      ['centro', 'lote', 'folio', 'peso', 'fecha', 'prod'].forEach(function (k) { if (h[k]) h[k].value = hoja[k] || ''; });
+      $('mfgPhC').textContent = hoja.centro || '';
       [].forEach.call(h.elements, function (el) { el.disabled = hoja.estado === 'cerrada'; });
       render(); renderBar(); edadProducto();
       if (Object.keys(draft()).length) msg('Hay cambios sin guardar de una sesión anterior; revísalos y guarda cada etapa.');
@@ -290,7 +291,7 @@
     var e = E.filter(function (x) { return x.n === n; })[0];
     var hechos = e.pasos.filter(function (_, i) { return datos[p + 'p' + i]; }).length;
     var b = $('sv' + n); b.disabled = true; b.textContent = 'Guardando…';
-    var head = {}; ['lote', 'folio', 'peso', 'fecha', 'prod'].forEach(function (k) { head[k] = $('mfgHead')[k].value; });
+    var head = {}; ['centro', 'lote', 'folio', 'peso', 'fecha', 'prod'].forEach(function (k) { head[k] = $('mfgHead')[k].value; });
     call('/mfg/save', { id: hoja.id, etapa: n, patch: patch, head: head, hechos: hechos, total: e.pasos.length }).then(function (r) {
       if (!r.ok) { b.disabled = false; b.textContent = 'Reintentar'; msg('No se guardó la etapa ' + n + '.'); return; }
       hoja.etapas = r.data.etapas; hoja.actualizado = r.data.guardado; verif = r.data.verif || verif;
@@ -336,9 +337,9 @@
     });
     $('mfgHead').addEventListener('change', function () {
       if (!hoja) return;
-      var head = {}; ['lote', 'folio', 'peso', 'fecha', 'prod'].forEach(function (k) { head[k] = $('mfgHead')[k].value; });
+      var head = {}; ['centro', 'lote', 'folio', 'peso', 'fecha', 'prod'].forEach(function (k) { head[k] = $('mfgHead')[k].value; });
       call('/mfg/save', { id: hoja.id, head: head }).then(function (r) {
-        if (r.ok) { Object.assign(hoja, head); listar(hoja.id); msg('Datos del lote guardados.'); }
+        if (r.ok) { Object.assign(hoja, head); $('mfgPhC').textContent = hoja.centro || ''; listar(hoja.id); msg('Datos del lote guardados.'); }
       });
     });
     $('mfgClose').addEventListener('click', function () {
@@ -353,7 +354,7 @@
     });
     $('mfgPrint').addEventListener('click', function () {
       var ctl = 'YCT-FMT-008 hoja de trabajo de manufactura CAR-T' + (hoja && hoja.lote ? ' · lote ' + hoja.lote : '');
-      $('pageBoxes').textContent = '@media print { @page { size: letter; margin: 15mm 15mm 18mm; @top-left { content: ""; } @top-center { content: ""; } @top-right { content: ""; } @bottom-left { content: "' + ctl.replace(/"/g, '') + '"; font: 8pt sans-serif; color: #506267; } @bottom-center { content: "Página " counter(page) " de " counter(pages); font: 8pt sans-serif; color: #506267; } @bottom-right { content: "yocelltherapy.com"; font: 8pt sans-serif; color: #506267; } } }';
+      $('pageBoxes').textContent = '@media print { @page { size: letter; margin: 15mm 15mm 18mm; @top-left { content: ""; } @top-center { content: ""; } @top-right { content: ""; } @bottom-left { content: "' + ctl.replace(/"/g, '') + '"; font: 8pt sans-serif; color: #506267; } @bottom-center { content: "Página " counter(page) " de " counter(pages); font: 8pt sans-serif; color: #506267; } @bottom-right { content: ""; } } }';
       document.body.classList.add('print-mfg');
       window.print();
       setTimeout(function () { document.body.classList.remove('print-mfg'); }, 400);
