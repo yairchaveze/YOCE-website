@@ -10,7 +10,7 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preload" href="fonts/bricolage-grotesque-latin-300-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/lab-report.css?v=2">
-<link rel="stylesheet" href="css/calidad.css?v=20261204e">
+<link rel="stylesheet" href="css/calidad.css?v=20261204f">
 </head>
 <body data-api="https://yocelltherapy-calidad.yairchaveze.workers.dev">
 <div class="app">
@@ -440,7 +440,16 @@
       </div>
 
       <div class="panel" role="tabpanel" id="p-qmfg" aria-labelledby="tb-qmfg" hidden>
-        <p class="note">Hoja de trabajo de manufactura CAR-T, formato YCT-FMT-008. Es el expediente del lote: se llena conforme avanza la corrida y se imprime completo para archivar. Lo que capturas se guarda en este navegador, no en el servidor; no escribas aquí datos que identifiquen al paciente más allá del folio.</p>
+        <p class="note">Hoja de trabajo de manufactura CAR-T, formato YCT-FMT-008. Una hoja por lote: se llena conforme avanza la corrida, se guarda etapa por etapa en el portal y se imprime completa para archivar. No escribas datos que identifiquen al paciente más allá del folio.</p>
+        <div class="mfg-bar">
+          <label class="f-inline">Lote <select id="mfgSel"></select></label>
+          <button type="button" class="btn btn--quiet" id="mfgNew">Nueva hoja</button>
+          <span class="mfg-est" id="mfgEstado"></span>
+          <button type="button" class="btn btn--quiet" id="mfgClose" hidden>Cerrar hoja</button>
+          <button type="button" class="btn btn--quiet" id="mfgReopen" hidden>Reabrir</button>
+        </div>
+        <p class="empty" id="mfgVacio">Aún no hay hojas de manufactura. Crea una con el lote del producto.</p>
+        <div id="mfgBody" hidden>
         <h3 class="mfg-ph">Hoja de trabajo de manufactura CAR-T <small>YoCellTherapy · YCT-FMT-008</small></h3>
         <form class="nf" id="mfgHead" novalidate>
           <fieldset><legend>Identificación del lote</legend>
@@ -455,7 +464,8 @@
           <nav class="mfg-ix" aria-label="Etapas"><h4>Etapas</h4><ol id="mfgIx"></ol></nav>
           <div id="mfgList"></div>
         </div>
-        <div class="nf-act"><button type="button" class="btn" id="mfgPrint">Imprimir hoja completa</button><button type="button" class="btn btn--quiet" id="mfgReset">Vaciar hoja</button><span class="msg" id="mfgMsg" role="status" aria-live="polite"></span></div>
+        <div class="nf-act"><button type="button" class="btn" id="mfgPrint">Imprimir hoja completa</button><span class="msg" id="mfgMsg" role="status" aria-live="polite"></span></div>
+        </div>
       </div>
 
       <div class="panel" role="tabpanel" id="p-qcalc" aria-labelledby="tb-qcalc" hidden>
@@ -502,6 +512,6 @@
 <script src="js/yoce-math.js?v=1" defer></script>
 <script src="js/portal-yoce.js?v=5" defer></script>
 <script src="js/portal-qc.js?v=3" defer></script>
-<script src="js/portal-mfg.js?v=2" defer></script>
+<script src="js/portal-mfg.js?v=3" defer></script>
 </body>
 </html>

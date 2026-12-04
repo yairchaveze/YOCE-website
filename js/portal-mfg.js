@@ -127,10 +127,60 @@
         'Cadena de custodia completa hasta la entrega'] }
   ];
 
-  var KEY = 'yct.qc.mfg';
-  function state() { try { return JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) { return {}; } }
-  function save(st) { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} }
-  function put(k, v) { var st = state(); st[k] = v; save(st); }
+  // ---- Estado: una hoja por lote, guardada en el portal ----
+  var hojas = [], hoja = null, datos = {}, sucias = {}, loaded = false;
+  function call(p, b) { return window.YCT.call(p, b).then(function (r) { if (r.status === 401) { window.YCT.expired(); throw new Error('sesion'); } return { ok: r.status >= 200 && r.status < 300, data: r.body || {} }; }); }
+  var isAdmin = function () { return !!(window.YCT.profile() || {}).admin; };
+  var DKEY = function () { return 'yct.mfg.draft.' + (hoja ? hoja.id : '0'); };
+  function draft() { try { return JSON.parse(localStorage.getItem(DKEY()) || '{}'); } catch (e) { return {}; } }
+  function draftSave(d) { try { localStorage.setItem(DKEY(), JSON.stringify(d)); } catch (e) {} }
+  function fechaCorta(iso) {
+    if (!iso) return '';
+    var d = new Date(iso);
+    return d.toLocaleDateString('es-MX', { day: '2-digit', month: '2-digit' }) + ' ' + d.toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit' });
+  }
+  function put(k, v) { datos[k] = v; var d = draft(); d[k] = v; draftSave(d); var e = k.match(/^e(\d+)\./); if (e) marcar(+e[1]); }
+  function marcar(n) { sucias[n] = true; var b = $('sv' + n); if (b) { b.disabled = false; b.textContent = 'Guardar etapa'; b.classList.add('btn--dirty'); } }
+
+  // ---- Lista de lotes ----
+  function renderBar() {
+    var sel = $('mfgSel');
+    sel.innerHTML = hojas.length
+      ? hojas.map(function (h) { return '<option value="' + h.id + '"' + (hoja && h.id === hoja.id ? ' selected' : '') + '>' + esc(h.lote) + (h.folio ? ' · ' + esc(h.folio) : '') + (h.estado === 'cerrada' ? ' (cerrada)' : '') + '</option>'; }).join('')
+      : '<option value="">Sin hojas todavía</option>';
+    sel.disabled = !hojas.length;
+    var cerrada = hoja && hoja.estado === 'cerrada';
+    $('mfgEstado').textContent = hoja ? (cerrada ? 'Hoja cerrada el ' + fechaCorta(hoja.cerrado && hoja.cerrado.fecha) : 'Abierta · último guardado ' + (fechaCorta(hoja.actualizado) || '—')) : '';
+    $('mfgClose').hidden = !hoja || cerrada;
+    $('mfgReopen').hidden = !(cerrada && isAdmin());
+    $('mfgPrint').disabled = !hoja;
+    $('mfgBody').hidden = !hoja;
+    $('mfgVacio').hidden = !!hoja;
+  }
+
+  function cargar(id) {
+    return call('/mfg/get', { id: id }).then(function (r) {
+      if (!r.ok) { msg('No se pudo abrir la hoja.'); return; }
+      hoja = r.data.hoja;
+      datos = Object.assign({}, hoja.datos || {}, draft());
+      sucias = {};
+      var h = $('mfgHead');
+      ['lote', 'folio', 'peso', 'fecha', 'prod'].forEach(function (k) { if (h[k]) h[k].value = hoja[k] || ''; });
+      [].forEach.call(h.elements, function (el) { el.disabled = hoja.estado === 'cerrada'; });
+      render(); renderBar();
+      if (Object.keys(draft()).length) msg('Hay cambios sin guardar de una sesión anterior; revísalos y guarda cada etapa.');
+    });
+  }
+
+  function listar(sel) {
+    return call('/mfg/list', {}).then(function (r) {
+      hojas = (r.data && r.data.hojas) || [];
+      var id = sel || (hoja && hoja.id) || (hojas[0] && hojas[0].id);
+      if (id && (!hoja || hoja.id !== id)) return cargar(id);
+      renderBar();
+    });
+  }
+  function msg(t) { $('mfgMsg').textContent = t || ''; if (t) setTimeout(function () { if ($('mfgMsg').textContent === t) $('mfgMsg').textContent = ''; }, 4000); }
 
   function campo(k, c, v) {
     var tipo = { t: 'text', n: 'number', f: 'date', h: 'time' }[c[0]];
@@ -145,13 +195,15 @@
   }
 
   function render() {
-    var st = state(), el = $('mfgList'); if (!el) return;
+    var st = datos, el = $('mfgList'), ro = hoja && hoja.estado === 'cerrada';
     el.innerHTML = E.map(function (e) {
       var p = 'e' + e.n + '.';
+      var g = (hoja.etapas || {})[e.n];
       var mats = (e.materiales || []).concat(['', '']).map(function (m, i) {
         return '<tr><td><input type="text" data-k="' + p + 'm' + i + '.i" value="' + esc(st[p + 'm' + i + '.i'] != null ? st[p + 'm' + i + '.i'] : m) + '"></td>' +
-          ['p', 'l', 'c'].map(function (f) { return '<td><input type="' + (f === 'c' ? 'date' : 'text') + '" data-k="' + p + 'm' + i + '.' + f + '" value="' + esc(st[p + 'm' + i + '.' + f] || '') + '"></td>'; }).join('') + '</tr>';
+          ['p', 'l', 'c'].map(function (f) { return '<td><input type="' + (f === 'c' ? 'date' : 'text') + '"' + (f === 'c' ? ' required' : '') + ' data-k="' + p + 'm' + i + '.' + f + '" value="' + esc(st[p + 'm' + i + '.' + f] || '') + '"></td>'; }).join('') + '</tr>';
       }).join('');
+      var hechos = e.pasos.filter(function (_, i) { return st[p + 'p' + i]; }).length;
       return '<section class="mfg-e" id="mfg-' + e.n + '">' +
         '<h3><b>' + e.n + '</b> ' + esc(e.t) + '</h3>' +
         '<div class="mfg-hr">' + campo(p + 'ini', ['h', 'Hora de inicio'], st[p + 'ini']) + campo(p + 'fin', ['h', 'Hora de término'], st[p + 'fin']) + '</div>' +
@@ -165,16 +217,39 @@
         '<h4>Comentarios</h4><textarea class="mfg-c" data-k="' + p + 'obs" rows="3">' + esc(st[p + 'obs'] || '') + '</textarea>' +
         '<div class="mfg-sig">' + campo(p + 'hizo', ['t', 'Realizó'], st[p + 'hizo']) + campo(p + 'fhizo', ['f', 'Fecha'], st[p + 'fhizo']) +
         campo(p + 'rev', ['t', 'Revisó'], st[p + 'rev']) + campo(p + 'frev', ['f', 'Fecha'], st[p + 'frev']) + '</div>' +
+        '<div class="mfg-save"><button type="button" class="btn btn--quiet" id="sv' + e.n + '" data-save="' + e.n + '"' + (ro ? ' disabled' : '') + '>Guardar etapa</button>' +
+        '<small id="sg' + e.n + '">' + (g ? 'Guardado ' + fechaCorta(g.guardado) + ' por ' + esc(g.por) + ' · ' + g.hechos + ' de ' + g.total : 'Sin guardar · ' + hechos + ' de ' + e.pasos.length) + '</small></div>' +
         '</section>';
     }).join('');
+    if (ro) [].forEach.call(el.querySelectorAll('input,select,textarea'), function (x) { x.disabled = true; });
     renderIx();
   }
+
   function renderIx() {
-    var st = state();
     $('mfgIx').innerHTML = E.map(function (e) {
-      var tot = e.pasos.length, hechos = e.pasos.filter(function (_, i) { return st['e' + e.n + '.p' + i]; }).length;
-      return '<li><a href="#mfg-' + e.n + '"><b>' + e.n + '</b> ' + esc(e.t) + '</a><small>' + hechos + '/' + tot + '</small></li>';
+      var hechos = e.pasos.filter(function (_, i) { return datos['e' + e.n + '.p' + i]; }).length;
+      var g = (hoja && hoja.etapas || {})[e.n];
+      return '<li><a href="#mfg-' + e.n + '"><b>' + e.n + '</b> ' + esc(e.t) + '</a><small' + (g ? ' class="ok"' : '') + '>' + hechos + '/' + e.pasos.length + '</small></li>';
     }).join('');
+  }
+
+  function guardarEtapa(n) {
+    if (!hoja) return;
+    var p = 'e' + n + '.', patch = {}, d = draft();
+    Object.keys(datos).forEach(function (k) { if (k.indexOf(p) === 0) patch[k] = datos[k]; });
+    var e = E.filter(function (x) { return x.n === n; })[0];
+    var hechos = e.pasos.filter(function (_, i) { return datos[p + 'p' + i]; }).length;
+    var b = $('sv' + n); b.disabled = true; b.textContent = 'Guardando…';
+    var head = {}; ['lote', 'folio', 'peso', 'fecha', 'prod'].forEach(function (k) { head[k] = $('mfgHead')[k].value; });
+    call('/mfg/save', { id: hoja.id, etapa: n, patch: patch, head: head, hechos: hechos, total: e.pasos.length }).then(function (r) {
+      if (!r.ok) { b.disabled = false; b.textContent = 'Reintentar'; msg('No se guardó la etapa ' + n + '.'); return; }
+      hoja.etapas = r.data.etapas; hoja.actualizado = r.data.guardado;
+      Object.keys(patch).forEach(function (k) { delete d[k]; }); draftSave(d);
+      sucias[n] = false;
+      b.textContent = 'Guardada'; b.classList.remove('btn--dirty');
+      $('sg' + n).textContent = 'Guardado ' + fechaCorta(r.data.guardado) + ' · ' + hechos + ' de ' + e.pasos.length;
+      renderIx(); renderBar();
+    });
   }
 
   function bind() {
@@ -188,29 +263,56 @@
       put(f.dataset.k, f.type === 'checkbox' ? f.checked : f.value);
       if (f.type === 'checkbox') renderIx();
     });
+    el.addEventListener('click', function (ev) {
+      var b = ev.target.closest('button[data-save]'); if (b) guardarEtapa(+b.dataset.save);
+    });
     $('mfgIx').addEventListener('click', function (ev) {
       var a = ev.target.closest('a'); if (!a) return; ev.preventDefault();
       var t = document.querySelector(a.getAttribute('href')); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' });
     });
-    $('mfgHead').addEventListener('input', function (ev) {
-      var f = ev.target.closest('[name]'); if (f) put('h.' + f.name, f.value);
+    $('mfgSel').addEventListener('change', function () { if (this.value) cargar(this.value); });
+    $('mfgNew').addEventListener('click', function () {
+      var lote = prompt('Lote del producto (por ejemplo CART-2026-07):');
+      if (!lote) return;
+      call('/mfg/new', { head: { lote: lote } }).then(function (r) {
+        if (!r.ok) { msg(r.data && r.data.error === 'lote_duplicado' ? 'Ya hay una hoja abierta con ese lote.' : 'No se pudo crear la hoja.'); return; }
+        hoja = null; listar(r.data.hoja.id).then(function () { msg('Hoja creada.'); });
+      });
     });
-    $('mfgReset').addEventListener('click', function () {
-      if (!confirm('Se borra todo lo capturado en esta hoja. ¿Seguir?')) return;
-      save({}); $('mfgHead').reset(); render();
-      $('mfgMsg').textContent = 'Hoja en blanco.'; setTimeout(function () { $('mfgMsg').textContent = ''; }, 2500);
+    $('mfgHead').addEventListener('change', function () {
+      if (!hoja) return;
+      var head = {}; ['lote', 'folio', 'peso', 'fecha', 'prod'].forEach(function (k) { head[k] = $('mfgHead')[k].value; });
+      call('/mfg/save', { id: hoja.id, head: head }).then(function (r) {
+        if (r.ok) { Object.assign(hoja, head); listar(hoja.id); msg('Datos del lote guardados.'); }
+      });
+    });
+    $('mfgClose').addEventListener('click', function () {
+      if (!hoja || !confirm('Cerrar la hoja del lote ' + hoja.lote + '. Después solo un administrador puede reabrirla.')) return;
+      var pend = Object.keys(sucias).filter(function (k) { return sucias[k]; });
+      if (pend.length && !confirm('Hay etapas sin guardar (' + pend.join(', ') + '). ¿Cerrar de todos modos?')) return;
+      call('/mfg/close', { id: hoja.id }).then(function (r) { if (r.ok) { hoja.estado = 'cerrada'; hoja.cerrado = { fecha: new Date().toISOString() }; cargar(hoja.id).then(function () { listar(hoja.id); }); } });
+    });
+    $('mfgReopen').addEventListener('click', function () {
+      if (!hoja) return;
+      call('/mfg/reopen', { id: hoja.id }).then(function (r) { if (r.ok) cargar(hoja.id).then(function () { listar(hoja.id); }); });
     });
     $('mfgPrint').addEventListener('click', function () {
-      var lote = $('mfgHead').lote.value;
-      var ctl = 'YCT-FMT-008 hoja de trabajo de manufactura CAR-T' + (lote ? ' · lote ' + lote : '');
+      var ctl = 'YCT-FMT-008 hoja de trabajo de manufactura CAR-T' + (hoja && hoja.lote ? ' · lote ' + hoja.lote : '');
       $('pageBoxes').textContent = '@media print { @page { size: letter; margin: 15mm 15mm 18mm; @top-left { content: ""; } @top-center { content: ""; } @top-right { content: ""; } @bottom-left { content: "' + ctl.replace(/"/g, '') + '"; font: 8pt sans-serif; color: #506267; } @bottom-center { content: "Página " counter(page) " de " counter(pages); font: 8pt sans-serif; color: #506267; } @bottom-right { content: "yocelltherapy.com"; font: 8pt sans-serif; color: #506267; } } }';
       document.body.classList.add('print-mfg');
       window.print();
       setTimeout(function () { document.body.classList.remove('print-mfg'); }, 400);
     });
-    var st = state(), h = $('mfgHead');
-    ['lote', 'folio', 'peso', 'fecha', 'prod'].forEach(function (n) { if (h[n] && st['h.' + n]) h[n].value = st['h.' + n]; });
+    window.addEventListener('beforeunload', function (ev) {
+      if (Object.keys(sucias).some(function (k) { return sucias[k]; })) { ev.preventDefault(); ev.returnValue = ''; }
+    });
   }
 
-  if ($('mfgList')) { render(); bind(); }
+  if ($('mfgList')) {
+    bind();
+    document.addEventListener('click', function (ev) {
+      if (loaded) return;
+      if (ev.target.closest('#tb-qmfg')) { loaded = true; listar(); }
+    }, true);
+  }
 })();
