@@ -10,6 +10,8 @@
 <link rel="icon" type="image/svg+xml" href="/yct-favicon.svg">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="stylesheet" href="yct-theme.css">
+<link rel="stylesheet" href="css/predictor.css?v=18">
+<link rel="stylesheet" href="css/herramientas.css?v=8">
 <style>
 *{box-sizing:border-box}
 .page{max-width:1040px;margin:0 auto;padding:8px 20px 0;position:relative}
@@ -17,7 +19,7 @@
 .hero h1{margin:14px 0 14px}
 .kicker{display:flex;align-items:center;gap:10px;}
 .kicker::before{content:""}
-.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 34px}
 .chips{align-items:center}
 .chips-lbl{font-family:var(--yct-display);font-size:15px;color:var(--yct-accent);margin-right:4px}
 .chip{font-family:var(--yct-display);font-size:17px;font-weight:400;padding:8px 16px;border:1px solid var(--yct-line);border-radius:999px;color:var(--yct-ink);background:var(--yct-surface)}
@@ -128,42 +130,6 @@ textarea{width:100%;padding:10px 12px;border:1px solid var(--yct-line);border-ra
 .btn-p{all:unset;cursor:pointer;font-size:15px;font-weight:600;padding:11px 22px;border-radius:999px;background:var(--yct-ink);color:var(--yct-bg)}
 .btn-p:hover{background:var(--yct-accent)}
 .btn-p:focus-visible{outline:2px solid var(--yct-accent);outline-offset:2px}
-#report{display:none}
-.rp{font-family:var(--yct-body);color:#0C1A1D;font-size:10.5pt;line-height:1.4;width:100%;box-sizing:border-box}
-.rp-head{display:flex;align-items:center;gap:14px;border-bottom:2px solid #0A6B57;padding-bottom:12px;margin-bottom:14px}
-.rp-head img{width:54px;height:54px}
-.rp-brand{font-family:var(--yct-display);font-size:20pt;font-weight:300;line-height:1}
-.rp-brand b{font-weight:600;color:#0A6B57}
-.rp-brand small{display:block;font-family:var(--yct-mono);font-size:7.5pt;letter-spacing:.1em;color:#506267;margin-top:4px;text-transform:uppercase}
-.rp-meta{margin-left:auto;text-align:right;font-family:var(--yct-mono);font-size:8.5pt;color:#506267;line-height:1.6}
-.rp h1{font-family:var(--yct-display);font-weight:400;font-size:17pt;margin:0 0 10px}
-.rp h2{font-family:var(--yct-mono);font-weight:500;font-size:8.5pt;letter-spacing:.1em;text-transform:uppercase;color:#0A6B57;margin:12px 0 5px;border-bottom:1px solid #D3DDDB;padding-bottom:4px}
-.rp table{width:100%;max-width:100%;table-layout:fixed;border-collapse:collapse;font-size:9.5pt;margin-bottom:6px}
-.rp td,.rp th{border:1px solid #D3DDDB;padding:3px 7px;overflow-wrap:break-word;text-align:left;white-space:normal;color:#0C1A1D}
-.rp th{background:#F2F5F4;font-family:var(--yct-mono);font-size:7.5pt;letter-spacing:0;color:#506267;font-weight:400}
-.rp td.k{width:38%;color:#506267;background:#FAFBFB}
-.rp .rp-note{font-size:9.5pt;color:#0C1A1D;border-left:3px solid #0A6B57;padding:4px 10px;margin:6px 0;background:#F2F5F4}
-.rp .rp-obs{border:1px solid #D3DDDB;min-height:60px;padding:8px;white-space:pre-wrap;font-size:10pt}
-.rp-end{break-inside:avoid}.rp-sign{display:grid;grid-template-columns:1fr 1fr;gap:40px;margin-top:34px}
-.rp-sign div{border-top:1px solid #0C1A1D;padding-top:6px;font-size:9.5pt;text-align:center}
-.rp-sign span{display:block;color:#506267;font-size:8.5pt}
-.rp-foot{margin-top:24px;border-top:1px solid #D3DDDB;padding-top:8px;font-size:8pt;color:#6B7C80;display:flex;justify-content:space-between;gap:12px}
-.rp-info{margin-top:14px;border:1px solid #D3DDDB;border-left:3px solid #0A6B57;background:#F2F5F4;padding:9px 12px;font-size:8.5pt;line-height:1.5;color:#0C1A1D}
-.rp-info b{font-family:var(--yct-mono);font-size:7.5pt;letter-spacing:.08em;text-transform:uppercase;color:#0A6B57;display:block;margin-bottom:3px;font-weight:500}
-.rp-info p{margin:0 0 4px}.rp-info p:last-child{margin:0}
-@media print{
-  @page{size:letter;margin:14mm 14mm 18mm;
-    @bottom-left{content:"YCT-FOR-PC-01 · Rev. 01 · yocelltherapy.com";font-family:"Bricolage Grotesque","Helvetica Neue",Arial,sans-serif;font-size:7.5pt;color:#6B7C80}
-    @bottom-right{content:"Página " counter(page) " de " counter(pages);font-family:"Bricolage Grotesque","Helvetica Neue",Arial,sans-serif;font-size:7.5pt;color:#6B7C80}}
-  body.printing>*:not(.page){display:none!important}
-  body.printing .page>*:not(#report){display:none!important}
-  body.printing,html:has(body.printing){background:#fff!important}
-  body.printing .page{width:auto}
-  body.printing #report{display:block;width:100%}
-  body.printing .page{max-width:none;padding:0;margin:0}
-  .rp h2{break-after:avoid}.rp table,.rp-sign{break-inside:avoid}
-  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
-}
 
 </style>
 <script>document.documentElement.classList.add('js');</script>
@@ -191,17 +157,23 @@ html,body{overflow-x:clip}
 </div></div>
 <!-- /yct:header -->
 
-<div class="page">
+<main class="pv">
+<div class="pv-wrap page">
 
-<header class="hero">
-  <div class="kicker">Herramientas · Cultivo celular</div>
-  <h1>Propagación celular, <span>del conteo al banco.</span></h1>
-  <p>Ingrese el conteo de su contador celular y obtenga el volumen de siembra, el frasco adecuado, la proyección de expansión hasta un banco celular y los volúmenes exactos de medio de cultivo y de congelación.</p>
-  <div class="chips" id="chips"><span class="chips-lbl">Ejemplo:</span><span class="chip">Raji · ATCC CCL-86</span><span class="chip">Suspensión</span><span class="chip">BSL-2 · EBV</span><span class="chip">37 °C · 5 % CO₂</span></div>
-</header>
+<section class="pv-head">
+  <h1>Propagación celular, <em>del conteo al banco.</em></h1>
+  <p class="lead">Escribe el conteo de tu contador celular y te da el volumen de siembra, el frasco que conviene, la proyección de expansión hasta un banco celular y los volúmenes exactos de medio de cultivo y de congelación.</p>
+  <dl class="figs">
+    <div><dt>01</dt><dd>siembra desde el conteo, con el frasco sugerido</dd></div>
+    <div><dt>02</dt><dd>días y pases hasta tener el banco</dd></div>
+    <div><dt>03</dt><dd>medio completo y medio de congelación</dd></div>
+    <div><dt>1</dt><dd>reporte imprimible para la bitácora</dd></div>
+  </dl>
+</section>
+<div class="chips" id="chips"><span class="chips-lbl">Ejemplo:</span><span class="chip">Raji · ATCC CCL-86</span><span class="chip">Suspensión</span><span class="chip">BSL-2 · EBV</span><span class="chip">37 °C · 5 % CO₂</span></div>
 
-<section class="picker" aria-label="¿Qué quiere calcular?">
-  <p class="picker-q">¿Qué quiere calcular? <span>Seleccione uno o varios módulos; solo esos se muestran y salen en el reporte.</span></p>
+<section class="picker" aria-label="¿Qué quieres calcular?">
+  <p class="picker-q">¿Qué quieres calcular? <span>Elige uno o varios módulos; solo esos se muestran y salen en el reporte.</span></p>
   <div class="toc" role="group">
     <button type="button" class="pick" data-mod="siembra" aria-pressed="false"><span>01</span>Siembra desde el conteo</button>
     <button type="button" class="pick" data-mod="proyeccion" aria-pressed="false"><span>02</span>Proyección a banco celular</button>
@@ -230,12 +202,12 @@ html,body{overflow-x:clip}
   </div>
 </section>
 
-<div class="empty-hint" id="emptyHint">Seleccione arriba qué quiere calcular para desplegar el módulo.</div>
+<div class="empty-hint" id="emptyHint">Elige arriba qué quieres calcular para desplegar el módulo.</div>
 
 <!-- 01 SIEMBRA -->
 <section class="mod off" id="siembra">
   <div class="mod-head"><span class="mod-n">01</span><h2>Siembra desde el conteo</h2></div>
-  <p class="mod-sub">Capture lo que reporta el contador (LUNA-FL u otro) y el volumen en que resuspendió el botón celular. El valor de células vivas del LUNA ya está corregido por el factor de dilución.</p>
+  <p class="mod-sub">Escribe lo que reporta el contador (LUNA-FL u otro) y el volumen en que resuspendiste el botón celular. El valor de células vivas del LUNA ya está corregido por el factor de dilución.</p>
 
   <p class="step-t"><span>Paso 1</span>Conteo</p>
   <div class="grid">
@@ -245,13 +217,13 @@ html,body{overflow-x:clip}
       <small>Como lo muestra el LUNA: 1.64×10e5 1.64 y ×10⁵</small>
     </div>
     <div class="f"><label for="viab">Viabilidad (%)</label><input id="viab" type="number" step="0.1" min="0" max="100" placeholder="92"></div>
-    <div class="f"><label for="vres">Volumen de resuspensión (mL)</label><input id="vres" type="number" step="0.1" min="0" placeholder="2"><small>En el que resuspendió el botón para contar; por lo general 1-3 mL.</small></div>
+    <div class="f"><label for="vres">Volumen de resuspensión (mL)</label><input id="vres" type="number" step="0.1" min="0" placeholder="2"><small>En el que resuspendiste el botón para contar; por lo general 1-3 mL.</small></div>
     <div class="f"><label for="seedTarget">Densidad de siembra (×10⁶/mL)</label><input id="seedTarget" type="number" step="0.05" min="0.01"><small id="seedHint"></small></div>
   </div>
   <div class="out" style="grid-template-columns:1fr"><div class="o hl"><b>Células vivas totales</b><div class="v" id="oTot">—</div><div class="u" id="oTotU">células vivas/mL × volumen de resuspensión</div></div></div>
 
-  <p class="step-t"><span>Paso 2</span>Elija el recipiente</p>
-  <p style="font-size:14.5px;color:var(--yct-muted);line-height:1.6;margin:-4px 0 12px">Cada opción muestra el volumen de medio recomendado por Corning (0.2-0.3 mL/cm²) y cuántas células necesita a su densidad de siembra. <b style="color:var(--yct-accent)">Sugerido</b> = el recipiente más grande que puede llenar con sus células.</p>
+  <p class="step-t"><span>Paso 2</span>Elige el recipiente</p>
+  <p style="font-size:14.5px;color:var(--yct-muted);line-height:1.6;margin:-4px 0 12px">Cada opción muestra el volumen de medio recomendado por Corning (0.2-0.3 mL/cm²) y cuántas células necesitas a tu densidad de siembra. <b style="color:var(--yct-accent)">Sugerido</b> = el recipiente más grande que puedes llenar con tus células.</p>
   <div class="vgrid" id="vpick" role="radiogroup" aria-label="Recipiente"></div>
   <div class="grid" style="max-width:420px"><div class="f"><label for="vN">Número de recipientes</label><input id="vN" type="number" step="1" min="1" value="1"></div></div>
 
@@ -262,7 +234,7 @@ html,body{overflow-x:clip}
     <div class="o"><b>Medio completo a agregar</b><div class="v" id="oAdd">—</div><div class="u" id="oAddU">mL</div></div>
     <div class="o"><b>Células sobrantes</b><div class="v" id="oLeft">—</div><div class="u" id="oLeftU">&nbsp;</div></div>
   </div>
-  <div class="formula" id="fSiembra">Capture el conteo y elija un recipiente.</div>
+  <div class="formula" id="fSiembra">Escribe el conteo y elige un recipiente.</div>
   <div id="nSiembra"></div>
   <div class="btn-row"><button type="button" class="btn-s" id="useMed1">Preparar este medio en el módulo 03</button></div>
   <span id="oFlask" hidden></span><span id="oFlaskU" hidden></span>
@@ -288,7 +260,7 @@ html,body{overflow-x:clip}
     <div class="f"><label for="pVials">Crioviales del banco</label><input id="pVials" type="number" step="1" min="1" value="10"></div>
     <div class="f"><label for="pPerVial">Células por criovial (×10⁶)</label><input id="pPerVial" type="number" step="0.5" min="0.1" value="3"><small>PTC-14: 2-3 ×10⁶ en 1 mL</small></div>
     <div class="f"><label for="pQC">Células extra para CC (×10⁶)</label><input id="pQC" type="number" step="0.5" min="0" value="5"><small>Citometría, micoplasma, esterilidad, conteo</small></div>
-    <div class="f"><label for="pTd">Tiempo de duplicación (h)</label><input id="pTd" type="number" step="1" min="6"><small>DSMZ: ~24-36 h. Ajústelo con su dato real.</small></div>
+    <div class="f"><label for="pTd">Tiempo de duplicación (h)</label><input id="pTd" type="number" step="1" min="6"><small>DSMZ: ~24-36 h. Ajústalo con tu dato real.</small></div>
     <div class="f"><label for="pLag">Fase de adaptación post-descongelación (h)</label><input id="pLag" type="number" step="6" min="0" value="48"></div>
     <div class="f"><label for="pPass">Pase actual</label><input id="pPass" type="number" step="1" min="0" value="1"></div>
   </div>
@@ -301,7 +273,7 @@ html,body{overflow-x:clip}
   </div>
   <div class="tbl-wrap"><table>
     <thead><tr><th>Día</th><th>Evento</th><th>Pase</th><th>Vivas totales</th><th>Densidad</th><th>Volumen</th><th>Medio nuevo</th><th>Recipientes</th></tr></thead>
-    <tbody id="qTable"><tr><td colspan="8" style="color:var(--yct-muted)">Capture las células iniciales.</td></tr></tbody>
+    <tbody id="qTable"><tr><td colspan="8" style="color:var(--yct-muted)">Escribe las células iniciales.</td></tr></tbody>
   </table></div>
   <div id="nProy"></div>
   <div class="btn-row"><button type="button" class="btn-s" id="useMed">Calcular este medio en el módulo 03</button></div>
@@ -333,21 +305,21 @@ Proyección teórica en fase exponencial: confirme cada pase con un conteo real.
     <div>
       <p class="h3">Preparación</p>
       <ol class="steps">
-        <li>Trabaje en campana de flujo laminar con material estéril.</li>
-        <li>En un tubo cónico de 50 mL agregue el <b>SFB inactivado por calor</b>.</li>
-        <li>Agregue la <b>penicilina-estreptomicina 100×</b>.</li>
-        <li>Lleve al volumen final con <b>RPMI-1640</b> usando una pipeta serológica estéril y mezcle por inversión suave.</li>
-        <li>Filtre con membrana de <b>0.22 µm</b> (PES de baja unión a proteínas). Una unidad de filtración al vacío rinde más que una jeringa.</li>
-        <li>Rotule con el nombre del medio, la fecha y sus iniciales.</li>
+        <li>Trabaja en campana de flujo laminar con material estéril.</li>
+        <li>En un tubo cónico de 50 mL agrega el <b>SFB inactivado por calor</b>.</li>
+        <li>Agrega la <b>penicilina-estreptomicina 100×</b>.</li>
+        <li>Lleva al volumen final con <b>RPMI-1640</b> usando una pipeta serológica estéril y mezcle por inversión suave.</li>
+        <li>Filtra con membrana de <b>0.22 µm</b> (PES de baja unión a proteínas). Una unidad de filtración al vacío rinde más que una jeringa.</li>
+        <li>Rotula con el nombre del medio, la fecha y tus iniciales.</li>
       </ol>
     </div>
     <div>
       <p class="h3">Control y almacenamiento</p>
       <ol class="steps">
-        <li>Prueba de esterilidad: incube una alícuota <b>24 h a 37 °C con 5 % de CO₂</b>. Debe quedar transparente, sin turbidez ni cambio de color.</li>
-        <li>Almacene a <b>2-8 °C</b>, protegido de la luz, por un máximo de <b>1 semana</b>.</li>
-        <li>Antes de usarlo, atempere solo lo que va a ocupar.</li>
-        <li>Al descongelar, equilibre el frasco con medio en la incubadora <b>≥15 min</b> para que el pH quede entre 7.0 y 7.6.</li>
+        <li>Prueba de esterilidad: incuba una alícuota <b>24 h a 37 °C con 5 % de CO₂</b>. Debe quedar transparente, sin turbidez ni cambio de color.</li>
+        <li>Almacena a <b>2-8 °C</b>, protegido de la luz, por un máximo de <b>1 semana</b>.</li>
+        <li>Antes de usarlo, atempera solo lo que vas a ocupar.</li>
+        <li>Al descongelar, equilibra el frasco con medio en la incubadora <b>≥15 min</b> para que el pH quede entre 7.0 y 7.6.</li>
       </ol>
     </div>
   </div>
@@ -356,7 +328,7 @@ Proyección teórica en fase exponencial: confirme cada pase con un conteo real.
 <!-- 04 MEDIO DE CONGELACIÓN -->
 <section class="mod off" id="congelacion">
   <div class="mod-head"><span class="mod-n">04</span><h2>Medio de congelación</h2></div>
-  <p class="mod-sub">ATCC indica medio de crecimiento completo suplementado con 10 % (v/v) de DMSO. Prepárelo el mismo día, en frío.</p>
+  <p class="mod-sub">ATCC indica medio de crecimiento completo suplementado con 10 % (v/v) de DMSO. Prepáralo el mismo día, en frío.</p>
 
   <div class="grid">
     <div class="f"><label for="cVials">Crioviales</label><input id="cVials" type="number" step="1" min="1" value="10"></div>
@@ -376,12 +348,12 @@ Proyección teórica en fase exponencial: confirme cada pase con un conteo real.
   <div class="formula" id="fCong"></div>
 
   <ol class="steps">
-    <li>Prepare el medio de congelación en frío (2-8 °C). Agregue el DMSO al final, gota a gota, mezclando: la reacción es exotérmica.</li>
-    <li>Cuente las células, centrifugue y retire el sobrenadante por completo.</li>
-    <li>Resuspenda el botón en el volumen de medio de congelación calculado para obtener la concentración por criovial.</li>
-    <li>Distribuya el volumen indicado por criovial rotulado (línea, pase, fecha, células por vial e iniciales).</li>
-    <li>Coloque los crioviales en un contenedor de congelación gradual (−1 °C/min, p. ej. Mr. Frosty con isopropanol) a −80 °C toda la noche.</li>
-    <li>Transfiera a la fase vapor de nitrógeno líquido (&lt; −130 °C) y registre la ubicación en el inventario del banco.</li>
+    <li>Prepara el medio de congelación en frío (2-8 °C). Agrega el DMSO al final, gota a gota, mezclando: la reacción es exotérmica.</li>
+    <li>Cuenta las células, centrifuga y retira el sobrenadante por completo.</li>
+    <li>Resuspende el botón en el volumen de medio de congelación calculado para obtener la concentración por criovial.</li>
+    <li>Distribuye el volumen indicado por criovial rotulado (línea, pase, fecha, células por vial e iniciales).</li>
+    <li>Coloca los crioviales en un contenedor de congelación gradual (−1 °C/min, p. ej. Mr. Frosty con isopropanol) a −80 °C toda la noche.</li>
+    <li>Transfiere a la fase vapor de nitrógeno líquido (&lt; −130 °C) y registre la ubicación en el inventario del banco.</li>
   </ol>
   <div class="note">Antes de liberar el banco: prueba de <b>micoplasma</b>, esterilidad y descongelación de un vial de prueba para confirmar viabilidad e identidad por citometría (CD19⁺ CD20⁺ CD3⁻ en Raji).</div>
 </section>
@@ -389,10 +361,10 @@ Proyección teórica en fase exponencial: confirme cada pase con un conteo real.
 <!-- 05 REPORTE -->
 <section class="mod off" id="reporte">
   <div class="mod-head"><span class="mod-n">05</span><h2>Reporte imprimible</h2></div>
-  <p class="mod-sub">Genera un reporte con el logo de YoCellTherapy, la identificación del cultivo, quién ejecutó los cálculos y los resultados de los módulos que tengan datos. Desde la ventana de impresión puede guardarlo como PDF.</p>
+  <p class="mod-sub">Genera un reporte con la identificación del cultivo, quién ejecutó los cálculos y los resultados de los módulos que tengan datos. Desde la ventana de impresión lo puedes guardar como PDF.</p>
   <div class="grid">
-    <div class="f"><label for="rExec">Ejecutó</label><input id="rExec" type="text" style="font-size:16px" placeholder="Escriba su nombre"></div>
-    <div class="f"><label for="rRev">Revisó</label><input id="rRev" type="text" style="font-size:16px" placeholder="Escriba el nombre"></div>
+    <div class="f"><label for="rExec">Ejecutó</label><input id="rExec" type="text" style="font-size:16px" placeholder="Escribe tu nombre"></div>
+    <div class="f"><label for="rRev">Revisó</label><input id="rRev" type="text" style="font-size:16px" placeholder="Escribe el nombre"></div>
     <div class="f"><label for="rLine">Línea celular</label><input id="rLine" type="text" style="font-size:16px"></div>
     <div class="f"><label for="rLot">Lote / vial</label><input id="rLot" type="text" style="font-size:16px" placeholder="p. ej. Banco interno, vial 3"></div>
     <div class="f"><label for="rPass">Pase</label><input id="rPass" type="text" style="font-size:16px" placeholder="P1"></div>
@@ -402,12 +374,10 @@ Proyección teórica en fase exponencial: confirme cada pase con un conteo real.
   <div id="rMsg"></div>
 </section>
 
-<div id="report" aria-hidden="true"></div>
-
 <!-- BIOSEGURIDAD Y REFERENCIAS -->
 <section class="mod" style="margin-bottom:0">
   <div class="mod-head"><span class="mod-n">··</span><h2>Bioseguridad y referencias</h2></div>
-  <div class="note warn" style="margin-top:14px">Raji contiene secuencias del virus de Epstein-Barr (EBV) y se maneja en nivel de bioseguridad 2: use puntas con filtro, campana de seguridad biológica y el área asignada para productos positivos a virus. Almacene en la fase vapor del nitrógeno líquido: los viales sumergidos pueden llenarse de nitrógeno y estallar al descongelarse.</div>
+  <div class="note warn" style="margin-top:14px">Raji contiene secuencias del virus de Epstein-Barr (EBV) y se maneja en nivel de bioseguridad 2: usa puntas con filtro, campana de seguridad biológica y el área asignada para productos positivos a virus. Almacena en la fase vapor del nitrógeno líquido: los viales sumergidos pueden llenarse de nitrógeno y estallar al descongelarse.</div>
   <div class="refs">
     <strong>Referencias</strong>
     <ol>
@@ -421,7 +391,9 @@ Proyección teórica en fase exponencial: confirme cada pase con un conteo real.
   </div>
 </section>
 
-<!-- yct:footer -->
+</div>
+</main>
+<div class="page"><!-- yct:footer -->
 <div class="yct-foot"><div class="yct-foot-in">
 <div><a class="yct-brand" href="/"><img src="yct-favicon.svg" alt="" width="34" height="34"><span>Yo<b>Cell</b>Therapy</span></a><p>Consultoría científica en terapia celular, manufactura cGMP e inteligencia artificial aplicada a la salud. Monterrey, México.</p></div>
 <div><h4>Sitio</h4><ul><li><a href="/#plataforma">Plataforma</a></li><li><a href="cart-vector.html">CAR-T</a></li><li><a href="ia-salud.html">Herramientas</a></li><li><a href="/#publicaciones">Publicaciones</a></li><li><a href="contacto.html">Contacto</a></li></ul></div>
@@ -429,8 +401,9 @@ Proyección teórica en fase exponencial: confirme cada pase con un conteo real.
 </div><div class="yct-foot-bot"><span>© 2026 YoCellTherapy · Yair Omar Chávez-Estrada</span><span>Cell Therapy · AI · R&amp;D</span></div></div>
 <script src="yct-site.js" defer></script>
 <!-- /yct:footer -->
-
 </div>
+
+<section class="report" id="report" aria-hidden="true"></section>
 
 <script>
 (function(){
@@ -518,12 +491,12 @@ function calcSiembra(){
   const n=Math.max(1,Math.round(num('vN'))||1);
   const notes=[];
   const has=live>0&&vres>0, tot=has?live*vres:NaN;
-  // sugerido: el recipiente más grande que puede llenar con sus células
+  // sugerido: el recipiente más grande que puedes llenar con tus células
   let sug=null; if(has){for(const t of VESSELS){if(tot>=t.min*seed*n&&!['T150','T225'].includes(t.id))sug=t.id;} if(!sug)sug='P48';}
   if(!pickedByUser)pickedV=sug;
   renderPicker(tot,seed,n,sug);
   const reset=()=>{['oVol','oTake','oAdd','oLeft','oFlask'].forEach(i=>$(i).textContent='—');$('oFlaskU').textContent='';$('nSiembra').innerHTML='';};
-  if(!has){$('oTot').textContent='—';reset();$('fSiembra').textContent='Capture el conteo y elija un recipiente.';lastTotal=NaN;lastMed1=NaN;return;}
+  if(!has){$('oTot').textContent='—';reset();$('fSiembra').textContent='Escribe el conteo y elige un recipiente.';lastTotal=NaN;lastMed1=NaN;return;}
   lastTotal=tot;
   $('oTot').textContent=sci(tot);
   $('oTotU').textContent=sci(live)+'/mL × '+vres+' mL';
@@ -535,19 +508,28 @@ function calcSiembra(){
   const unit=t.unit==='pozo'?(many?'pozos':'pozo'):(many?'recipientes':'recipiente');
   $('oFlask').textContent=(t.unit==='pozo'?n+' '+unit+' · '+t.name:n+' × '+t.name);$('oFlaskU').textContent='rec. '+t.min+'–'+t.max+' mL';
   $('oVol').textContent=ml(per);$('oVolU').textContent='mL por '+(t.unit==='pozo'?'pozo':'recipiente')+(many?' · '+ml(Vtot)+' mL en total':'')+' (rec. '+t.min+'–'+t.max+')';
-  $('oTake').textContent=ml(take);$('oTakeU').textContent='mL del tubo de conteo'+(many?' · '+ml(take/n)+' mL por recipiente':'');
-  $('oAdd').textContent=ml(add);$('oAddU').textContent='mL de medio completo'+(many?' · '+ml(add/n)+' mL por recipiente':'');
+  // Si la suspensión está más diluida que la densidad de siembra, no cabe: hay que concentrar.
+  const concentrar=take>Vtot+1e-9;
+  if(concentrar){
+    $('oTake').textContent=ml(take);$('oTakeU').textContent='mL a centrifugar (no caben directos)';
+    $('oAdd').textContent=ml(Vtot);$('oAddU').textContent='mL de medio para resuspender el botón'+(many?' · '+ml(Vtot/n)+' mL por recipiente':'');
+    lastMed1=Vtot;
+  } else {
+    $('oTake').textContent=ml(take);$('oTakeU').textContent='mL del tubo de conteo'+(many?' · '+ml(take/n)+' mL por recipiente':'');
+    $('oAdd').textContent=ml(add);$('oAddU').textContent='mL de medio completo'+(many?' · '+ml(add/n)+' mL por recipiente':'');
+    lastMed1=add;
+  }
   $('oLeft').textContent=left>tot*0.005?sci(left):'0';$('oLeftU').textContent=left>tot*0.005?'≈ '+ml(left/live)+' mL quedan en el tubo':'se usan todas';
-  lastMed1=add;
-  $('fSiembra').textContent='Células a sembrar = '+sci(use)+' → densidad '+fmtD(dens)+'\nVolumen de cultivo = '+ml(Vtot)+' mL ('+n+' × '+ml(per)+' mL; Corning '+t.min+'–'+t.max+' mL)\nSuspensión a transferir = '+sci(use)+' ÷ '+sci(live)+'/mL = '+ml(take)+' mL\nMedio a agregar = '+ml(Vtot)+' − '+ml(take)+' = '+ml(add)+' mL';
-  if(tot<t.min*seed*n){const need=t.min*seed*n-tot;notes.push(['warn','Para '+(many?n+' × ':'')+t.name+' le faltan <b>'+sci(need)+'</b> células: con el volumen mínimo ('+ml(lo)+' mL) la densidad queda en <b>'+fmtD(dens)+'</b>, por debajo de la de siembra. Elija un recipiente más pequeño'+(sug?' (sugerido: '+VESSELS.find(v=>v.id===sug).name+')':'')+' o espere a tener más células.']);}
-  else if(left>tot*0.005)notes.push(['','El '+t.name+' se llena con <b>'+sci(use)+'</b> células. Le sobran <b>'+sci(left)+'</b> (≈ '+ml(left/live)+' mL del tubo): puede sembrar otro recipiente, congelarlas o usarlas para citometría.']);
-  else notes.push(['','Transfiera <b>todo el tubo</b> ('+ml(take)+' mL) y complete con <b>'+ml(add)+' mL</b> de medio'+(many?', repartido en '+n+' recipientes':'')+'.']);
+  $('fSiembra').textContent='Células a sembrar = '+sci(use)+' → densidad '+fmtD(dens)+'\nVolumen de cultivo = '+ml(Vtot)+' mL ('+n+' × '+ml(per)+' mL; Corning '+t.min+'–'+t.max+' mL)\nSuspensión que contiene esas células = '+sci(use)+' ÷ '+sci(live)+'/mL = '+ml(take)+' mL\n'+(concentrar?'Como '+ml(take)+' mL no caben en '+ml(Vtot)+' mL, se centrifuga y el botón se resuspende en '+ml(Vtot)+' mL de medio.':'Medio a agregar = '+ml(Vtot)+' − '+ml(take)+' = '+ml(add)+' mL');
+  if(concentrar)notes.push(['warn','Tu suspensión está a <b>'+fmtD(live)+'</b>, por debajo de la densidad de siembra (<b>'+fmtD(seed)+'</b>): los '+ml(take)+' mL que contienen las células no caben en '+ml(Vtot)+' mL. <b>Centrifugue</b> esos '+ml(take)+' mL (5 min a 300 × g), retira el sobrenadante y resuspende el botón en <b>'+ml(Vtot)+' mL</b> de medio completo. También puedes elegir un recipiente más grande para sembrar sin concentrar.']);
+  if(tot<t.min*seed*n){const need=t.min*seed*n-tot;notes.push(['warn','Para '+(many?n+' × ':'')+t.name+' le faltan <b>'+sci(need)+'</b> células: con el volumen mínimo ('+ml(lo)+' mL) la densidad queda en <b>'+fmtD(dens)+'</b>, por debajo de la de siembra. Elige un recipiente más pequeño'+(sug?' (sugerido: '+VESSELS.find(v=>v.id===sug).name+')':'')+' o espera a tener más células.']);}
+  else if(left>tot*0.005)notes.push(['','El '+t.name+' se llena con <b>'+sci(use)+'</b> células. Le sobran <b>'+sci(left)+'</b> (≈ '+ml(left/live)+' mL del tubo): puedes sembrar otro recipiente, congelarlas o usarlas para citometría.']);
+  else notes.push(['','Transfiere <b>todo el tubo</b> ('+ml(take)+' mL) y complete con <b>'+ml(add)+' mL</b> de medio'+(many?', repartido en '+n+' recipientes':'')+'.']);
   if(seed>L.max)notes.push(['bad','La densidad de siembra supera el máximo de la línea ('+fmtD(L.max)+').']);
   if(isFinite(viab)){
-    if(viab<50)notes.push(['bad','Viabilidad de <b>'+viab+' %</b>. Siembre en poco volumen (alta densidad, 0.5–1 ×10⁶/mL), use SFB al 20 % los primeros días, no cambie el medio en 3–4 días y considere un vial nuevo para el banco.']);
-    else if(viab<80)notes.push(['warn','Viabilidad de <b>'+viab+' %</b>, por debajo de lo ideal (≥ 80–90 %). Considere un lavado adicional para retirar restos celulares.']);
-    else notes.push(['','Viabilidad adecuada. Revise en 48–72 h: densidad, color del medio y grumos (Raji crece en agregados).']);
+    if(viab<50)notes.push(['bad','Viabilidad de <b>'+viab+' %</b>. Siembra en poco volumen (alta densidad, 0.5–1 ×10⁶/mL), usa SFB al 20 % los primeros días, no cambies el medio en 3–4 días y considera un vial nuevo para el banco.']);
+    else if(viab<80)notes.push(['warn','Viabilidad de <b>'+viab+' %</b>, por debajo de lo ideal (≥ 80–90 %). Considera un lavado adicional para retirar restos celulares.']);
+    else notes.push(['','Viabilidad adecuada. Revisa en 48–72 h: densidad, color del medio y grumos (Raji crece en agregados).']);
   }
   $('nSiembra').innerHTML=notes.map(n=>'<div class="note '+n[0]+'">'+n[1]+'</div>').join('');
   if(!$('pN0').dataset.touched){const e=Math.floor(Math.log10(tot));const ex=Math.min(7,Math.max(5,e));$('pN0Exp').value=ex;$('pN0').value=+(tot/Math.pow(10,ex)).toFixed(3);}
@@ -562,7 +544,7 @@ function calcProy(){
   const td=num('pTd')>0?num('pTd'):L.td, lag=num('pLag')>=0?num('pLag'):0, p0=num('pPass')||0;
   const seed=(num('seedTarget')>0?num('seedTarget'):L.seed/1e6)*1e6, harv=Math.min(L.harv,L.max);
   $('qNeed').textContent=need>0?sci(need):'—';
-  if(!(N0>0)||!(need>0)){['qDbl','qDays','qMed'].forEach(i=>$(i).textContent='—');$('qTable').innerHTML='<tr><td colspan="8" style="color:var(--yct-muted)">Capture las células iniciales.</td></tr>';$('nProy').innerHTML='';lastMedium=NaN;return;}
+  if(!(N0>0)||!(need>0)){['qDbl','qDays','qMed'].forEach(i=>$(i).textContent='—');$('qTable').innerHTML='<tr><td colspan="8" style="color:var(--yct-muted)">Escribe las células iniciales.</td></tr>';$('nProy').innerHTML='';lastMedium=NaN;return;}
   const dbl=Math.max(0,Math.log2(need/N0));
   $('qDbl').textContent=dbl.toFixed(1);
   const rows=[];let t=0,N=N0,V=N0/seed,p=p0,med=V,first=true,guard=0;
@@ -634,7 +616,7 @@ applyPicks();
 /* 05 · Reporte imprimible */
 const esc=v=>String(v==null?'':v).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const txt=id=>($(id).textContent||'').trim();
-const row=(k,v)=>'<tr><td class="k">'+esc(k)+'</td><td>'+v+'</td></tr>';
+const row=(k,v)=>'<tr><th scope="row">'+esc(k)+'</th><td>'+v+'</td></tr>';
 const store={get(k){try{return localStorage.getItem('yct-prop-'+k)||''}catch(e){return ''}},set(k,v){try{localStorage.setItem('yct-prop-'+k,v)}catch(e){}}};
 ['rExec','rRev'].forEach(id=>{const v=store.get(id);if(v)$(id).value=v;$(id).addEventListener('change',()=>store.set(id,$(id).value.trim()));});
 function syncReportDefaults(){
@@ -647,11 +629,13 @@ function buildReport(){
   const fecha=now.toLocaleDateString('es-MX',{day:'2-digit',month:'long',year:'numeric'}), hora=pad(now.getHours())+':'+pad(now.getMinutes());
   const folio='YCT-PC-'+now.getFullYear()+pad(now.getMonth()+1)+pad(now.getDate())+'-'+pad(now.getHours())+pad(now.getMinutes());
   const L=line(), exec=$('rExec').value.trim(), rev=$('rRev').value.trim();
-  let h='<div class="rp"><div class="rp-head"><img src="yct-logo.svg" alt=""><div class="rp-brand">Yo<b>Cell</b>Therapy<small>Consultoría científica en terapia celular</small></div>'+
-    '<div class="rp-meta">Código YCT-FOR-PC-01 · Rev. 01<br>Folio '+folio+'<br>'+esc(fecha)+' · '+hora+' h</div></div>'+
-    '<h1>Reporte de propagación celular</h1>';
-  h+='<h2>Identificación</h2><table>'+row('Línea celular',esc($('rLine').value))+row('Lote / vial',esc($('rLot').value)||'—')+row('Pase',esc($('rPass').value)||'—')+
-     row('Ejecutó',esc(exec)||'—')+row('Revisó',esc(rev)||'—')+row('Fecha y hora de cálculo',esc(fecha)+', '+hora+' h')+'</table>';
+  const LOGO='<svg viewBox="0 0 512 512" aria-hidden="true"><defs><radialGradient id="rpg"><stop offset="0" stop-color="#7F9CFF" stop-opacity=".55"/><stop offset="1" stop-color="#7F9CFF" stop-opacity="0"/></radialGradient></defs><g transform="translate(256 256) scale(1.55) translate(-256 -256)"><circle cx="256" cy="256" r="96" fill="#43C6A5" fill-opacity="0.17"/><circle cx="256" cy="256" r="150" fill="none" stroke="#43C6A5" stroke-width="24"/><path d="M202 199L256 260.5L310 199M256 260.5V323.5" fill="none" stroke="#0C1A1D" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"/><circle cx="371.8" cy="183.8" r="52" fill="url(#rpg)"/><circle cx="371.8" cy="183.8" r="28" fill="#7F9CFF"/></g></svg>';
+  let h='<header class="rp-head"><div class="rp-logo">'+LOGO+'<span>Yo<b>Cell</b>Therapy</span></div>'+
+    '<div class="rp-title"><p>Propagación celular</p><p>Del conteo al banco celular</p></div><span></span></header>'+
+    '<p class="rp-meta">Folio '+folio+' · '+esc(fecha)+', '+hora+' h · calculadora YoCellTherapy</p>'+
+    '<dl class="rp-ids"><div><dt>Línea celular</dt><dd>'+(esc($('rLine').value)||'&nbsp;')+'</dd></div>'+
+    '<div><dt>Lote o vial</dt><dd>'+(esc($('rLot').value)||'&nbsp;')+'</dd></div>'+
+    '<div><dt>Pase</dt><dd>'+(esc($('rPass').value)||'&nbsp;')+'</dd></div></dl>';
   let n=0;
   if(sel.has('siembra')&&txt('oTot')!=='—'){n++;
     h+='<h2>01 · Siembra desde el conteo</h2><table>'+
@@ -674,7 +658,7 @@ function buildReport(){
       row('Tiempo de duplicación / adaptación',esc($('pTd').value)+' h / '+esc($('pLag').value)+' h')+
       row('Células necesarias',esc(txt('qNeed')))+row('Duplicaciones',esc(txt('qDbl')))+
       row('Tiempo estimado',esc(txt('qDays'))+' días')+row('Medio total',esc(txt('qMed'))+' mL')+'</table>';
-    h+='<table><thead><tr><th>Día</th><th>Evento</th><th>Pase</th><th>Vivas totales</th><th>Densidad</th><th>Volumen</th><th>Medio nuevo</th><th>Recipientes</th></tr></thead><tbody>'+$('qTable').innerHTML.replace('Cosecha y congelación','Cosecha')+'</tbody></table>';
+    h+='<table class="rp-tab"><thead><tr><th>Día</th><th>Evento</th><th>Pase</th><th>Vivas totales</th><th>Densidad</th><th>Volumen</th><th>Medio nuevo</th><th>Recipientes</th></tr></thead><tbody>'+$('qTable').innerHTML.replace('Cosecha y congelación','Cosecha')+'</tbody></table>';
   }
   if(sel.has('medio')&&txt('mT')!=='—'){n++;
     h+='<h2>03 · Medio de cultivo completo</h2><table>'+
@@ -691,27 +675,21 @@ function buildReport(){
       row('Medio completo',esc(txt('kMed'))+' mL')+(atcc?'':row('SFB adicional',esc(txt('kFbs'))+' mL'))+row('DMSO',esc(txt('kDmso'))+' mL')+'</table>';
   }
   const obs=$('rObs').value.trim();
-  h+='<div class="rp-end"><h2>Observaciones</h2><div class="rp-obs">'+(obs?esc(obs):'&nbsp;')+'</div>';
-  h+='<div class="rp-sign"><div>'+(esc(exec)||'&nbsp;')+'<span>Ejecutó · nombre y firma</span></div><div>'+(esc(rev)||'&nbsp;')+'<span>Revisó · nombre y firma</span></div></div>';
-  h+='<div class="rp-info"><b>Aviso · documento de carácter informativo</b>'+
-     '<p>Este reporte se generó con una herramienta de apoyo de YoCellTherapy. Sus cálculos son estimaciones teóricas y no sustituyen documentos oficiales, procedimientos normalizados de operación (PNO) ni registros de calidad de su institución.</p>'+
-     '<p>¿Dudas o sugerencias sobre la herramienta? Escríbanos desde <b style="display:inline;font-family:inherit;font-size:inherit;letter-spacing:0;text-transform:none;color:#0A6B57">yocelltherapy.com/contacto.html</b>. Si requiere otro tipo de asesoría en terapia celular, comuníquese directamente por la misma sección de Contacto.</p></div>';
-  h+='<div class="rp-foot"><span>Generado con yocelltherapy.com/propagacion-celular.html · Referencias: ATCC CCL-86, DSMZ ACC 319.</span><span>Código YCT-FOR-PC-01 · Rev. 01</span></div></div></div>';
+  h+='<h2>Observaciones</h2><p class="rp-int">'+(obs?esc(obs):'&nbsp;')+'</p>';
+  h+='<dl class="rp-ids"><div><dt>Ejecutó</dt><dd>'+(esc(exec)||'&nbsp;')+'</dd></div><div><dt>Revisó</dt><dd>'+(esc(rev)||'&nbsp;')+'</dd></div><div><dt>Fecha</dt><dd>'+esc(fecha)+'</dd></div></dl>';
+  h+='<p class="rp-note">Herramienta de apoyo para cultivo celular. Los resultados son estimaciones teóricas y no sustituyen los procedimientos normalizados de operación ni los registros de calidad de su institución. Referencias: ATCC CCL-86, DSMZ ACC 319, Corning CLS-CC-010.</p>';
+  h+='<footer class="rp-foot"><span>YCT-FMT-010, versión 01, emisión 04/12/2026</span><span></span><span>yocelltherapy.com</span></footer>';
   return {h,n};
 }
 $('btnReport').addEventListener('click',()=>{
-  if(!$('rExec').value.trim()){$('rMsg').innerHTML='<div class="note warn">Escriba el nombre de quien ejecutó los cálculos.</div>';$('rExec').focus();return;}
+  if(!$('rExec').value.trim()){$('rMsg').innerHTML='<div class="note warn">Escribe el nombre de quien ejecutó los cálculos.</div>';$('rExec').focus();return;}
   store.set('rExec',$('rExec').value.trim());store.set('rRev',$('rRev').value.trim());
   const r=buildReport();
-  if(!r.n){$('rMsg').innerHTML='<div class="note warn">Llene al menos uno de los módulos seleccionados antes de generar el reporte.</div>';return;}
+  if(!r.n){$('rMsg').innerHTML='<div class="note warn">Llena al menos uno de los módulos seleccionados antes de generar el reporte.</div>';return;}
   $('rMsg').innerHTML='';
   $('report').innerHTML=r.h;
-  document.body.classList.add('printing');
-  const img=$('report').querySelector('img');
-  const go=()=>setTimeout(()=>window.print(),60);
-  if(img&&!img.complete){img.onload=go;img.onerror=go;}else go();
+  window.print();
 });
-window.addEventListener('afterprint',()=>document.body.classList.remove('printing'));
 
 function all(){renderFacts();calcSiembra();calcProy();calcMedio();calcCong();syncReportDefaults();}
 document.querySelectorAll('input,select').forEach(el=>{el.addEventListener('input',e=>{if(['seedTarget','pTd','pN0','pN0Exp'].includes(e.target.id))e.target.dataset.touched='1';all();});});

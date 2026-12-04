@@ -47,3 +47,10 @@
 .r-prime .note { color: var(--color-band-muted); font-size: var(--text-xs); }
 .calc input.bad, .calc select.bad { border-color: #A3243A; }
 @media print { .rp-tab tr.rec td { font-weight: 600; } }
+
+/* Reporte de propagación: tablas clave-valor */
+@media print {
+  .rp-kv th { width: 38%; text-align: left; font-weight: 400; color: var(--color-muted); }
+  .report table.rp-tab { break-inside: auto; }
+  .report .rp-int { white-space: pre-wrap; }
+}
