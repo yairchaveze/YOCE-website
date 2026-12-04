@@ -32,3 +32,5 @@
 .medio a { color: var(--color-accent); }
 @media print { .rp-ftab td:nth-child(n+3) { white-space: nowrap; } }
 @media print { .rp-cebar { max-height: 26mm; width: 70%; } }
+/* títulos: la parte en verde siempre empieza en renglón nuevo, igual en todas las herramientas */
+.pv-head h1 em { display: block; }
