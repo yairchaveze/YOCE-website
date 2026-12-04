@@ -196,6 +196,8 @@
   <dl class="rp-grid" id="rpData"></dl>
   <h2>Cálculo</h2>
   <pre class="rp-calc" id="rpCalc"></pre>
+  <h2>Interpretación</h2>
+  <p class="rp-int" id="rpInt"></p>
   <p class="rp-note">CE2% = CD34+ del producto ÷ (precuenta CD34+ × litros de sangre procesada, sin ACD-A) × 100. <span id="rpRefNote"></span></p>
   <footer class="rp-foot"><span>YCT-FMT-005, versión 01, emisión 04/12/2026</span><span>Página 1 de 1</span><span>yocelltherapy.com</span></footer>
 </section>
@@ -303,6 +305,7 @@
     $('rpChart').innerHTML = chart(x, false);
     $('rpData').innerHTML = dd('Precuenta CD34+', fmt(x.pre, 1) + ' /µL') + dd('Volumen procesado', fmt(x.vt) + ' mL') + dd('ACD-A', fmt(x.acd) + ' mL') + dd('CD34+ del producto', x.pcd ? fmt(x.pcd, 1) + ' /µL' : 'No capturado') + dd('Volumen del producto', x.pvol ? fmt(x.pvol, 1) + ' mL' : 'No capturado') + dd('Peso del receptor', x.peso ? fmt(x.peso, 1) + ' kg' : 'No capturado');
     $('rpCalc').textContent = calcText(x);
+    $('rpInt').textContent = $('rGoal').textContent;
     window.print();
   });
 })();
