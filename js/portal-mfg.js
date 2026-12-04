@@ -324,10 +324,23 @@
       if (g.lote) put(base + 'l', g.lote);
       if (g.caducidad) put(base + 'c', g.caducidad);
       if (g.gtin) put(base + 'g', g.gtin);
-      if (!datos[base + 'i'] && !(e.materiales || [])[destino]) put(base + 'i', g.gtin ? 'GTIN ' + g.gtin : g.crudo.slice(0, 40));
       render();
       msg(crudo ? 'El código no venía en formato GS1: se guardó tal cual en el lote.' :
         'Renglón ' + (destino + 1) + ': lote ' + (g.lote || '—') + (g.caducidad ? ', caducidad ' + g.caducidad : '') + '.');
+      // El nombre del insumo se pide al control de reactivos; si no contesta, se escribe a mano.
+      if (!g.gtin) return;
+      call('/mfg/insumo', { gtin: g.gtin }).then(function (r) {
+        var pr = r.ok && r.data.encontrado && r.data.producto;
+        if (!pr) {
+          if (!datos[base + 'i'] && !(e.materiales || [])[destino]) { put(base + 'i', 'GTIN ' + g.gtin); render(); }
+          if (r.ok && r.data.sin_conexion) msg('El lote y la caducidad quedaron puestos. El nombre escríbelo: el control de reactivos no está conectado.');
+          return;
+        }
+        put(base + 'i', pr.nombre || pr.hoja);
+        if (pr.proveedor || pr.fabricante) put(base + 'p', pr.proveedor || pr.fabricante);
+        render();
+        msg('Renglón ' + (destino + 1) + ': ' + (pr.nombre || pr.hoja) + ', lote ' + (g.lote || '—') + (g.caducidad ? ', caducidad ' + g.caducidad : '') + '.');
+      });
     });
   }
 
