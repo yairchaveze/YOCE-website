@@ -159,9 +159,9 @@ legend small { margin-left: var(--space-xs); font: 400 var(--text-sm)/1 var(--fo
   @page { size: letter; margin: 0; }
   body > *:not(.report) { display: none !important; }
   body { background: #fff; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-  .report { display: flex; flex-direction: column; box-sizing: border-box; min-height: 279mm; padding: 9mm 14mm; color: var(--color-ink); font: 400 10pt/1.35 var(--font-body); }
+  .report { display: flex; flex-direction: column; box-sizing: border-box; min-height: 276mm; padding: 9mm 14mm 8mm; color: var(--color-ink); font: 400 10pt/1.35 var(--font-body); }
   .report h2 { margin: 5mm 0 2mm; padding-left: 2.5mm; border-left: 1.2mm solid var(--color-accent); font: 400 12pt/1.2 var(--font-display); letter-spacing: 0; color: var(--color-ink); }
-  .rp-head { display: grid; grid-template-columns: 52mm 1fr 30mm; gap: 4mm; align-items: center; padding-bottom: 3mm; border-bottom: 0.8mm solid var(--color-accent); }
+  .rp-head { display: grid; grid-template-columns: 48mm 1fr 24mm; gap: 4mm; align-items: center; padding-bottom: 3mm; border-bottom: 0.8mm solid var(--color-accent); }
   .rp-logo { display: flex; align-items: center; gap: 2.5mm; font: 400 13pt/1 var(--font-display); letter-spacing: -0.01em; }
   .rp-logo svg { width: 11mm; height: 11mm; }
   .rp-logo b { font-weight: 600; }
