@@ -53,8 +53,8 @@
   <form class="calc" id="calc" novalidate>
     <fieldset>
       <legend>Tipo de trasplante</legend>
-      <div class="seg"><input type="radio" name="tipo" id="t1" value="alo" checked><label for="t1">Alogénico</label><input type="radio" name="tipo" id="t2" value="auto"><label for="t2">Autólogo</label></div>
-      <p class="note">Solo cambia los valores de referencia con los que se compara.</p>
+      <div class="seg"><input type="radio" name="tipo" id="t1" value="alo" required><label for="t1">Alogénico</label><input type="radio" name="tipo" id="t2" value="auto"><label for="t2">Autólogo</label></div>
+      <p class="note">La eficiencia cambia con el tipo de trasplante: en autólogo es más alta y más variable. Se compara con el rango del grupo que elijas.</p>
     </fieldset>
 
     <fieldset>
@@ -187,7 +187,7 @@
   var fmt = function(n, d){ return (+n).toLocaleString('es-MX', { minimumFractionDigits: d || 0, maximumFractionDigits: d || 0 }); };
   var esc = function(t){ return String(t).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); };
   var num = function(id){ var v = $(id).value.trim(); return v === '' ? null : parseFloat(v); };
-  var radio = function(n){ return document.querySelector('input[name=' + n + ']:checked').value; };
+  var radio = function(n){ var r = document.querySelector('input[name=' + n + ']:checked'); return r ? r.value : ''; };
   // percentiles de CE2% del centro (Spectra Optia, kit IDL, 2016-2026)
   var REF = { alo: { p10: 38, p25: 44, p50: 51, p75: 59, p90: 69, n: 343, name: 'alogénico' }, auto: { p10: 38, p25: 46, p50: 56, p75: 72, p90: 90, n: 500, name: 'autólogo' } };
   var totManual = false, last = null;
@@ -213,6 +213,7 @@
   $('calc').addEventListener('submit', function(e){
     e.preventDefault();
     var msg = $('calcMsg'), bad = [];
+    if (!radio('tipo')) { msg.textContent = 'Elige el tipo de trasplante: alogénico o autólogo.'; $('t1').focus(); return; }
     ['pre', 'vt', 'acd', 'ptot', 'pcd', 'pvol', 'peso'].forEach(function(k){
       var el = $(k), s = el.value.trim(), v = parseFloat(s), o = ['pcd', 'pvol', 'peso'].indexOf(k) >= 0;
       var ok = s === '' ? o : isFinite(v) && v >= +el.min && v <= +el.max;
