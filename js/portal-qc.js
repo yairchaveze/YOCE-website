@@ -10,7 +10,7 @@
   function call(p, b) { return window.YCT.call(p, b).then(function (r) { if (r.status === 401) { window.YCT.expired(); throw new Error('sesion'); } return r; }); }
   var isAdmin = function () { return !!(window.YCT.profile() || {}).admin; };
 
-  var TABS = ['qdoc', 'qguia', 'qtct', 'qchk', 'qcalc'];
+  var TABS = ['qdoc', 'qguia', 'qtct', 'qchk', 'qmfg', 'qcalc'];
   TABS.forEach(function (t) { $('tb-' + t).addEventListener('click', function () { TABS.forEach(function (o) { $('tb-' + o).setAttribute('aria-selected', o === t); $('p-' + o).hidden = o !== t; }); }); });
   document.addEventListener('yct:open', function (e) {
     if (e.detail !== 'qc' || loaded) return;

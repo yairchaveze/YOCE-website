@@ -37,7 +37,7 @@
   <h1>Calculadora de <em>colecta de linfocitos T para CAR-T.</em></h1>
   <p class="lead">Planea la leucoaféresis de linfocitos T CD3+ antes de la manufactura de CAR-T: cuánta sangre procesar para llegar a la meta de células, cuánto tiempo tomará y cuántas volemias son; o calcula la eficiencia real de una colecta ya hecha.</p>
   <dl class="figs">
-    <div><dt>CD3+</dt><dd>concentración en sangre del paciente y meta total en la bolsa</dd></div>
+    <div><dt>CD3+</dt><dd>concentración en sangre del paciente y meta total en la bolsa, en ×10⁹</dd></div>
     <div><dt>CE%</dt><dd>eficiencia de recolección: esperada para planear o real para evaluar</dd></div>
     <div><dt>VT</dt><dd>sangre a procesar, tiempo y volemias</dd></div>
     <div><dt>1</dt><dd>hoja de colecta imprimible</dd></div>
@@ -84,19 +84,19 @@
     <fieldset id="fsPlan">
       <legend>Meta y eficiencia esperada</legend>
       <div class="fields two">
-        <div class="f"><label for="meta">Meta de CD3+ en la bolsa <span>×10⁶ células</span></label><input id="meta" type="number" inputmode="numeric" min="1" max="1000000" step="1" placeholder="p. ej. 4000"></div>
+        <div class="f"><label for="meta">Meta de CD3+ en la bolsa <span>×10⁹ células</span></label><input id="meta" type="number" inputmode="decimal" min="0.01" max="1000" step="0.1" placeholder="p. ej. 2.0"></div>
         <div class="f"><label for="ce">Eficiencia esperada (CE) <span>%</span></label><input id="ce" type="number" inputmode="decimal" min="5" max="100" step="1" placeholder="p. ej. 43"></div>
       </div>
-      <p class="note">La meta es el total absoluto de CD3+ en toda la bolsa, no una concentración; depende de la plataforma de manufactura. La CE esperada es la habitual de tu unidad.</p>
+      <p class="note">La meta es el total absoluto de CD3+ en toda la bolsa, no una concentración. Como referencia, lo que suele pedirse para manufactura de CAR-T es <b>al menos 1.0 ×10⁹ CD3+</b>, o <b>2.0 ×10⁹ células nucleadas totales</b> cuando la especificación se expresa así; muchos centros apuntan a 2.0 ×10⁹ CD3+ para tener margen. Rige siempre la especificación del protocolo de manufactura que vayas a usar. La CE esperada es la habitual de tu unidad.</p>
     </fieldset>
 
     <fieldset id="fsReal" hidden>
       <legend>Colecta realizada</legend>
       <div class="fields two">
-        <div class="f"><label for="cosecha">CD3+ cosechados <span>×10⁶ células</span></label><input id="cosecha" type="number" inputmode="numeric" min="1" max="1000000" step="1"></div>
+        <div class="f"><label for="cosecha">CD3+ cosechados <span>×10⁹ células</span></label><input id="cosecha" type="number" inputmode="decimal" min="0.01" max="1000" step="0.1"></div>
         <div class="f"><label for="vt">Sangre procesada <span>L</span></label><input id="vt" type="number" inputmode="decimal" min="0.5" max="60" step="0.01"></div>
       </div>
-      <div class="fields two"><div class="f"><label for="meta2">Meta de la manufactura <span>×10⁶, opcional</span></label><input id="meta2" type="number" inputmode="numeric" min="1" max="1000000" step="1"></div></div>
+      <div class="fields two"><div class="f"><label for="meta2">Meta de la manufactura <span>×10⁹, opcional</span></label><input id="meta2" type="number" inputmode="decimal" min="0.01" max="1000" step="0.1"></div></div>
     </fieldset>
 
     <fieldset>
@@ -144,6 +144,7 @@
     <li>La eficiencia real depende mucho del control de la interfase: en el Spectra Optia la capa de mononucleares (donde están los linfocitos T) queda entre los eritrocitos y las plaquetas, y ajustarla durante todo el procedimiento es lo que acerca la colecta a la eficiencia esperada.</li>
     <li>Más de 3 volemias o más de 300 min implica más citrato: vigila calcio, acceso vascular y tolerancia del paciente.</li>
     <li>Los pacientes que van a CAR-T suelen tener linfocitos bajos por tratamientos previos; con CD3+ muy bajos la meta puede no ser alcanzable en una sola colecta.</li>
+    <li>La meta se escribe en ×10⁹, que es como la piden los protocolos de manufactura y como aparece en la literatura. Confirma la cifra en la especificación del producto antes de planear.</li>
   </ul>
 </section>
 
@@ -153,6 +154,7 @@
     <div><dt>VST (Nadler)</dt><dd>Hombre: 0.3669 × talla³ (m) + 0.03219 × peso + 0.6041. Mujer: 0.3561 × talla³ + 0.03308 × peso + 0.1833 (litros)</dd></div>
     <div><dt>Eficiencia (CE)</dt><dd>CE% = células cosechadas ÷ (concentración en sangre × sangre procesada) × 100</dd></div>
     <div><dt>Sangre a procesar</dt><dd>VT = meta ÷ (concentración CD3+ × CE)</dd></div>
+    <div><dt>Meta de CD3+</dt><dd>Referencia habitual para manufactura de CAR-T: al menos 1.0 ×10⁹ CD3+, o 2.0 ×10⁹ células nucleadas totales cuando la especificación se expresa en TNC. Rige la especificación del protocolo de manufactura.</dd></div>
     <div><dt>Tiempo y volemias</dt><dd>Tiempo = VT ÷ flujo de entrada; volemias = VT ÷ VST</dd></div>
     <div><dt>Referencias</dt><dd>Nadler SB et al. Surgery 1962;51:224-32. Fesnak A, Lin C, Siegel DL, Maus MV. CAR-T cell therapies from the transfusion medicine perspective. Transfus Med Rev 2016;30:139-45. Curso "Cálculos de aféresis", Universidad de los Andes / Terumo BCT / GCIAMT, 2026.</dd></div>
     <div><dt>Versión</dt><dd>2.0, diciembre 2026</dd></div>
@@ -238,8 +240,8 @@
     var x = { real: real, sexo: radio('sexo'), peso: num('peso'), talla: num('talla'), vst: num('vst') / 1000, flujo: num('flujo'), cd3: num('cd3'), u: +$('cd3u').value, manual: vstManual, when: new Date() };
     x.c = x.cd3 * x.u;               // células/µL
     x.cpl = x.c * 1e6 / 1e6;         // ×10⁶ células por litro (células/µL × 10⁶ µL/L ÷ 10⁶)
-    if (real) { x.T = num('cosecha'); x.vt = num('vt'); x.meta = num('meta2'); x.ce = x.T / (x.cpl * x.vt) * 100; }
-    else { x.T = num('meta'); x.ce = num('ce'); x.vt = x.T / (x.cpl * x.ce / 100); }
+    if (real) { x.T = num('cosecha') * 1000; x.vt = num('vt'); x.meta = num('meta2') * 1000; x.ce = x.T / (x.cpl * x.vt) * 100; }
+    else { x.T = num('meta') * 1000; x.ce = num('ce'); x.vt = x.T / (x.cpl * x.ce / 100); }
     x.vol = x.vt / x.vst; x.t = x.flujo ? Math.round(x.vt * 1000 / x.flujo) : null;
     last = x; show();
   });
@@ -252,8 +254,8 @@
   }
   function calcText(x){
     var t = (x.manual || !x.sexo ? 'VST = ' + fmt(x.vst, 2) + ' L' : 'VST (Nadler, ' + (x.sexo === 'M' ? 'hombre' : 'mujer') + ') = ' + fmt(x.vst, 2) + ' L') + '\n';
-    t += 'CD3+ en sangre = ' + fmt(x.c, 0) + ' células/µL = ' + fmt(x.cpl, 0) + ' ×10⁶ por litro\n';
-    t += x.real ? 'CE% = ' + fmt(x.T) + ' ÷ (' + fmt(x.cpl, 0) + ' × ' + fmt(x.vt, 2) + ' L) × 100 = ' + fmt(x.ce, 1) + '%\n' : 'VT = ' + fmt(x.T) + ' ÷ (' + fmt(x.cpl, 0) + ' × ' + fmt(x.ce / 100, 2) + ') = ' + fmt(x.vt, 2) + ' L\n';
+    t += 'CD3+ en sangre = ' + fmt(x.c, 0) + ' células/µL = ' + fmt(x.cpl / 1000, 3) + ' ×10⁹ por litro\n';
+    t += x.real ? 'CE% = ' + fmt(x.T / 1000, 2) + ' ÷ (' + fmt(x.cpl / 1000, 3) + ' × ' + fmt(x.vt, 2) + ' L) × 100 = ' + fmt(x.ce, 1) + '%\n' : 'VT = ' + fmt(x.T / 1000, 2) + ' ÷ (' + fmt(x.cpl / 1000, 3) + ' × ' + fmt(x.ce / 100, 2) + ') = ' + fmt(x.vt, 2) + ' L\n';
     t += 'Volemias = ' + fmt(x.vt, 2) + ' ÷ ' + fmt(x.vst, 2) + ' = ' + fmt(x.vol, 1);
     if (x.t != null) t += '\nTiempo = ' + fmt(x.vt * 1000) + ' mL ÷ ' + x.flujo + ' mL/min = ' + x.t + ' min';
     return t;
@@ -266,11 +268,11 @@
       $('rLead').textContent = 'Eficiencia de recolección'; $('rNum').textContent = fmt(x.ce, 1); $('rUnit').textContent = '% CE';
       $('rGoal').textContent = 'De cada 100 linfocitos T que pasaron por la máquina, ' + fmt(x.ce, 0) + ' quedaron en la bolsa.';
       $('rBadge').hidden = !x.meta; if (x.meta) { var ok = x.T >= x.meta; $('rBadge').className = 'badge ' + (ok ? 'ok' : 'warn'); $('rBadge').textContent = ok ? 'Meta alcanzada (' + fmt(x.T / x.meta * 100) + '%)' : 'Debajo de la meta (' + fmt(x.T / x.meta * 100) + '%)'; }
-      $('oRows').innerHTML = row('CD3+ cosechados', fmt(x.T) + ' ×10⁶') + row('Sangre procesada', fmt(x.vt, 2) + ' L') + row('Volemias', fmt(x.vol, 1)) + (x.t != null ? row('Tiempo estimado', x.t + ' min (' + fmt(x.t / 60, 1) + ' h)') : '') + row('VST', fmt(x.vst, 2) + ' L');
+      $('oRows').innerHTML = row('CD3+ cosechados', fmt(x.T / 1000, 2) + ' ×10⁹') + row('Sangre procesada', fmt(x.vt, 2) + ' L') + row('Volemias', fmt(x.vol, 1)) + (x.t != null ? row('Tiempo estimado', x.t + ' min (' + fmt(x.t / 60, 1) + ' h)') : '') + row('VST', fmt(x.vst, 2) + ' L');
       $('scen').hidden = true;
     } else {
       $('rLead').textContent = 'Sangre a procesar'; $('rNum').textContent = fmt(x.vt, 1); $('rUnit').textContent = 'L';
-      $('rGoal').textContent = 'Para cosechar ' + fmt(x.T) + ' ×10⁶ CD3+ con una eficiencia de ' + fmt(x.ce) + '%.'; $('rBadge').hidden = true;
+      $('rGoal').textContent = 'Para cosechar ' + fmt(x.T / 1000, 2) + ' ×10⁹ CD3+ con una eficiencia de ' + fmt(x.ce) + '%.'; $('rBadge').hidden = true;
       $('oRows').innerHTML = row('Volemias', fmt(x.vol, 1) + ' × VST') + (x.t != null ? row('Tiempo estimado', x.t + ' min (' + fmt(x.t / 60, 1) + ' h)') : row('Tiempo', 'Escribe el flujo de entrada')) + row('VST', fmt(x.vst, 2) + ' L') + row('CD3+ en sangre', fmt(x.c, 0) + ' células/µL');
       $('scen').hidden = false; $('cesim').value = $('cesimR').value = Math.round(x.ce); scen();
     }
@@ -294,7 +296,7 @@
     $('rpLbl').textContent = x.real ? 'Eficiencia de recolección' : 'Sangre a procesar';
     $('rpNum').textContent = x.real ? fmt(x.ce, 1) : fmt(x.vt, 1); $('rpUnit').textContent = x.real ? '% CE' : 'litros';
     $('rpGoal').textContent = $('rGoal').textContent + (x.real && x.meta ? ' ' + $('rBadge').textContent + '.' : '');
-    $('rpRes').innerHTML = (x.real ? dd('CD3+ cosechados', fmt(x.T) + ' ×10⁶') + dd('Sangre procesada', fmt(x.vt, 2) + ' L') + (x.meta ? dd('Meta', fmt(x.meta) + ' ×10⁶') : '') : dd('Meta de CD3+', fmt(x.T) + ' ×10⁶') + dd('Eficiencia esperada', fmt(x.ce) + '%')) + dd('Volemias', fmt(x.vol, 1)) + dd('Tiempo estimado', x.t != null ? x.t + ' min (' + fmt(x.t / 60, 1) + ' h)' : 'Sin flujo capturado');
+    $('rpRes').innerHTML = (x.real ? dd('CD3+ cosechados', fmt(x.T / 1000, 2) + ' ×10⁹') + dd('Sangre procesada', fmt(x.vt, 2) + ' L') + (x.meta ? dd('Meta', fmt(x.meta / 1000, 2) + ' ×10⁹') : '') : dd('Meta de CD3+', fmt(x.T / 1000, 2) + ' ×10⁹') + dd('Eficiencia esperada', fmt(x.ce) + '%')) + dd('Volemias', fmt(x.vol, 1)) + dd('Tiempo estimado', x.t != null ? x.t + ' min (' + fmt(x.t / 60, 1) + ' h)' : 'Sin flujo capturado');
     var tab = '';
     if (!x.real) [30, 40, 50, 60].concat([Math.round(x.ce)]).filter(function(v, i, a){ return a.indexOf(v) === i; }).sort(function(a, b){ return a - b; }).forEach(function(ce){ var vt = x.T / (x.cpl * ce / 100), t = x.flujo ? Math.round(vt * 1000 / x.flujo) : null;
       tab += '<tr' + (ce === Math.round(x.ce) ? ' class="rec"' : '') + '><td>' + ce + '%' + (ce === Math.round(x.ce) ? ' ★' : '') + '</td><td><b>' + fmt(vt, 1) + ' L</b></td><td>' + fmt(vt / x.vst, 1) + '</td><td>' + (t != null ? t + ' min' : '—') + '</td></tr>'; });

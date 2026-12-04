@@ -10,7 +10,7 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preload" href="fonts/bricolage-grotesque-latin-300-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/lab-report.css?v=2">
-<link rel="stylesheet" href="css/calidad.css?v=20261204c">
+<link rel="stylesheet" href="css/calidad.css?v=20261204d">
 </head>
 <body data-api="https://yocelltherapy-calidad.yairchaveze.workers.dev">
 <div class="app">
@@ -389,6 +389,7 @@
         <button type="button" role="tab" id="tb-qguia" aria-controls="p-qguia" aria-selected="false">Buscar en las guías</button>
         <button type="button" role="tab" id="tb-qtct" aria-controls="p-qtct" aria-selected="false">Prodigy TCT</button>
         <button type="button" role="tab" id="tb-qchk" aria-controls="p-qchk" aria-selected="false">Lista de verificación</button>
+        <button type="button" role="tab" id="tb-qmfg" aria-controls="p-qmfg" aria-selected="false">Hoja de manufactura</button>
         <button type="button" role="tab" id="tb-qcalc" aria-controls="p-qcalc" aria-selected="false">Material de inicio</button>
       </div>
 
@@ -438,6 +439,25 @@
         <p class="note">Formato YCT-FMT-007. Las marcas se guardan en este navegador mientras no las limpies; no se envían a ningún servidor.</p>
       </div>
 
+      <div class="panel" role="tabpanel" id="p-qmfg" aria-labelledby="tb-qmfg" hidden>
+        <p class="note">Hoja de trabajo de manufactura CAR-T, formato YCT-FMT-008. Es el expediente del lote: se llena conforme avanza la corrida y se imprime completo para archivar. Lo que capturas se guarda en este navegador, no en el servidor; no escribas aquí datos que identifiquen al paciente más allá del folio.</p>
+        <h3 class="mfg-ph">Hoja de trabajo de manufactura CAR-T <small>YoCellTherapy · YCT-FMT-008</small></h3>
+        <form class="nf" id="mfgHead" novalidate>
+          <fieldset><legend>Identificación del lote</legend>
+            <label>Lote del producto<input name="lote" placeholder="CART-2026-00"></label>
+            <label>Folio del paciente<input name="folio" placeholder="Folio interno"></label>
+            <label>Peso del paciente (kg)<input name="peso" type="number" step="any" inputmode="decimal"></label>
+            <label>Fecha de inicio<input name="fecha" type="date"></label>
+            <label>Producto<input name="prod" placeholder="CAR-T anti-CD19"></label>
+          </fieldset>
+        </form>
+        <div class="mfg-wrap">
+          <nav class="mfg-ix" aria-label="Etapas"><h4>Etapas</h4><ol id="mfgIx"></ol></nav>
+          <div id="mfgList"></div>
+        </div>
+        <div class="nf-act"><button type="button" class="btn" id="mfgPrint">Imprimir hoja completa</button><button type="button" class="btn btn--quiet" id="mfgReset">Vaciar hoja</button><span class="msg" id="mfgMsg" role="status" aria-live="polite"></span></div>
+      </div>
+
       <div class="panel" role="tabpanel" id="p-qcalc" aria-labelledby="tb-qcalc" hidden>
         <p class="note">Preparación del material de inicio (día 0): decide el caso del protocolo y calcula los volúmenes. Usa los resultados de QC después del muestreo.</p>
         <form class="nf" id="smForm" novalidate>
@@ -481,6 +501,7 @@
 <script src="js/asesorias.js?v=20261130b" defer></script>
 <script src="js/yoce-math.js?v=1" defer></script>
 <script src="js/portal-yoce.js?v=5" defer></script>
-<script src="js/portal-qc.js?v=2" defer></script>
+<script src="js/portal-qc.js?v=3" defer></script>
+<script src="js/portal-mfg.js?v=1" defer></script>
 </body>
 </html>
