@@ -91,7 +91,7 @@
       var d = r.body, ctl = d.code + ', versión ' + d.version + ', emisión ' + d.issued;
       $('dTitle').textContent = d.title; $('dBody').innerHTML = d.html; $('dCtl').textContent = ctl;
       buildToc();
-      $('pageBoxes').textContent = '@media print { @page { size: letter; margin: 15mm 15mm 18mm; @bottom-left { content: "' + ctl.replace(/"/g, '') + '"; font: 8pt sans-serif; color: #506267; } @bottom-center { content: "Página " counter(page) " de " counter(pages); font: 8pt sans-serif; color: #506267; } @bottom-right { content: "yocelltherapy.com"; font: 8pt sans-serif; color: #506267; } } }';
+      $('pageBoxes').textContent = '@media print { @page { size: letter; margin: 15mm 15mm 18mm; @top-left { content: \"\"; } @top-center { content: \"\"; } @top-right { content: \"\"; } @bottom-left { content: "' + ctl.replace(/"/g, '') + '"; font: 8pt sans-serif; color: #506267; } @bottom-center { content: "Página " counter(page) " de " counter(pages); font: 8pt sans-serif; color: #506267; } @bottom-right { content: "yocelltherapy.com"; font: 8pt sans-serif; color: #506267; } } }';
       document.title = d.code + ' ' + d.title + ' | YoCellTherapy';
       $('docList').hidden = true; $('viewer').hidden = false; $('stage').scrollTop = 0; window.scrollTo(0, 0);
     }).catch(function () { label.textContent = old; });

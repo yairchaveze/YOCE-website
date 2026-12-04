@@ -34,3 +34,5 @@
 @media print { .rp-cebar { max-height: 26mm; width: 70%; } }
 /* títulos: la parte en verde siempre empieza en renglón nuevo, igual en todas las herramientas */
 .pv-head h1 em { display: block; }
+.fields.five { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+@media (max-width: 40rem) { .fields.five { grid-template-columns: repeat(3, minmax(0, 1fr)); } }

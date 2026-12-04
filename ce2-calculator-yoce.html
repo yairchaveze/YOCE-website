@@ -10,8 +10,8 @@
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
 <link rel="preload" href="fonts/bricolage-grotesque-latin-300-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="yct-theme.css">
-<link rel="stylesheet" href="css/predictor.css?v=16">
-<link rel="stylesheet" href="css/herramientas.css?v=5">
+<link rel="stylesheet" href="css/predictor.css?v=17">
+<link rel="stylesheet" href="css/herramientas.css?v=6">
 <script>document.documentElement.classList.add('js');</script>
 </head>
 <body>
@@ -35,11 +35,11 @@
 
 <section class="pv-head">
   <h1>Calculadora de <em>eficiencia de colecta de CD34+ (CE2%).</em></h1>
-  <p class="lead">Calcula qué porcentaje de las células CD34+ que pasaron por la máquina terminaron en el producto de aféresis, a partir de la precuenta, la sangre procesada y las CD34+ cosechadas, y lo compara con lo habitual en 843 aféresis de nuestro centro.</p>
+  <p class="lead">Calcula qué porcentaje de las células CD34+ que pasaron por la máquina terminaron en el producto de aféresis, a partir de la precuenta, la sangre procesada y las CD34+ cosechadas, y lo compara con el rango de referencia: el del Hospital Universitario UANL (843 aféresis) o el de tu propio centro.</p>
   <dl class="figs">
     <div><dt>51%</dt><dd>mediana en alogénico (idéntico y haploidéntico)</dd></div>
     <div><dt>56%</dt><dd>mediana en autólogo</dd></div>
-    <div><dt>843</dt><dd>aféresis de referencia, Spectra Optia, 2016 a 2026</dd></div>
+    <div><dt>843</dt><dd>aféresis de referencia (HU-UANL), o usa los rangos de tu centro</dd></div>
     <div><dt>1</dt><dd>hoja de resultado imprimible</dd></div>
   </dl>
 </section>
@@ -83,12 +83,31 @@
     </fieldset>
 
     <fieldset>
+      <legend>Rango de referencia</legend>
+      <div class="seg"><input type="radio" name="ref" id="r1" value="hu" checked><label for="r1">HU-UANL</label><input type="radio" name="ref" id="r2" value="own"><label for="r2">Mi centro</label></div>
+      <p class="note" id="refNote">Rangos de 843 aféresis del Hospital Universitario UANL (Spectra Optia, kit IDL, 2016 a 2026).</p>
+      <div id="ownWrap" hidden>
+        <div class="fields two"><div class="f"><label for="own_name">Nombre del centro de referencia</label><input id="own_name" type="text" autocomplete="organization" maxlength="60"></div><div class="f"><label for="own_n">Número de aféresis <span>opcional</span></label><input id="own_n" type="number" inputmode="numeric" min="1" max="100000" step="1"></div></div>
+        <div class="fields five">
+          <div class="f"><label for="own_p10">P10 <span>%</span></label><input id="own_p10" type="number" inputmode="decimal" min="1" max="150" step="0.1"></div>
+          <div class="f"><label for="own_p25">P25 <span>%</span></label><input id="own_p25" type="number" inputmode="decimal" min="1" max="150" step="0.1"></div>
+          <div class="f"><label for="own_p50">Mediana <span>%</span></label><input id="own_p50" type="number" inputmode="decimal" min="1" max="150" step="0.1"></div>
+          <div class="f"><label for="own_p75">P75 <span>%</span></label><input id="own_p75" type="number" inputmode="decimal" min="1" max="150" step="0.1"></div>
+          <div class="f"><label for="own_p90">P90 <span>%</span></label><input id="own_p90" type="number" inputmode="decimal" min="1" max="150" step="0.1"></div>
+        </div>
+        <p class="note">Los percentiles de CE2% de tu centro. Si no tienes P10 y P90, deja esos vacíos y se usa solo el rango P25 a P75.</p>
+      </div>
+    </fieldset>
+
+    <fieldset>
       <legend>Datos para el reporte <small>opcional</small></legend>
       <div class="fields">
+        <div class="f"><label for="rep_centro">Centro donde se hizo la aféresis</label><input id="rep_centro" type="text" autocomplete="organization" maxlength="60"></div>
         <div class="f"><label for="rep_folio">Folio</label><input id="rep_folio" type="text" autocomplete="off" maxlength="40"></div>
         <div class="f"><label for="rep_maq">Equipo</label><input id="rep_maq" type="text" autocomplete="off" maxlength="40" value="Spectra Optia"></div>
         <div class="f"><label for="rep_rec">Recolección</label><select id="rep_rec"><option>Primera</option><option>Segunda</option><option>Tercera</option></select></div>
       </div>
+      <p class="note">Solo aparecen en el reporte impreso.</p>
     </fieldset>
 
     <div class="go">
@@ -124,7 +143,7 @@
   <ul>
     <li>La CE2% usa solo la precuenta (antes de la aféresis). Si la cuenta de CD34+ en sangre cambia mucho durante el procedimiento, la eficiencia puede salir alta o baja sin que la máquina haya colectado distinto.</li>
     <li>Una CE2% muy alta (más de 90%) casi siempre es un error de conteo o de volumen: revisa la precuenta, la cuenta del producto y el volumen procesado.</li>
-    <li>El rango habitual es el de nuestro centro (Spectra Optia, kit IDL); otros equipos y protocolos tienen otros rangos.</li>
+    <li>Cada centro tiene su propio rango según su equipo, kit y protocolo. Si tienes los percentiles de CE2% de tu centro, elige "Mi centro" para compararte contra ellos.</li>
   </ul>
 </section>
 
@@ -134,8 +153,8 @@
     <div><dt>Sangre procesada</dt><dd>(Volumen total procesado − ACD-A) ÷ 1000 = litros</dd></div>
     <div><dt>CD34+ del producto</dt><dd>CD34+/µL × volumen (mL) ÷ 1000 = ×10⁶ células</dd></div>
     <div><dt>CE2%</dt><dd>CD34+ del producto ÷ (precuenta × litros procesados) × 100</dd></div>
-    <div><dt>Rango alogénico</dt><dd>P10 38% · P25 44% · mediana 51% · P75 59% · P90 69% (n=343)</dd></div>
-    <div><dt>Rango autólogo</dt><dd>P10 38% · P25 46% · mediana 56% · P75 72% · P90 90% (n=500)</dd></div>
+    <div><dt>Rango alogénico (HU-UANL)</dt><dd>P10 38% · P25 44% · mediana 51% · P75 59% · P90 69% (n=343)</dd></div>
+    <div><dt>Rango autólogo (HU-UANL)</dt><dd>P10 38% · P25 46% · mediana 56% · P75 72% · P90 90% (n=500)</dd></div>
     <div><dt>Versión</dt><dd>2.0, diciembre 2026</dd></div>
   </dl>
 </section>
@@ -171,13 +190,13 @@
     <div><p class="rp-lbl">CE2%</p><p class="rp-num" id="rpNum"></p><p>%</p></div>
     <div><p class="rp-goal" id="rpGoal"></p><dl id="rpRes"></dl></div>
   </div>
-  <h2>Comparación con el centro</h2>
+  <h2 id="rpCmpT">Comparación</h2>
   <svg class="rp-chart rp-cebar" id="rpChart" viewBox="0 0 320 86" aria-hidden="true"></svg>
   <h2>Datos capturados</h2>
   <dl class="rp-grid" id="rpData"></dl>
   <h2>Cálculo</h2>
   <pre class="rp-calc" id="rpCalc"></pre>
-  <p class="rp-note">CE2% = CD34+ del producto ÷ (precuenta CD34+ × litros de sangre procesada, sin ACD-A) × 100. Rango de referencia: aféresis del centro en Spectra Optia, kit IDL, 2016 a 2026 (alogénico n=343, autólogo n=500).</p>
+  <p class="rp-note">CE2% = CD34+ del producto ÷ (precuenta CD34+ × litros de sangre procesada, sin ACD-A) × 100. <span id="rpRefNote"></span></p>
   <footer class="rp-foot"><span>YCT-FMT-005, versión 01, emisión 04/12/2026</span><span>Página 1 de 1</span><span>yocelltherapy.com</span></footer>
 </section>
 
@@ -190,6 +209,9 @@
   var radio = function(n){ var r = document.querySelector('input[name=' + n + ']:checked'); return r ? r.value : ''; };
   // percentiles de CE2% del centro (Spectra Optia, kit IDL, 2016-2026)
   var REF = { alo: { p10: 38, p25: 44, p50: 51, p75: 59, p90: 69, n: 343, name: 'alogénico' }, auto: { p10: 38, p25: 46, p50: 56, p75: 72, p90: 90, n: 500, name: 'autólogo' } };
+  var HU = 'HU-UANL';
+  function refSync(){ var own = radio('ref') === 'own'; $('ownWrap').hidden = !own; $('refNote').textContent = own ? 'Escribe los percentiles de CE2% de tu centro para el tipo de trasplante que elegiste.' : 'Rangos de 843 aféresis del Hospital Universitario UANL (Spectra Optia, kit IDL, 2016 a 2026).'; }
+  [].forEach.call(document.querySelectorAll('input[name=ref]'), function(r){ r.addEventListener('change', refSync); }); refSync();
   var totManual = false, last = null;
 
   function sync(e){
@@ -204,16 +226,22 @@
 
   function judge(ce, r){
     if (ce > 100) return ['warn', 'Más de 100%: imposible, revisa los conteos y volúmenes'];
-    if (ce > r.p90) return ['warn', 'Muy alta (arriba del P90): revisa conteos'];
+    if (r.tails && ce > r.p90) return ['warn', 'Muy alta (arriba del P90): revisa conteos'];
     if (ce > r.p75) return ['ok', 'Por arriba de lo habitual'];
     if (ce >= r.p25) return ['ok', 'Dentro de lo habitual'];
-    if (ce >= r.p10) return ['warn', 'Por debajo de lo habitual'];
+    if (!r.tails || ce >= r.p10) return ['warn', 'Por debajo de lo habitual'];
     return ['warn', 'Baja (debajo del P10)'];
   }
   $('calc').addEventListener('submit', function(e){
     e.preventDefault();
     var msg = $('calcMsg'), bad = [];
     if (!radio('tipo')) { msg.textContent = 'Elige el tipo de trasplante: alogénico o autólogo.'; $('t1').focus(); return; }
+    var ref;
+    if (radio('ref') === 'own') {
+      var q = {}; ['p10', 'p25', 'p50', 'p75', 'p90'].forEach(function(k){ q[k] = num('own_' + k); });
+      if (!$('own_name').value.trim() || q.p25 == null || q.p50 == null || q.p75 == null || !(q.p25 <= q.p50 && q.p50 <= q.p75) || (q.p10 != null && q.p10 > q.p25) || (q.p90 != null && q.p90 < q.p75)) { msg.textContent = 'Para usar tu centro escribe el nombre y al menos P25, mediana y P75, en orden de menor a mayor.'; $('own_name').focus(); return; }
+      ref = { p10: q.p10 != null ? q.p10 : q.p25, p25: q.p25, p50: q.p50, p75: q.p75, p90: q.p90 != null ? q.p90 : q.p75, n: num('own_n'), name: radio('tipo') === 'auto' ? 'autólogo' : 'alogénico', centro: $('own_name').value.trim(), own: true, tails: q.p10 != null && q.p90 != null };
+    } else ref = Object.assign({ centro: HU, own: false, tails: true }, REF[radio('tipo')]);
     ['pre', 'vt', 'acd', 'ptot', 'pcd', 'pvol', 'peso'].forEach(function(k){
       var el = $(k), s = el.value.trim(), v = parseFloat(s), o = ['pcd', 'pvol', 'peso'].indexOf(k) >= 0;
       var ok = s === '' ? o : isFinite(v) && v >= +el.min && v <= +el.max;
@@ -223,7 +251,7 @@
     var x = { tipo: radio('tipo'), pre: num('pre'), vt: num('vt'), acd: num('acd'), tot: num('ptot'), pcd: num('pcd'), pvol: num('pvol'), peso: num('peso'), when: new Date() };
     if (x.acd >= x.vt) { msg.textContent = 'El ACD-A no puede ser mayor que el volumen procesado.'; $('acd').focus(); return; }
     msg.textContent = '';
-    x.L = (x.vt - x.acd) / 1000; x.den = x.pre * x.L; x.ce = x.tot / x.den * 100; x.r = REF[x.tipo];
+    x.L = (x.vt - x.acd) / 1000; x.den = x.pre * x.L; x.ce = x.tot / x.den * 100; x.r = ref;
     last = x; show();
   });
   function calcText(x){
@@ -241,7 +269,7 @@
     [0, 25, 50, 75, 100].forEach(function(v){ if (v <= max) s += '<text x="' + sx(v) + '" y="66" text-anchor="middle" font-size="9" fill="' + c.mute + '">' + v + '%</text>'; });
     s += '<text x="' + sx(r.p50) + '" y="14" text-anchor="middle" font-size="9" fill="' + c.mute + '">mediana ' + r.p50 + '%</text>';
     s += '<path d="M' + sx(x.ce) + ' 44 l-5 9 h10 z" fill="' + c.mark + '"/><line x1="' + sx(x.ce) + '" x2="' + sx(x.ce) + '" y1="18" y2="44" stroke="' + c.mark + '" stroke-width="2"/>';
-    s += '<text x="' + L + '" y="82" font-size="9" fill="' + c.mute + '">Banda: P10–P90 · centro: P25–P75 (' + r.name + ', n=' + r.n + ')</text>';
+    s += '<text x="' + L + '" y="82" font-size="9" fill="' + c.mute + '">' + (r.tails ? 'Banda: P10–P90 · centro: P25–P75' : 'Banda: P25–P75') + ' · ' + esc(r.centro) + ', ' + r.name + (r.n ? ', n=' + r.n : '') + '</text>';
     return s;
   }
   function show(){
@@ -254,7 +282,7 @@
     $('oDen').textContent = fmt(x.den, 1) + ' ×10⁶';
     $('oTot').textContent = fmt(x.tot, 1) + ' ×10⁶';
     $('oDoseRow').hidden = !x.peso; if (x.peso) $('oDose').textContent = fmt(x.tot / x.peso, 2) + ' ×10⁶/kg';
-    $('rGoal').textContent = 'De cada 100 CD34+ que pasaron por la máquina, ' + fmt(x.ce, 0) + ' quedaron en el producto. En ' + x.r.name + ' lo habitual en el centro es ' + x.r.p25 + ' a ' + x.r.p75 + '%.';
+    $('rGoal').textContent = 'De cada 100 CD34+ que pasaron por la máquina, ' + fmt(x.ce, 0) + ' quedaron en el producto. Comparado con ' + x.r.centro + ' (' + x.r.name + '): lo habitual es ' + fmt(x.r.p25, 0) + ' a ' + fmt(x.r.p75, 0) + '%.';
     $('oCalc').textContent = calcText(x);
     $('resOut').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   }
@@ -262,10 +290,12 @@
   $('printBtn').addEventListener('click', function(){
     var x = last; if (!x) return; var j = judge(x.ce, x.r);
     $('rpMeta').textContent = 'Cálculo: ' + x.when.toLocaleString('es-MX', { dateStyle: 'long', timeStyle: 'short' }) + ' · calculadora YoCellTherapy 2.0';
-    $('rpIds').innerHTML = dd('Folio', $('rep_folio').value.trim() || ' ') + dd('Equipo', $('rep_maq').value.trim() || ' ') + dd('Recolección', $('rep_rec').value);
+    $('rpIds').innerHTML = dd('Centro', $('rep_centro').value.trim() || ' ') + dd('Folio', $('rep_folio').value.trim() || ' ') + dd('Equipo · recolección', ($('rep_maq').value.trim() || '—') + ' · ' + $('rep_rec').value);
     $('rpNum').textContent = fmt(x.ce, 1);
-    $('rpGoal').textContent = j[1] + ' · trasplante ' + x.r.name;
-    $('rpRes').innerHTML = dd('Sangre procesada', fmt(x.L, 2) + ' L') + dd('CD34+ que pasaron', fmt(x.den, 1) + ' ×10⁶') + dd('CD34+ en el producto', fmt(x.tot, 1) + ' ×10⁶') + (x.peso ? dd('Dosis', fmt(x.tot / x.peso, 2) + ' ×10⁶/kg') : '') + dd('Rango habitual (P25–P75)', x.r.p25 + ' a ' + x.r.p75 + '%');
+    $('rpGoal').textContent = j[1] + ' · trasplante ' + x.r.name + ' (comparado con ' + x.r.centro + ')';
+    $('rpCmpT').textContent = 'Comparación con ' + x.r.centro;
+    $('rpRefNote').textContent = x.r.own ? 'Rango de referencia: ' + x.r.centro + (x.r.n ? ' (n=' + x.r.n + ')' : '') + ', capturado por el usuario.' : 'Rango de referencia: aféresis del Hospital Universitario UANL en Spectra Optia, kit IDL, 2016 a 2026 (alogénico n=343, autólogo n=500).';
+    $('rpRes').innerHTML = dd('Sangre procesada', fmt(x.L, 2) + ' L') + dd('CD34+ que pasaron', fmt(x.den, 1) + ' ×10⁶') + dd('CD34+ en el producto', fmt(x.tot, 1) + ' ×10⁶') + (x.peso ? dd('Dosis', fmt(x.tot / x.peso, 2) + ' ×10⁶/kg') : '') + dd('Rango habitual (P25–P75)', fmt(x.r.p25, 0) + ' a ' + fmt(x.r.p75, 0) + '% (' + x.r.centro + ')');
     $('rpChart').innerHTML = chart(x, false);
     $('rpData').innerHTML = dd('Precuenta CD34+', fmt(x.pre, 1) + ' /µL') + dd('Volumen procesado', fmt(x.vt) + ' mL') + dd('ACD-A', fmt(x.acd) + ' mL') + dd('CD34+ del producto', x.pcd ? fmt(x.pcd, 1) + ' /µL' : 'No capturado') + dd('Volumen del producto', x.pvol ? fmt(x.pvol, 1) + ' mL' : 'No capturado') + dd('Peso del receptor', x.peso ? fmt(x.peso, 1) + ' kg' : 'No capturado');
     $('rpCalc').textContent = calcText(x);

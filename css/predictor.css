@@ -155,10 +155,11 @@ legend small { margin-left: var(--space-xs); font: 400 var(--text-sm)/1 var(--fo
 /* printed report: hidden on screen, the only thing on paper */
 .report { display: none; }
 @media print {
-  @page { size: letter; margin: 9mm 14mm; }
+  /* margen 0: el navegador no imprime su encabezado (fecha, título, dirección); el margen lo da el reporte */
+  @page { size: letter; margin: 0; }
   body > *:not(.report) { display: none !important; }
   body { background: #fff; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-  .report { display: flex; flex-direction: column; min-height: 250mm; color: var(--color-ink); font: 400 10pt/1.35 var(--font-body); }
+  .report { display: flex; flex-direction: column; box-sizing: border-box; min-height: 279mm; padding: 9mm 14mm; color: var(--color-ink); font: 400 10pt/1.35 var(--font-body); }
   .report h2 { margin: 5mm 0 2mm; padding-left: 2.5mm; border-left: 1.2mm solid var(--color-accent); font: 400 12pt/1.2 var(--font-display); letter-spacing: 0; color: var(--color-ink); }
   .rp-head { display: grid; grid-template-columns: 52mm 1fr 30mm; gap: 4mm; align-items: center; padding-bottom: 3mm; border-bottom: 0.8mm solid var(--color-accent); }
   .rp-logo { display: flex; align-items: center; gap: 2.5mm; font: 400 13pt/1 var(--font-display); letter-spacing: -0.01em; }

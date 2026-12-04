@@ -85,7 +85,7 @@
     var qms = document.getElementById('pageBoxes'); if (qms) qms.textContent = '';
     var st = document.getElementById('labReportPage');
     if (!st) { st = document.createElement('style'); st.id = 'labReportPage'; document.head.appendChild(st); }
-    st.textContent = '@media print { @page { size: letter; margin: 12mm 12mm 14mm; @bottom-center { content: "Página " counter(page) " de " counter(pages); font: 8pt sans-serif; color: #506267; } } }';
+    st.textContent = '@media print { @page { size: letter; margin: 12mm 12mm 14mm; @top-left { content: \"\"; } @top-center { content: \"\"; } @top-right { content: \"\"; } @bottom-left { content: \"\"; } @bottom-right { content: \"\"; } @bottom-center { content: "Página " counter(page) " de " counter(pages); font: 8pt sans-serif; color: #506267; } } }';
     document.body.classList.add('printing-report');
     var done = function () { document.body.classList.remove('printing-report'); window.removeEventListener('afterprint', done); };
     window.addEventListener('afterprint', done);
