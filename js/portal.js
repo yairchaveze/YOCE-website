@@ -37,7 +37,7 @@
       var openY = function () { var t = document.querySelector('.tile[data-mod="yoce"]'); history.replaceState(null, '', location.pathname); if (t) t.click(); };
       if (document.readyState === 'complete') openY(); else window.addEventListener('load', openY);
     }
-    ['laboratorio', 'administracion', 'asesorias'].forEach(function (k) { if (p.modules.indexOf(k) >= 0) document.querySelector('[data-state="' + k + '"]').classList.add('ok'); });
+    ['laboratorio', 'administracion', 'asesorias', 'qc'].forEach(function (k) { if (p.modules.indexOf(k) >= 0 && document.querySelector('[data-state="' + k + '"]')) document.querySelector('[data-state="' + k + '"]').classList.add('ok'); });
     if (p.modules.indexOf('calidad') >= 0) {
       call('/qms/list').then(function (r) {
         if (r.status === 401) return expired();

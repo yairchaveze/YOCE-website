@@ -10,7 +10,7 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preload" href="fonts/bricolage-grotesque-latin-300-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/lab-report.css?v=2">
-<link rel="stylesheet" href="css/calidad.css?v=20261203">
+<link rel="stylesheet" href="css/calidad.css?v=20261204">
 </head>
 <body data-api="https://yocelltherapy-calidad.yairchaveze.workers.dev">
 <div class="app">
@@ -44,7 +44,7 @@
 <button type="button" class="tile" data-mod="administracion" hidden><span class="t-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h4"/></svg></span><span class="t-tx"><span class="t-name">Administración</span><span class="t-desc">Facturas, contabilidad, precios y cotizaciones</span></span><span class="t-state" data-state="administracion">Facturación</span></button>
 <button type="button" class="tile" data-mod="asesorias" hidden><span class="t-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h9l5 5v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><path d="M14 3v5h5M8 13h8M8 17h5"/></svg></span><span class="t-tx"><span class="t-name">Asesorías</span><span class="t-desc">Protocolos de referencia y guía para nuevas implementaciones</span></span><span class="t-state" data-state="asesorias">Biblioteca</span></button>
 <button type="button" class="tile" data-mod="cultivo" hidden><span class="t-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3v6L4 18a2 2 0 0 0 2 3h12a2 2 0 0 0 2-3l-5-9V3"/><path d="M8 3h8M7 15h10"/></svg></span><span class="t-tx"><span class="t-name">Cultivo celular</span><span class="t-desc">Seguimiento de cultivos y bancos celulares</span></span><span class="t-state" data-state="cultivo">En construcción</span></button>
-<button type="button" class="tile" data-mod="qc" hidden><span class="t-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></span><span class="t-tx"><span class="t-name">QC CAR-T y terapia celular</span><span class="t-desc">Control de calidad y liberación de lotes</span></span><span class="t-state" data-state="qc">En construcción</span></button>
+<button type="button" class="tile" data-mod="qc" hidden><span class="t-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></span><span class="t-tx"><span class="t-name">QC CAR-T y terapia celular</span><span class="t-desc">Control de calidad y liberación de lotes</span></span><span class="t-state" data-state="qc">Documentos</span></button>
 <button type="button" class="tile" data-mod="usuarios" hidden><span class="t-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M17 11h5M19.5 8.5v5"/></svg></span><span class="t-tx"><span class="t-name">Administrar portal</span><span class="t-desc">Usuarios, contraseñas y qué puede ver cada quien</span></span><span class="t-state ok" data-state="usuarios">Admin</span></button>
       </div>
     </section>
@@ -382,7 +382,56 @@
     </section>
 
 <section class="mod" id="m-cultivo" hidden><div class="m-top"><button type="button" class="back" data-home>Portal</button><h2>Cultivo celular</h2></div><div class="soon"><p class="soon-h">En construcción</p><p>Lo que tendrá este módulo:</p><ul><li>Registro de cultivos, pases y viabilidad</li><li>Bancos celulares y su inventario</li><li>Cálculos de siembra y expansión</li></ul></div></section>
-<section class="mod" id="m-qc" hidden><div class="m-top"><button type="button" class="back" data-home>Portal</button><h2>QC CAR-T y terapia celular</h2></div><div class="soon"><p class="soon-h">En construcción</p><p>Lo que tendrá este módulo:</p><ul><li>Pruebas de liberación por lote</li><li>Registro de resultados contra especificaciones</li><li>Certificado de análisis</li></ul></div></section>
+<section class="mod" id="m-qc" hidden>
+      <div class="m-top"><button type="button" class="back" data-home>Portal</button><h2>QC CAR-T y terapia celular</h2></div>
+      <div class="tabs" role="tablist" aria-label="QC CAR-T">
+        <button type="button" role="tab" id="tb-qdoc" aria-controls="p-qdoc" aria-selected="true">Documentos</button>
+        <button type="button" role="tab" id="tb-qtct" aria-controls="p-qtct" aria-selected="false">Prodigy TCT</button>
+        <button type="button" role="tab" id="tb-qcalc" aria-controls="p-qcalc" aria-selected="false">Material de inicio</button>
+      </div>
+
+      <div class="panel" role="tabpanel" id="p-qdoc" aria-labelledby="tb-qdoc">
+        <p class="note qc-conf">Documentos de uso interno. Los protocolos de Miltenyi Biotec son confidenciales: no compartir fuera del equipo.</p>
+        <div class="toolbar"><label class="f-inline">Buscar <input type="search" id="qQ" placeholder="TCT, gas, muestreo..."></label><button type="button" class="btn btn--quiet" id="qNew">Subir documentos</button><span class="msg" id="qMsg" role="status" aria-live="polite"></span></div>
+        <form class="nf dform" id="qForm" hidden novalidate>
+          <fieldset><legend>Subir documentos</legend>
+            <label>Tipo<select name="tipo"><option>Protocolo de manufactura</option><option>Hoja técnica del equipo</option><option>SOP</option><option>Especificación o certificado</option><option>Otro</option></select></label>
+            <label>Versión<input name="version" placeholder="3.2"></label>
+            <label class="wide">Archivos (PDF, máx. 14 MB cada uno; puedes elegir varios)<input name="file" type="file" accept="application/pdf" multiple required></label>
+            <label class="wide">Notas <small>opcional</small><input name="notas" placeholder="Proveedor, fecha, para qué sirve"></label>
+          </fieldset>
+          <div class="nf-act"><button class="btn" type="submit">Subir</button><button class="btn btn--quiet" type="button" id="qCancel">Cancelar</button></div>
+        </form>
+        <div id="qList"></div>
+        <p class="empty" id="qEmpty" hidden>Aún no hay documentos. Sube el protocolo de manufactura de CAR-T con CliniMACS Prodigy y sus hojas técnicas.</p>
+      </div>
+
+      <div class="panel" role="tabpanel" id="p-qtct" aria-labelledby="tb-qtct" hidden>
+        <p class="note">Guía rápida del proceso T Cell Transduction (TCT) 2.0 en CliniMACS Prodigy, día por día, con el control de proceso (IPC/QC) de cada paso. "Ver en el protocolo" abre el PDF en la página correspondiente.</p>
+        <ol class="tct" id="tctList"></ol>
+      </div>
+
+      <div class="panel" role="tabpanel" id="p-qcalc" aria-labelledby="tb-qcalc" hidden>
+        <p class="note">Preparación del material de inicio (día 0): decide el caso del protocolo y calcula los volúmenes. Usa los resultados de QC después del muestreo.</p>
+        <form class="nf" id="smForm" novalidate>
+          <fieldset><legend>Resultados de QC</legend>
+            <label>Volumen después del muestreo (A) <small>mL</small><input name="A" type="number" inputmode="decimal" step="0.1" min="1" max="1000" required></label>
+            <label>CD45+ viables (B) <small>×10⁶/mL</small><input name="B" type="number" inputmode="decimal" step="0.01" min="0.01" max="1000" required></label>
+            <label>CD4+ y CD8+ (C) <small>% de CD45+</small><input name="C" type="number" inputmode="decimal" step="0.1" min="0.1" max="100" required></label>
+          </fieldset>
+          <div class="nf-act"><button class="btn" type="submit">Calcular</button><span class="msg" id="smMsg" role="status" aria-live="polite"></span></div>
+        </form>
+        <div class="sm-out" id="smOut" hidden></div>
+        <div class="sm-ref">
+          <h3>Límites del protocolo</h3>
+          <ul>
+            <li>Producto de aféresis: menos de 24 h, menos de 20 ×10⁹ leucocitos, menos de 3 ×10⁹ células marcadas, 50 a 280 mL.</li>
+            <li>Se cargan como máximo 1.5 ×10⁹ células CD4+ y CD8+ en 60 mL o más.</li>
+            <li>Siembra (día 0, tras el enriquecimiento): 100 ×10⁶ CD3+ viables recomendadas; aceptado de 30 a 200 ×10⁶.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
   </main>
 </div>
 <div class="pw-dlg" id="pwDlg" hidden role="dialog" aria-modal="true" aria-labelledby="pwT">
@@ -398,12 +447,13 @@
 <style id="pageBoxes"></style>
 <script src="js/qrcode.js?v=1" defer></script>
 <script src="js/lab-report.js?v=4" defer></script>
-<script src="js/portal.js?v=20261204" defer></script>
+<script src="js/portal.js?v=20261204b" defer></script>
 <script src="js/admin.js?v=20261130b" defer></script>
 <script src="js/portal-lab.js?v=2" defer></script>
 <script src="js/portal-users.js?v=2" defer></script>
 <script src="js/asesorias.js?v=20261130b" defer></script>
 <script src="js/yoce-math.js?v=1" defer></script>
 <script src="js/portal-yoce.js?v=5" defer></script>
+<script src="js/portal-qc.js?v=1" defer></script>
 </body>
 </html>
