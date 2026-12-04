@@ -89,13 +89,13 @@
       <div id="ownWrap" hidden>
         <div class="fields two"><div class="f"><label for="own_name">Nombre del centro de referencia</label><input id="own_name" type="text" autocomplete="organization" maxlength="60"></div><div class="f"><label for="own_n">Número de aféresis <span>opcional</span></label><input id="own_n" type="number" inputmode="numeric" min="1" max="100000" step="1"></div></div>
         <div class="fields five">
-          <div class="f"><label for="own_p10">P10 <span>%</span></label><input id="own_p10" type="number" inputmode="decimal" min="1" max="150" step="0.1"></div>
-          <div class="f"><label for="own_p25">P25 <span>%</span></label><input id="own_p25" type="number" inputmode="decimal" min="1" max="150" step="0.1"></div>
-          <div class="f"><label for="own_p50">Mediana <span>%</span></label><input id="own_p50" type="number" inputmode="decimal" min="1" max="150" step="0.1"></div>
-          <div class="f"><label for="own_p75">P75 <span>%</span></label><input id="own_p75" type="number" inputmode="decimal" min="1" max="150" step="0.1"></div>
-          <div class="f"><label for="own_p90">P90 <span>%</span></label><input id="own_p90" type="number" inputmode="decimal" min="1" max="150" step="0.1"></div>
+          <div class="f key"><label for="own_p50">Mediana <span>%</span></label><input id="own_p50" type="number" inputmode="decimal" min="1" max="150" step="0.1"></div>
+          <div class="f"><label for="own_p10">P10 <span>opcional</span></label><input id="own_p10" type="number" inputmode="decimal" min="1" max="150" step="0.1"></div>
+          <div class="f"><label for="own_p25">P25 <span>opcional</span></label><input id="own_p25" type="number" inputmode="decimal" min="1" max="150" step="0.1"></div>
+          <div class="f"><label for="own_p75">P75 <span>opcional</span></label><input id="own_p75" type="number" inputmode="decimal" min="1" max="150" step="0.1"></div>
+          <div class="f"><label for="own_p90">P90 <span>opcional</span></label><input id="own_p90" type="number" inputmode="decimal" min="1" max="150" step="0.1"></div>
         </div>
-        <p class="note">Los percentiles de CE2% de tu centro. Si no tienes P10 y P90, deja esos vacíos y se usa solo el rango P25 a P75.</p>
+        <p class="note">Basta con la mediana. Si tienes los percentiles, escríbelos; los que falten se estiman con la mediana de tu centro y la dispersión del HU-UANL.</p>
       </div>
     </fieldset>
 
@@ -210,7 +210,7 @@
   // percentiles de CE2% del centro (Spectra Optia, kit IDL, 2016-2026)
   var REF = { alo: { p10: 38, p25: 44, p50: 51, p75: 59, p90: 69, n: 343, name: 'alogénico' }, auto: { p10: 38, p25: 46, p50: 56, p75: 72, p90: 90, n: 500, name: 'autólogo' } };
   var HU = 'HU-UANL';
-  function refSync(){ var own = radio('ref') === 'own'; $('ownWrap').hidden = !own; $('refNote').textContent = own ? 'Escribe los percentiles de CE2% de tu centro para el tipo de trasplante que elegiste.' : 'Rangos de 843 aféresis del Hospital Universitario UANL (Spectra Optia, kit IDL, 2016 a 2026).'; }
+  function refSync(){ var own = radio('ref') === 'own'; $('ownWrap').hidden = !own; $('refNote').textContent = own ? 'Escribe la mediana de CE2% de tu centro para el tipo de trasplante que elegiste.' : 'Rangos de 843 aféresis del Hospital Universitario UANL (Spectra Optia, kit IDL, 2016 a 2026).'; }
   [].forEach.call(document.querySelectorAll('input[name=ref]'), function(r){ r.addEventListener('change', refSync); }); refSync();
   var totManual = false, last = null;
 
@@ -239,8 +239,12 @@
     var ref;
     if (radio('ref') === 'own') {
       var q = {}; ['p10', 'p25', 'p50', 'p75', 'p90'].forEach(function(k){ q[k] = num('own_' + k); });
-      if (!$('own_name').value.trim() || q.p25 == null || q.p50 == null || q.p75 == null || !(q.p25 <= q.p50 && q.p50 <= q.p75) || (q.p10 != null && q.p10 > q.p25) || (q.p90 != null && q.p90 < q.p75)) { msg.textContent = 'Para usar tu centro escribe el nombre y al menos P25, mediana y P75, en orden de menor a mayor.'; $('own_name').focus(); return; }
-      ref = { p10: q.p10 != null ? q.p10 : q.p25, p25: q.p25, p50: q.p50, p75: q.p75, p90: q.p90 != null ? q.p90 : q.p75, n: num('own_n'), name: radio('tipo') === 'auto' ? 'autólogo' : 'alogénico', centro: $('own_name').value.trim(), own: true, tails: q.p10 != null && q.p90 != null };
+      if (!$('own_name').value.trim() || q.p50 == null) { msg.textContent = 'Para usar tu centro escribe su nombre y la mediana de CE2%.'; (!$('own_name').value.trim() ? $('own_name') : $('own_p50')).focus(); return; }
+      // lo que no capturen se estima con la dispersión relativa del HU-UANL (percentil ÷ mediana)
+      var base = REF[radio('tipo')], est = [];
+      ['p10', 'p25', 'p75', 'p90'].forEach(function(k){ if (q[k] == null) { q[k] = Math.round(q.p50 * base[k] / base.p50 * 10) / 10; est.push(k.toUpperCase()); } });
+      if (!(q.p10 <= q.p25 && q.p25 <= q.p50 && q.p50 <= q.p75 && q.p75 <= q.p90)) { msg.textContent = 'Revisa los percentiles: deben ir de menor a mayor (P10 ≤ P25 ≤ mediana ≤ P75 ≤ P90).'; $('own_p25').focus(); return; }
+      ref = { p10: q.p10, p25: q.p25, p50: q.p50, p75: q.p75, p90: q.p90, n: num('own_n'), name: radio('tipo') === 'auto' ? 'autólogo' : 'alogénico', centro: $('own_name').value.trim(), own: true, tails: true, est: est };
     } else ref = Object.assign({ centro: HU, own: false, tails: true }, REF[radio('tipo')]);
     ['pre', 'vt', 'acd', 'ptot', 'pcd', 'pvol', 'peso'].forEach(function(k){
       var el = $(k), s = el.value.trim(), v = parseFloat(s), o = ['pcd', 'pvol', 'peso'].indexOf(k) >= 0;
@@ -269,7 +273,7 @@
     [0, 25, 50, 75, 100].forEach(function(v){ if (v <= max) s += '<text x="' + sx(v) + '" y="66" text-anchor="middle" font-size="9" fill="' + c.mute + '">' + v + '%</text>'; });
     s += '<text x="' + sx(r.p50) + '" y="14" text-anchor="middle" font-size="9" fill="' + c.mute + '">mediana ' + r.p50 + '%</text>';
     s += '<path d="M' + sx(x.ce) + ' 44 l-5 9 h10 z" fill="' + c.mark + '"/><line x1="' + sx(x.ce) + '" x2="' + sx(x.ce) + '" y1="18" y2="44" stroke="' + c.mark + '" stroke-width="2"/>';
-    s += '<text x="' + L + '" y="82" font-size="9" fill="' + c.mute + '">' + (r.tails ? 'Banda: P10–P90 · centro: P25–P75' : 'Banda: P25–P75') + ' · ' + esc(r.centro) + ', ' + r.name + (r.n ? ', n=' + r.n : '') + '</text>';
+    s += '<text x="' + L + '" y="82" font-size="9" fill="' + c.mute + '">' + (r.tails ? 'Banda: P10–P90 · centro: P25–P75' : 'Banda: P25–P75') + ' · ' + esc(r.centro) + ', ' + r.name + (r.n ? ', n=' + r.n : '') + (r.est && r.est.length ? ' · rango estimado' : '') + '</text>';
     return s;
   }
   function show(){
@@ -294,7 +298,7 @@
     $('rpNum').textContent = fmt(x.ce, 1);
     $('rpGoal').textContent = j[1] + ' · trasplante ' + x.r.name + ' (comparado con ' + x.r.centro + ')';
     $('rpCmpT').textContent = 'Comparación con ' + x.r.centro;
-    $('rpRefNote').textContent = x.r.own ? 'Rango de referencia: ' + x.r.centro + (x.r.n ? ' (n=' + x.r.n + ')' : '') + ', capturado por el usuario.' : 'Rango de referencia: aféresis del Hospital Universitario UANL en Spectra Optia, kit IDL, 2016 a 2026 (alogénico n=343, autólogo n=500).';
+    $('rpRefNote').textContent = x.r.own ? 'Rango de referencia: ' + x.r.centro + (x.r.n ? ' (n=' + x.r.n + ')' : '') + ', mediana capturada por el usuario' + (x.r.est.length ? '; ' + x.r.est.join(', ') + ' estimados con la dispersión relativa del HU-UANL.' : '.') : 'Rango de referencia: aféresis del Hospital Universitario UANL en Spectra Optia, kit IDL, 2016 a 2026 (alogénico n=343, autólogo n=500).';
     $('rpRes').innerHTML = dd('Sangre procesada', fmt(x.L, 2) + ' L') + dd('CD34+ que pasaron', fmt(x.den, 1) + ' ×10⁶') + dd('CD34+ en el producto', fmt(x.tot, 1) + ' ×10⁶') + (x.peso ? dd('Dosis', fmt(x.tot / x.peso, 2) + ' ×10⁶/kg') : '') + dd('Rango habitual (P25–P75)', fmt(x.r.p25, 0) + ' a ' + fmt(x.r.p75, 0) + '% (' + x.r.centro + ')');
     $('rpChart').innerHTML = chart(x, false);
     $('rpData').innerHTML = dd('Precuenta CD34+', fmt(x.pre, 1) + ' /µL') + dd('Volumen procesado', fmt(x.vt) + ' mL') + dd('ACD-A', fmt(x.acd) + ' mL') + dd('CD34+ del producto', x.pcd ? fmt(x.pcd, 1) + ' /µL' : 'No capturado') + dd('Volumen del producto', x.pvol ? fmt(x.pvol, 1) + ' mL' : 'No capturado') + dd('Peso del receptor', x.peso ? fmt(x.peso, 1) + ' kg' : 'No capturado');
