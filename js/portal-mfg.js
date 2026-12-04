@@ -170,6 +170,7 @@
     $('mfgEstado').textContent = hoja ? (cerrada ? 'Hoja cerrada el ' + fechaCorta(hoja.cerrado && hoja.cerrado.fecha) : 'Abierta · último guardado ' + (fechaCorta(hoja.actualizado) || '—')) : '';
     $('mfgClose').hidden = !hoja || cerrada;
     $('mfgReopen').hidden = !(cerrada && isAdmin());
+    $('mfgDel').hidden = !(hoja && isAdmin());
     $('mfgPrint').disabled = !hoja;
     $('mfgBody').hidden = !hoja;
     $('mfgVacio').hidden = !!hoja;
@@ -392,6 +393,31 @@
     $('mfgReopen').addEventListener('click', function () {
       if (!hoja) return;
       call('/mfg/reopen', { id: hoja.id }).then(function (r) { if (r.ok) cargar(hoja.id).then(function () { listar(hoja.id); }); });
+    });
+    $('mfgDel').addEventListener('click', function () {
+      if (!hoja) return;
+      $('delQue').textContent = 'Lote ' + hoja.lote + (hoja.folio ? ' · folio ' + hoja.folio : '') + '.';
+      $('delForm').reset(); $('delMsg').textContent = '';
+      $('dlgDel').showModal();
+      setTimeout(function () { $('delForm').user.focus(); }, 60);
+    });
+    $('delNo').addEventListener('click', function () { $('dlgDel').close(); });
+    $('delOk').addEventListener('click', function () {
+      var f = $('delForm');
+      if (!f.user.value.trim() || !f.password.value) { $('delMsg').textContent = 'Escribe tu usuario y tu contraseña.'; return; }
+      $('delMsg').textContent = 'Verificando…';
+      call('/mfg/delete', { id: hoja.id, user: f.user.value.trim(), password: f.password.value, motivo: f.motivo.value.trim() }).then(function (r) {
+        if (!r.ok) {
+          $('delMsg').textContent = r.data.error === 'bad_password' ? 'Contraseña incorrecta.'
+            : r.data.error === 'usuario_no_coincide' ? 'Ese no es el usuario con el que entraste.'
+            : 'No se pudo eliminar.';
+          return;
+        }
+        try { localStorage.removeItem(DKEY()); } catch (e) {}
+        $('dlgDel').close();
+        var borrada = hoja.lote; hoja = null; datos = {}; verif = {}; firmas = {}; sucias = {};
+        listar().then(function () { msg('Se eliminó la hoja del lote ' + borrada + '.'); });
+      });
     });
     $('mfgPrint').addEventListener('click', function () {
       var ctl = 'YCT-FMT-008 hoja de trabajo de manufactura CAR-T' + (hoja && hoja.lote ? ' · lote ' + hoja.lote : '');

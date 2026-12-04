@@ -449,6 +449,7 @@
           <span class="mfg-est" id="mfgEstado"></span>
           <button type="button" class="btn btn--quiet" id="mfgClose" hidden>Cerrar hoja</button>
           <button type="button" class="btn btn--quiet" id="mfgReopen" hidden>Reabrir</button>
+          <button type="button" class="btn btn--quiet" id="mfgDel" hidden>Eliminar hoja</button>
         </div>
         <p class="empty" id="mfgVacio">Aún no hay hojas de manufactura. Crea una con el lote del producto.</p>
         <div id="mfgBody" hidden>
@@ -522,7 +523,21 @@
 <script src="js/portal-yoce.js?v=5" defer></script>
 <script src="js/portal-qc.js?v=5" defer></script>
 <script src="js/portal-scan.js?v=1" defer></script>
-<script src="js/portal-mfg.js?v=11" defer></script>
+<script src="js/portal-mfg.js?v=12" defer></script>
+<dialog id="dlgDel" class="dlg-scan">
+  <h3>Eliminar la hoja</h3>
+  <p class="note" id="delQue"></p>
+  <p class="note">Se borra la hoja completa con todo lo capturado y no se puede recuperar. Queda registro de quién la borró.</p>
+  <form id="delForm" class="nf" novalidate>
+    <fieldset>
+      <label>Usuario<input name="user" autocomplete="username" autocapitalize="none" spellcheck="false"></label>
+      <label>Contraseña<input name="password" type="password" autocomplete="current-password"></label>
+      <label>Motivo<input name="motivo" maxlength="120" placeholder="por ejemplo: hoja de prueba"></label>
+    </fieldset>
+  </form>
+  <div class="nf-act"><button type="button" class="btn" id="delOk">Eliminar</button><button type="button" class="btn btn--quiet" id="delNo">Cancelar</button><span class="msg" id="delMsg" role="alert"></span></div>
+</dialog>
+
 <dialog id="dlgScan" class="dlg-scan">
   <h3 id="scanTit">Escanear código</h3>
   <p class="note">Apunta al código de barras largo (UDI) o al cuadrito 2D de la etiqueta. También puedes usar un lector USB o pegar el código.</p>
