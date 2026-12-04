@@ -522,6 +522,7 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid 
   body.print-mfg .mfg-p li { grid-template-columns: minmax(0, 3fr) minmax(0, 1fr); gap: 3mm; padding: 0.7mm 0; border-bottom: 0; align-items: baseline; }
   body.print-mfg .mfg-p label { gap: 1.8mm; font-size: 8.5pt; align-items: baseline; }
   body.print-mfg .mfg-n, body.print-mfg .mfg-c { padding: 0; font-size: 8pt; }
+  body.print-mfg .mfg-n::placeholder { color: #8A9A9E !important; }
   body.print-mfg .mfg-c { min-height: 9mm; }
   body.print-mfg .mfg-sig { margin-top: 2mm; padding-top: 1.5mm; }
   body.print-mfg input, body.print-mfg select, body.print-mfg textarea { border: 0 !important; border-bottom: 0.5pt solid #c9d2d4 !important; border-radius: 0 !important; background: none !important; }
@@ -561,8 +562,9 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid 
 }
 
 @media print {
-  /* las etapas pueden partirse para no dejar media hoja en blanco, pero sus bloques no */
-  body.print-mfg .mfg-e { break-inside: auto; }
+  /* cada etapa empieza en hoja nueva */
+  body.print-mfg .mfg-e { break-before: page; break-inside: auto; }
+  body.print-mfg .mfg-e:first-of-type { break-before: auto; }
   body.print-mfg .mfg-e h3, body.print-mfg .mfg-e h4 { break-after: avoid; }
   body.print-mfg .mfg-hr, body.print-mfg .mfg-f, body.print-mfg .mfg-m,
   body.print-mfg .mfg-p li, body.print-mfg .mfg-c, body.print-mfg .mfg-sig { break-inside: avoid; }
@@ -595,7 +597,7 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid 
   body.print-mfg .mfg-v > b { background: none; padding: 0; color: #0C1A1D; font-weight: 600; }
   body.print-mfg .mfg-v .linkish { display: none; }
   body.print-mfg .mfg-f1 > b { background: none; padding: 0; color: #0C1A1D; }
-  body.print-mfg .mfg-f1 .btn { display: none; }
+  body.print-mfg .mfg-f1 .btn, body.print-mfg .mfg-f1 .linkish { display: none; }
   body.print-mfg .mfg-f1 { border-bottom: 0.5pt solid #c9d2d4; padding-bottom: 1mm; }
   body.print-mfg .mfg-out { border-bottom: 0.5pt solid #c9d2d4; }
 }
@@ -616,3 +618,6 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid 
   body.print-mfg #mfgHead label:has(input[name="centro"]),
   body.print-chk #chkHead label:has(input[name="centro"]) { display: none; }
 }
+
+/* Encabezados de columna de la verificación */
+.mfg-e h4 em { font-style: normal; font-weight: 400; text-transform: none; letter-spacing: 0; color: var(--color-muted); }

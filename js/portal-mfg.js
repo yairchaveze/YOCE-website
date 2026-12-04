@@ -229,11 +229,11 @@
         '<div class="mfg-hr">' + campo(p + 'ini', ['h', 'Hora de inicio'], st[p + 'ini']) + campo(p + 'fin', ['h', 'Hora de término'], st[p + 'fin']) + '</div>' +
         (e.materiales ? '<h4>Materiales</h4><div class="tablewrap"><table class="mfg-m"><thead><tr><th>Insumo</th><th>Proveedor</th><th>Lote</th><th>Caducidad</th></tr></thead><tbody>' + mats + '</tbody></table></div>' : '') +
         (e.campos ? '<h4>Datos</h4><div class="mfg-f">' + e.campos.map(function (c, i) { return campo(p + 'c' + i, c, st[p + 'c' + i]); }).join('') + '</div>' : '') +
-        '<h4>Verificación</h4><ul class="mfg-p">' + e.pasos.map(function (t, i) {
+        '<h4>Verificación <em>· punto, quién lo verificó y comentario</em></h4><ul class="mfg-p">' + e.pasos.map(function (t, i) {
           var k = p + 'p' + i, v = verif[k], ajeno = v && !mio(v), bloq = ro || ajeno;
           return '<li><label><input type="checkbox" data-k="' + k + '"' + (st[k] ? ' checked' : '') + (bloq ? ' disabled' : '') + '><span>' + esc(t) + '</span></label>' +
             '<span class="mfg-v">' + (v ? '<b title="' + esc(v.u) + ' · ' + fechaCorta(v.at) + '">' + esc(v.ini) + '</b>' : '') +
-            '<input class="mfg-n" type="text" data-k="' + k + '.n" value="' + esc(st[k + '.n'] || '') + '" placeholder="observación"' + (bloq ? ' disabled' : '') + '>' +
+            '<input class="mfg-n" type="text" data-k="' + k + '.n" value="' + esc(st[k + '.n'] || '') + '" placeholder="Sin comentarios"' + (bloq ? ' disabled' : '') + '>' +
             (ajeno && !ro ? '<button type="button" class="linkish" data-rep="' + k + '" data-paso="' + esc(t) + '" data-ini="' + esc(v.ini) + '">Reportar</button>' : '') +
             '</span></li>';
         }).join('') + '</ul>' +
