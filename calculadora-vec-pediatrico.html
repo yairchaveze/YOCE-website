@@ -92,10 +92,10 @@
       </div>
       <div class="fields two">
         <div class="f"><label for="htoce">Hematocrito del concentrado eritrocitario <span>%</span></label><input id="htoce" type="number" inputmode="decimal" min="40" max="90" step="1" value="60"></div>
-        <div class="f"><label class="check" for="usarMax"><input type="checkbox" id="usarMax"> Planear con el VEC máximo</label></div>
+        <div class="f"><label class="check" for="usarMax"><input type="checkbox" id="usarMax" checked> Planear con el VEC máximo</label></div>
       </div>
       <p class="note" id="maxNote"></p>
-      <p class="note" id="procNote">Cada procedimiento tiene un VEC típico y uno máximo. El equipo trabaja con el típico; el máximo solo se alcanza de forma momentánea ante ciertas alarmas poco frecuentes, y nunca si el volumen sanguíneo del paciente es menor de 750 mL. El valor exacto depende del set y de la versión de software: confírmalo en el manual del equipo. Si tu set no está en la lista, escribe el valor.</p>
+      <p class="note" id="procNote">Cada procedimiento tiene un VEC típico y uno máximo. El equipo trabaja con el típico; el máximo solo se alcanza de forma momentánea ante ciertas alarmas poco frecuentes. La calculadora planea con el máximo, que es el peor escenario: si sobra margen no pasa nada, si falta sí. Desmarca la casilla para usar el típico. El valor exacto depende del set y de la versión de software: confírmalo en el manual del equipo. Si tu set no está en la lista, escribe el valor.</p>
     </fieldset>
 
     <fieldset>
@@ -266,15 +266,13 @@
     var v = num('vst');
     if (!grupo) $('vstNote').textContent = 'Elige el grupo de edad: define si el VST se calcula por mL/kg o con la fórmula de Nadler.';
     else if (!v) $('vstNote').textContent = grupo === 'nadler' ? 'Para Nadler hace falta peso, talla y sexo. También puedes escribir el VST que da el equipo.' : 'Escribe el peso. También puedes escribir el VST que da el equipo.';
-    var chk = $('usarMax');
-    if (v && v < 750) {
-      if (chk.checked) { chk.checked = false; var pv0 = $('proc').value; if (pv0 && pv0 !== 'custom') $('vec').value = PROCS[+pv0][1]; }
-      chk.disabled = true;
-      $('maxNote').textContent = 'Con un VST menor de 750 mL el equipo no pasa del VEC típico en ninguna condición, así que el máximo no aplica.';
-    } else { chk.disabled = false; $('maxNote').textContent = ''; }
+    $('maxNote').textContent = v && v < 750
+      ? 'Con un VST menor de 750 mL el fabricante indica que el equipo no pasa del VEC típico en ninguna condición. Planear con el máximo deja margen de más, nunca de menos.'
+      : '';
     if (v) $('vstNote').innerHTML = 'VST: <b>' + fmt(v) + ' mL</b>' + (kg ? ' (' + fmt(v / kg) + ' mL/kg)' : '') + (vstManual ? ' — escrito a mano' + (auto && Math.abs(auto - v) > 30 ? '; el cálculo daría ' + fmt(auto) + ' mL.' : '.') : grupo === 'nadler' ? ', por Nadler.' : ', por ' + ML_KG[grupo] + ' mL/kg.');
   }
   $('calc').addEventListener('input', sync); $('calc').addEventListener('change', sync); sync();
+  $('clearBtn').addEventListener('click', function(){ $('usarMax').checked = true; });
 
   $('clearBtn').addEventListener('click', function(){
     $('calc').reset(); vstManual = vecManual = false; last = null;
@@ -388,11 +386,9 @@
     var ceba = x.pct > 15;
     $('rpPrimeWrap').hidden = !ceba;
     if (ceba) $('rpPrime').innerHTML = (x.hto ? dd('Concentrado eritrocitario', fmt(x.ceCebado) + ' mL (Hto ' + fmt(x.htoce) + '%)') + dd('Solución salina o albúmina', fmt(x.dilCebado) + ' mL') : dd('Hematocrito', 'No capturado: la mezcla no se calculó')) + dd('Volumen total del cebado', fmt(x.vec) + ' mL');
-    $('rpTabNote').textContent = x.vst < 750
-      ? 'Con un VST menor de 750 mL el equipo no pasa del VEC típico en ninguna condición; la columna del máximo se muestra solo como referencia.'
-      : 'El equipo trabaja con el VEC típico; el máximo se alcanza de forma momentánea solo ante ciertas alarmas poco frecuentes. La situación se juzga con el máximo, por prudencia.';
+    $('rpTabNote').textContent = 'La situación se juzga con el VEC máximo, que es el peor escenario.' + (x.vst < 750 ? ' Con un VST menor de 750 mL el fabricante indica que el equipo no pasa del típico en ninguna condición, así que el margen queda del lado seguro.' : '');
     $('rpTab').innerHTML = PROCS.map(function(p){
-      var pct = p[1] / x.vst * 100, pctMax = p[2] / x.vst * 100, e = estado(x.vst < 750 ? pct : pctMax, x.kg), es = p[1] === x.vec || p[2] === x.vec;
+      var pct = p[1] / x.vst * 100, pctMax = p[2] / x.vst * 100, e = estado(pctMax, x.kg), es = p[1] === x.vec || p[2] === x.vec;
       return '<tr' + (es ? ' class="rec"' : '') + '><td>' + esc(p[0]) + (es ? ' ★' : '') + '</td><td>' + fmt(p[1]) + ' / ' + fmt(p[2]) + ' mL</td><td><b>' + fmt(pct, 1) + ' / ' + fmt(pctMax, 1) + '%</b></td><td>' + esc(e.t) + '</td></tr>';
     }).join('');
     $('rpData').innerHTML = dd('Grupo', GRUPO[x.grupo] || '—') + dd('Peso', x.kg ? fmt(x.kg, 1) + ' kg' : '—') + dd('Talla', x.cm ? fmt(x.cm) + ' cm' : '—') +
