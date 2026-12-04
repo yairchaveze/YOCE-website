@@ -435,14 +435,22 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid 
   body.print-chk .app { display: block; height: auto; }
   body.print-chk .stage { overflow: visible; padding: 0; }
   body.print-chk .bar, body.print-chk .m-top, body.print-chk .tabs, body.print-chk .nf-act,
-  body.print-chk #p-qdoc, body.print-chk #p-qguia, body.print-chk #p-qtct, body.print-chk #p-qcalc,
+  body.print-chk #p-qdoc, body.print-chk #p-qguia, body.print-chk #p-qtct, body.print-chk #p-qmfg, body.print-chk #p-qcalc,
   body.print-chk .home, body.print-chk .toc-fab { display: none !important; }
   body.print-chk #m-qc, body.print-chk #p-qchk { display: block !important; }
-  body.print-chk #p-qchk .note:first-child { display: none; }
-  body.print-chk .chk-g { break-inside: avoid; }
-  body.print-chk .chk-n { border: 0; border-bottom: 1px solid #c9d2d4; border-radius: 0; }
-  body.print-chk input[type=checkbox] { -webkit-appearance: none; appearance: none; width: 10px; height: 10px; border: 1px solid #506267; }
-  body.print-chk input[type=checkbox]:checked::after { content: "×"; display: block; margin: -5px 0 0 1px; font: 12pt/1 sans-serif; }
+  body.print-chk #p-qchk .note { display: none; }
+  body.print-chk { font-size: 9pt; }
+  body.print-chk .chk { gap: 4mm; margin-top: 3mm; }
+  body.print-chk .chk-g { break-inside: auto; }
+  body.print-chk .chk-g h3 { break-after: avoid; }
+  body.print-chk .chk-g li { break-inside: avoid; }
+  body.print-chk .chk-g h3 { font-size: 7.5pt; margin-bottom: 1mm; }
+  body.print-chk .chk-g li { padding: 1mm 0; border-bottom: 0; grid-template-columns: minmax(0, 3fr) minmax(0, 1fr); gap: 3mm; align-items: baseline; }
+  body.print-chk .chk-g label { font-size: 9pt; gap: 1.8mm; align-items: baseline; }
+  body.print-chk #chkHead fieldset { border: 0; padding: 0; }
+  body.print-chk input, body.print-chk select { border: 0 !important; border-bottom: 0.5pt solid #c9d2d4 !important; border-radius: 0 !important; background: none !important; }
+  body.print-chk input::placeholder { color: transparent !important; }
+  body.print-chk .chk-n { padding: 0; font-size: 8pt; }
 }
 .chk-ph { display: none; }
 @media print {
@@ -492,15 +500,71 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid 
   body.print-mfg .home, body.print-mfg .toc-fab { display: none !important; }
   body.print-mfg #m-qc, body.print-mfg #p-qmfg { display: block !important; }
   body.print-mfg #p-qmfg > .note { display: none; }
-  body.print-mfg .mfg-ph { display: block; margin-bottom: 4mm; font: 400 16pt/1.2 var(--font-display); }
-  body.print-mfg .mfg-ph small { display: block; font: 400 9pt/1.3 var(--font-body); color: #506267; }
+  body.print-mfg { font-size: 8.5pt; }
+  body.print-mfg .mfg-ph { display: block; margin-bottom: 2mm; font: 400 14pt/1.15 var(--font-display); }
+  body.print-mfg .mfg-ph small { display: inline; margin-left: 2mm; font: 400 8pt/1.3 var(--font-body); color: #506267; }
   body.print-mfg .mfg-wrap { display: block; }
-  body.print-mfg .mfg-e { break-before: page; break-inside: avoid; border: 0; padding: 0; background: #fff; }
-  body.print-mfg .mfg-e h3 { font-size: 13pt; }
+  body.print-mfg #mfgHead { margin-bottom: 3mm; }
   body.print-mfg #mfgHead fieldset { border: 0; padding: 0; }
-  body.print-mfg input, body.print-mfg select, body.print-mfg textarea { border: 0 !important; border-bottom: 1px solid #c9d2d4 !important; border-radius: 0 !important; }
-  body.print-mfg .mfg-c { border: 1px solid #c9d2d4 !important; }
+  body.print-mfg #mfgHead legend { font-size: 8pt; margin-bottom: 1mm; }
+  body.print-mfg #mfgHead .nf-grid, body.print-mfg #mfgHead fieldset > div { gap: 2mm 4mm; }
+  /* las etapas fluyen: solo se evita partirlas, no se fuerza una por hoja */
+  body.print-mfg .mfg-e { break-before: auto; break-inside: avoid; border: 0; border-top: 0.75pt solid #c9d2d4; border-radius: 0; padding: 2.5mm 0 0; margin: 0 0 3.5mm; background: #fff; }
+  body.print-mfg .mfg-e h3 { font-size: 10.5pt; margin-bottom: 1.5mm; }
+  body.print-mfg .mfg-e h4 { margin: 2mm 0 0.8mm; font-size: 7pt; }
+  body.print-mfg .mfg-hr, body.print-mfg .mfg-f, body.print-mfg .mfg-sig { gap: 1.5mm 4mm; grid-template-columns: repeat(auto-fit, minmax(38mm, 1fr)); }
+  body.print-mfg .mfg-e label { gap: 0; font-size: 7pt; }
+  body.print-mfg .mfg-e label input, body.print-mfg .mfg-e label select { padding: 0; font-size: 8.5pt; }
+  body.print-mfg .mfg-m th { padding: 0 2mm 0.5mm 0; font-size: 7pt; }
+  body.print-mfg .mfg-m td { padding: 0 2mm 0 0; }
+  body.print-mfg .mfg-m td input { padding: 0; font-size: 8pt; }
+  body.print-mfg .mfg-p li { grid-template-columns: minmax(0, 3fr) minmax(0, 1fr); gap: 3mm; padding: 0.7mm 0; border-bottom: 0; align-items: baseline; }
+  body.print-mfg .mfg-p label { gap: 1.8mm; font-size: 8.5pt; align-items: baseline; }
+  body.print-mfg .mfg-n, body.print-mfg .mfg-c { padding: 0; font-size: 8pt; }
+  body.print-mfg .mfg-c { min-height: 9mm; }
+  body.print-mfg .mfg-sig { margin-top: 2mm; padding-top: 1.5mm; }
+  body.print-mfg input, body.print-mfg select, body.print-mfg textarea { border: 0 !important; border-bottom: 0.5pt solid #c9d2d4 !important; border-radius: 0 !important; background: none !important; }
+  body.print-mfg .mfg-c { border: 0.5pt solid #c9d2d4 !important; }
   body.print-mfg input::placeholder { color: transparent !important; }
-  body.print-mfg input[type=checkbox] { -webkit-appearance: none; appearance: none; width: 10px; height: 10px; border: 1px solid #506267 !important; }
-  body.print-mfg input[type=checkbox]:checked::after { content: "×"; display: block; margin: -5px 0 0 1px; font: 12pt/1 sans-serif; }
+  body.print-mfg input[type=date]::-webkit-calendar-picker-indicator,
+  body.print-chk input[type=date]::-webkit-calendar-picker-indicator { display: none; }
+  body.print-mfg input[type=checkbox], body.print-chk input[type=checkbox] {
+    -webkit-appearance: none; appearance: none; box-sizing: border-box;
+    width: 9pt; height: 9pt; flex: 0 0 9pt; margin: 0; padding: 0;
+    border: 0.75pt solid #506267 !important; border-radius: 0 !important;
+    display: inline-grid; place-items: center; vertical-align: -1pt; translate: 0 1pt;
+  }
+  body.print-mfg input[type=checkbox]:checked::after, body.print-chk input[type=checkbox]:checked::after {
+    content: "\00d7"; display: block; margin: 0; font: 700 9pt/1 sans-serif; color: #0C1A1D;
+  }
+}
+
+@media print {
+  /* campos vacíos de fecha y hora: sin el mm/dd/aaaa ni el --:-- */
+  body.print-mfg input:invalid::-webkit-datetime-edit,
+  body.print-chk input:invalid::-webkit-datetime-edit { color: transparent; }
+  body.print-mfg #mfgHead .nf-grid > label, body.print-mfg #mfgHead label,
+  body.print-chk #chkHead label { background: none !important; padding: 0 !important; }
+  body.print-mfg #mfgHead label span, body.print-chk #chkHead label { font-size: 7pt; color: #506267; }
+  body.print-mfg #mfgHead input, body.print-chk #chkHead input, body.print-chk #chkHead select { font-size: 9pt; padding: 0 !important; }
+}
+
+@media print {
+  body.print-mfg #mfgHead fieldset, body.print-chk #chkHead fieldset { background: none !important; gap: 2mm 5mm; }
+  body.print-mfg #mfgHead input, body.print-chk #chkHead input, body.print-chk #chkHead select {
+    min-height: 0 !important; background: none !important;
+  }
+  body.print-mfg :focus, body.print-mfg :focus-visible,
+  body.print-chk :focus, body.print-chk :focus-visible { outline: 0 !important; border-color: #c9d2d4 !important; }
+  body.print-mfg ::selection, body.print-chk ::selection { background: none; }
+}
+
+@media print {
+  /* las etapas pueden partirse para no dejar media hoja en blanco, pero sus bloques no */
+  body.print-mfg .mfg-e { break-inside: auto; }
+  body.print-mfg .mfg-e h3, body.print-mfg .mfg-e h4 { break-after: avoid; }
+  body.print-mfg .mfg-hr, body.print-mfg .mfg-f, body.print-mfg .mfg-m,
+  body.print-mfg .mfg-p li, body.print-mfg .mfg-c, body.print-mfg .mfg-sig { break-inside: avoid; }
+  body.print-mfg input[type=time]::-webkit-calendar-picker-indicator,
+  body.print-chk input[type=time]::-webkit-calendar-picker-indicator { display: none; }
 }

@@ -10,7 +10,7 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preload" href="fonts/bricolage-grotesque-latin-300-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/lab-report.css?v=2">
-<link rel="stylesheet" href="css/calidad.css?v=20261204d">
+<link rel="stylesheet" href="css/calidad.css?v=20261204e">
 </head>
 <body data-api="https://yocelltherapy-calidad.yairchaveze.workers.dev">
 <div class="app">
@@ -428,7 +428,7 @@
           <fieldset><legend>Datos de la corrida</legend>
             <label>Lote del producto<input name="lote" placeholder="CART-2026-00"></label>
             <label>Folio del paciente<input name="folio" placeholder="Folio interno"></label>
-            <label>Fecha de inicio<input name="fecha" type="date"></label>
+            <label>Fecha de inicio<input name="fecha" type="date" required></label>
             <label>Operador<input name="operador" placeholder="Nombre"></label>
             <label>Caso del protocolo<select name="caso"><option value="">Sin definir</option><option>Caso 1</option><option>Caso 2</option><option>Caso 3</option><option>Caso 4</option></select></label>
             <label>Matriz usada<input name="matriz" placeholder="1, 2, 3 o propia"></label>
@@ -447,7 +447,7 @@
             <label>Lote del producto<input name="lote" placeholder="CART-2026-00"></label>
             <label>Folio del paciente<input name="folio" placeholder="Folio interno"></label>
             <label>Peso del paciente (kg)<input name="peso" type="number" step="any" inputmode="decimal"></label>
-            <label>Fecha de inicio<input name="fecha" type="date"></label>
+            <label>Fecha de inicio<input name="fecha" type="date" required></label>
             <label>Producto<input name="prod" placeholder="CAR-T anti-CD19"></label>
           </fieldset>
         </form>
@@ -502,6 +502,6 @@
 <script src="js/yoce-math.js?v=1" defer></script>
 <script src="js/portal-yoce.js?v=5" defer></script>
 <script src="js/portal-qc.js?v=3" defer></script>
-<script src="js/portal-mfg.js?v=1" defer></script>
+<script src="js/portal-mfg.js?v=2" defer></script>
 </body>
 </html>

@@ -138,7 +138,9 @@
       return '<label><span>' + esc(c[1]) + '</span><select data-k="' + k + '"><option value=""></option>' +
         c[2].map(function (o) { return '<option' + (v === o ? ' selected' : '') + '>' + esc(o) + '</option>'; }).join('') + '</select></label>';
     }
-    return '<label><span>' + esc(c[1]) + '</span><input type="' + tipo + '"' + (c[0] === 'n' ? ' step="any" inputmode="decimal"' : '') +
+    // required deja el campo :invalid mientras está vacío; así al imprimir se oculta el mm/dd/aaaa
+    var req = (c[0] === 'f' || c[0] === 'h') ? ' required' : '';
+    return '<label><span>' + esc(c[1]) + '</span><input type="' + tipo + '"' + (c[0] === 'n' ? ' step="any" inputmode="decimal"' : '') + req +
       ' data-k="' + k + '" value="' + esc(v || '') + '"></label>';
   }
 
