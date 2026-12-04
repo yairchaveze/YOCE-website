@@ -2,119 +2,17 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
-<title>Calculadora Recambio Plasmático · YoCellTherapy</title>
-<meta name="description" content="Calculadora clínica para recambio plasmático terapéutico basada en guías ASFA 2023. Fórmulas de Nadler y Gilcher/Terumo BCT.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@200;300;400;500;600&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
-<style>
-*{box-sizing:border-box;margin:0;padding:0}
-:root{
-  --g:#006b52;--gl:#00c49a;--g3:rgba(0,196,154,0.12);
-  --b:#0355a0;--bl:#2196f3;--b2:rgba(33,150,243,0.1);
-  --p:#6d28d9;--pl:#a78bfa;
-  --bg:#f0f4f8;
-  --bord2:rgba(15,23,42,0.09);--bord3:rgba(0,196,154,0.4);
-  --t:#0f172a;--t2:#1e293b;--m:#3d5166;--m2:#536880;
-  --warn:#92400e;--warn-bg:rgba(251,191,36,0.1);--warn-bord:rgba(251,191,36,0.35);
-  --danger:#991b1b;--danger-bg:rgba(239,68,68,0.08);--danger-bord:rgba(239,68,68,0.25);
-  --success-bg:rgba(0,196,154,0.08);--success-bord:rgba(0,196,154,0.3);
-}
-html{scroll-behavior:smooth;background:var(--bg)}
-body{background:transparent;color:var(--t);font-family:'Plus Jakarta Sans',sans-serif;overflow-x:clip;line-height:1;font-size:16px}
-#c{position:fixed;inset:0;pointer-events:none;z-index:0}
-.page{position:relative;z-index:1;max-width:920px;margin:0 auto;padding:0 1.25rem 4rem}
-nav{display:flex;align-items:center;justify-content:space-between;padding:1.2rem 0 2rem;border-bottom:1px solid var(--bord2);margin-bottom:2rem}
-.logo-wrap{display:flex;align-items:center;gap:10px;flex-shrink:0;text-decoration:none}
-.logo-mark{width:34px;height:34px;border-radius:8px;background:var(--g3);border:1px solid var(--bord3);display:flex;align-items:center;justify-content:center}
-.logo-text{font-family:'Bricolage Grotesque',"Helvetica Neue",Arial,sans-serif;font-size:14px;color:var(--t2);letter-spacing:.08em;line-height:1.4}
-.logo-text span{display:block;font-size:10px;color:var(--m2);letter-spacing:.15em;margin-top:2px}
-.back-btn{display:flex;align-items:center;gap:6px;font-family:'Bricolage Grotesque',"Helvetica Neue",Arial,sans-serif;font-size:14px;color:var(--m);text-decoration:none;letter-spacing:.08em;transition:color .2s}
-.back-btn:hover{color:var(--g)}
-
-/* HERO */
-.hero{background:rgba(255,255,255,0.9);border:1px solid var(--bord2);border-radius:16px;padding:1.75rem;margin-bottom:1.5rem;box-shadow:0 4px 24px rgba(0,0,0,.06);position:relative;overflow:hidden}
-.hero::before{content:'';position:absolute;top:0;left:0;right:0;height:4px;background:linear-gradient(90deg,var(--g),var(--gl),var(--b));border-radius:16px 16px 0 0}
-.kicker{font-family:'Bricolage Grotesque',"Helvetica Neue",Arial,sans-serif;font-size:11px;color:var(--g);letter-spacing:0;margin-bottom:.8rem;display:flex;align-items:center;gap:7px}
-.kicker::before{content:'';width:16px;height:1.5px;background:var(--gl);border-radius:2px}
-.hero h1{font-size:clamp(1.4rem,3vw,1.9rem);font-weight:700;letter-spacing:-.03em;color:var(--t);margin-bottom:.4rem;line-height:1.2}
-.hero p{font-size:18px;color:var(--m);line-height:1.82}
-.asfa-badge{display:inline-flex;align-items:center;gap:5px;background:var(--g3);border:1px solid var(--bord3);border-radius:20px;font-family:'Bricolage Grotesque',"Helvetica Neue",Arial,sans-serif;font-size:11px;color:var(--g);padding:4px 11px;letter-spacing:.1em;margin-top:.8rem;font-weight:500}
-
-/* DISCLAIMER */
-.disclaimer{background:var(--danger-bg);border:1px solid var(--danger-bord);border-radius:10px;padding:.85rem 1.1rem;font-size:15px;color:var(--danger);margin-bottom:1.5rem;line-height:1.7}
-.disclaimer strong{font-weight:600}
-
-/* STEP CARDS */
-.sc{background:rgba(255,255,255,0.88);border:1px solid var(--bord2);border-radius:14px;padding:1.25rem;margin-bottom:1rem;backdrop-filter:blur(4px)}
-.sh{display:flex;align-items:center;gap:10px;margin-bottom:.6rem}
-.sn{width:28px;height:28px;border-radius:50%;background:var(--g3);color:var(--g);display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:600;flex-shrink:0;border:1px solid var(--bord3)}
-.st{font-size:18px;font-weight:600;color:var(--t)}
-.sd{font-size:15px;color:var(--m);margin-bottom:.85rem;line-height:1.7}
-.ref-tag{display:inline-block;background:var(--success-bg);color:var(--g);border:0.5px solid var(--success-bord);border-radius:4px;font-size:11px;padding:1px 7px;margin-left:6px;font-weight:500;font-family:'Bricolage Grotesque',"Helvetica Neue",Arial,sans-serif}
-
-/* FORMULA SELECTOR */
-.formula-sel{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:.85rem}
-.fs-btn{padding:5px 13px;border-radius:8px;border:1px solid var(--bord2);font-size:14px;cursor:pointer;background:transparent;color:var(--m);transition:color .15s,background-color .15s,border-color .15s,opacity .15s,transform .15s,box-shadow .15s;font-family:'Plus Jakarta Sans',sans-serif}
-.fs-btn.a{background:var(--g3);border-color:var(--bord3);color:var(--g);font-weight:500}
-
-/* INPUTS */
-.ir{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:.85rem}
-.ig label{display:block;font-size:14px;color:var(--m2);margin-bottom:4px}
-input[type=number],select{width:100%;padding:8px 10px;border:1px solid var(--bord2);border-radius:8px;font-size:16px;color:var(--t);background:rgba(255,255,255,0.9);font-family:'Plus Jakarta Sans',sans-serif;transition:border-color .2s}
-input[type=number]:focus,select:focus{outline:none;border-color:var(--gl)}
-input[type=number]::placeholder{color:#b6bfca;font-style:italic}
-input[type=number].missing{border-color:#e53e3e;background:rgba(239,68,68,0.06)}
-.req-mark{color:#e53e3e;font-weight:700;margin-left:3px;display:none}
-.req-mark.show{display:inline}
-
-/* FORMULA BOX */
-.fb{background:var(--b2);border:1px solid rgba(33,150,243,.2);border-radius:8px;padding:.6rem .9rem;font-size:14px;color:var(--b);font-family:'Bricolage Grotesque',"Helvetica Neue",Arial,sans-serif;margin-bottom:.85rem;white-space:pre-wrap;line-height:1.6}
-
-/* RESULT GRID */
-.rg{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
-.rc{background:rgba(255,255,255,0.7);border:1px solid var(--bord2);border-radius:10px;padding:.75rem 1rem}
-.rl{font-size:13px;color:var(--m2);margin-bottom:4px;line-height:1.4}
-.rv{font-size:25px;font-weight:600;color:var(--t)}
-.ru{font-size:13px;color:var(--m)}
-.rc.success{background:var(--success-bg);border-color:var(--success-bord)}.rc.success .rv{color:var(--g)}.rc.success .rl{color:var(--g)}
-.rc.warn{background:var(--warn-bg);border-color:var(--warn-bord)}.rc.warn .rv{color:var(--warn)}.rc.warn .rl{color:var(--warn)}
-
-/* VOL TABS */
-.vt{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:.85rem}
-.vb{padding:6px 16px;border-radius:8px;border:1px solid var(--bord2);font-size:15px;cursor:pointer;background:transparent;color:var(--m);transition:color .15s,background-color .15s,border-color .15s,opacity .15s,transform .15s,box-shadow .15s;font-family:'Plus Jakarta Sans',sans-serif}
-.vb.a{background:var(--g3);border-color:var(--bord3);color:var(--g);font-weight:500}
-.vb.custom{border-style:dashed}
-
-/* WARN BOX */
-.warn-box{background:var(--warn-bg);border:1px solid var(--warn-bord);border-radius:8px;padding:.6rem .9rem;font-size:14.5px;color:var(--warn);margin-bottom:.85rem;display:none;line-height:1.6}
-
-/* SUMMARY */
-.sum-box{background:rgba(255,255,255,0.85);border:1px solid var(--success-bord);border-radius:10px;padding:1rem 1.25rem;font-size:15.5px;color:var(--t);line-height:2.1}
-.sum-box strong{color:var(--g)}
-.refs{margin-top:1rem;font-size:12px;color:var(--m2);line-height:1.8;padding-top:.75rem;border-top:1px solid var(--bord2)}
-.refs em{font-style:italic}
-
-footer{border-top:1px solid var(--bord2);padding-top:1.2rem;display:flex;justify-content:space-between;align-items:center;margin-top:2rem;flex-wrap:wrap;gap:.5rem}
-footer p{font-size:13px;color:var(--m2)}
-.f-mark{font-family:'Bricolage Grotesque',"Helvetica Neue",Arial,sans-serif;font-size:13px;color:var(--g);letter-spacing:.12em;font-weight:500}
-
-@media(max-width:680px){
-  .page{padding:0 .9rem 3rem}
-  .rg{grid-template-columns:1fr 1fr}
-}
-</style>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300;12..96,400;12..96,600&family=Hanken+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calculadora de recambio plasmático terapéutico (RPT) | YoCellTherapy</title>
+<meta name="description" content="Calculadora de recambio plasmático terapéutico: volumen sanguíneo total (Nadler por sexo), volumen plasmático, volumen de recambio y albúmina al 5% con solución salina, según guías ASFA 2023. Prescripción imprimible.">
 <link rel="icon" type="image/svg+xml" href="/yct-favicon.svg">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="preload" href="fonts/bricolage-grotesque-latin-300-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="yct-theme.css">
+<link rel="stylesheet" href="css/predictor.css?v=16">
+<link rel="stylesheet" href="css/herramientas.css?v=1">
 <script>document.documentElement.classList.add('js');</script>
-<style>
-/* Hallmark · checked · built: the project · redesign: polish · v2.0.0 */
-html,body{overflow-x:clip}
-:where(a,button,summary,input,select,textarea,[tabindex]):focus-visible{outline:2px solid currentColor;outline-offset:2px}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
-</style>
 </head>
 <body>
 <!-- yct:header -->
@@ -132,130 +30,135 @@ html,body{overflow-x:clip}
 <button type="button" class="yct-burger" id="yctBurger" aria-expanded="false" aria-controls="yctLinks" aria-label="Menú"><span></span><span></span></button>
 </div></div>
 <!-- /yct:header -->
+<main class="pv">
+<div class="pv-wrap">
 
+<section class="pv-head">
+  <h1>Calculadora de <em>recambio plasmático terapéutico (RPT).</em></h1>
+  <p class="lead">Calcula el volumen sanguíneo total (VST), el volumen plasmático (VP), el volumen de recambio y la albúmina humana al 5% con solución salina para el reemplazo, según las guías de la American Society for Apheresis (ASFA) 2023.</p>
+  <dl class="figs">
+    <div><dt>1–1.5</dt><dd>volúmenes plasmáticos en la mayoría de las indicaciones (ASFA 2023)</dd></div>
+    <div><dt>5%</dt><dd>albúmina humana, fluido de reemplazo estándar</dd></div>
+    <div><dt>VST</dt><dd>fórmula de Nadler por sexo, o el valor del equipo</dd></div>
+    <div><dt>1</dt><dd>hoja de prescripción imprimible</dd></div>
+  </dl>
+</section>
 
+<section class="tool" id="calculadora" aria-labelledby="t-tool">
+  <div class="tool-intro">
+    <h2 id="t-tool">Calcular</h2>
+    <p>El cálculo se hace en tu navegador; no se envía ni se guarda ningún dato.</p>
+  </div>
 
+  <form class="calc" id="calc" novalidate>
+    <fieldset>
+      <legend>Paciente</legend>
+      <div class="segs">
+        <div><p class="note">Sexo</p>
+          <div class="seg"><input type="radio" name="sexo" id="s1" value="M" required><label for="s1">Hombre</label><input type="radio" name="sexo" id="s2" value="F"><label for="s2">Mujer</label></div></div>
+      </div>
+      <div class="fields four" style="margin-top:var(--space-md)">
+        <div class="f"><label for="peso">Peso <span>kg</span></label><input id="peso" type="number" inputmode="decimal" min="3" max="250" step="0.1" required></div>
+        <div class="f"><label for="talla">Talla <span>cm</span></label><input id="talla" type="number" inputmode="decimal" min="50" max="230" step="1" required></div>
+        <div class="f"><label for="hto">Hematocrito <span>%</span></label><input id="hto" type="number" inputmode="decimal" min="10" max="65" step="0.1" required></div>
+        <div class="f"><label for="vst">VST <span>mL</span></label><input id="vst" type="number" inputmode="numeric" min="300" max="12000" step="1"></div>
+      </div>
+      <p class="note" id="vstNote">El VST se calcula con Nadler. Si tu equipo (Optia) da otro valor, escríbelo y se usa ese.</p>
+    </fieldset>
 
-<canvas id="c"></canvas>
-<div class="page">
+    <fieldset>
+      <legend>Volumen de recambio <small>ASFA 2023</small></legend>
+      <div class="seg seg--wrap" role="radiogroup" aria-label="Volúmenes plasmáticos">
+        <input type="radio" name="vp" id="v1" value="1" checked><label for="v1">1 VP</label>
+        <input type="radio" name="vp" id="v15" value="1.5"><label for="v15">1.5 VP</label>
+        <input type="radio" name="vp" id="v2" value="2"><label for="v2">2 VP</label>
+        <input type="radio" name="vp" id="vc" value="c"><label for="vc">Otro</label>
+      </div>
+      <div class="fields" id="vcWrap" hidden style="margin-top:var(--space-sm)"><div class="f"><label for="vpc">Volúmenes plasmáticos</label><input id="vpc" type="number" inputmode="decimal" min="0.5" max="4" step="0.1" value="1.2"></div></div>
+      <aside class="plx-box" style="margin-top:var(--space-sm)"><p class="plx-t">Guía ASFA 2023</p><p><b>1 a 1.5 VP:</b> la mayoría de las indicaciones (Guillain-Barré, miastenia gravis, PTT, etc.). <b>1 a 2 VP:</b> intoxicaciones, algunas vasculitis. <b>Más de 2 VP:</b> recambio de alto volumen, solo en indicaciones específicas; revisar la ficha ASFA del diagnóstico.</p></aside>
+    </fieldset>
 
-<nav>
-  <a href="/" class="logo-wrap">
-    <div class="logo-mark">
-      <img src="YOCE_logo.svg" width="22" height="22" alt="YOCE" style="display:block" onerror="this.parentElement.innerHTML='<span style=font-family:monospace;font-size:9px;color:#006b52;font-weight:600>YOCE</span>'"/>
+    <fieldset>
+      <legend>Solución de reemplazo</legend>
+      <div class="fields">
+        <div class="f"><label for="alb">Albúmina disponible</label><select id="alb"><option value="20">20%</option><option value="25">25%</option><option value="5">5% (lista para usar)</option></select></div>
+        <div class="f"><label for="frasco">Volumen por frasco <span>mL</span></label><input id="frasco" type="number" inputmode="numeric" min="10" max="1000" step="1" value="50"></div>
+        <div class="f"><label for="final">Concentración final <span>%</span></label><input id="final" type="number" inputmode="decimal" min="3" max="5" step="0.5" value="5"></div>
+      </div>
+      <p class="note">La albúmina concentrada se diluye con NaCl 0.9% hasta la concentración final (C₁V₁ = C₂V₂). El plasma fresco congelado se reserva para pacientes con coagulopatía o PTT.</p>
+    </fieldset>
+
+    <fieldset>
+      <legend>Datos para el reporte <small>opcional</small></legend>
+      <div class="fields">
+        <div class="f"><label for="rep_pac">Folio o iniciales del paciente</label><input id="rep_pac" type="text" autocomplete="off" maxlength="40"></div>
+        <div class="f"><label for="rep_dx">Diagnóstico o indicación</label><input id="rep_dx" type="text" autocomplete="off" maxlength="60"></div>
+        <div class="f"><label for="rep_ses">Sesión</label><input id="rep_ses" type="text" autocomplete="off" maxlength="20" placeholder="p. ej. 1 de 5"></div>
+      </div>
+      <p class="note">Solo aparecen en el reporte impreso.</p>
+    </fieldset>
+
+    <div class="go">
+      <div class="go-row"><button class="btn" type="submit">Calcular</button><button class="btn btn--quiet" type="button" id="clearBtn">Limpiar datos</button></div>
+      <p class="msg" id="calcMsg" role="alert"></p>
     </div>
-    <div class="logo-text">Yo<b>Cell</b>Therapy<span>Asesoría Científica · Cell Therapy</span></div>
-  </a>
-  <a href="/" class="back-btn">Volver al inicio</a>
-</nav>
+  </form>
 
-<!-- HERO -->
-<div class="hero">
-  <div class="kicker">IA en Ciencias de la Salud · Herramientas Clínicas</div>
-  <h1>Calculadora de Recambio Plasmático Terapéutico</h1>
-  <p>Herramienta didáctica para el cálculo del Volumen Sanguíneo Total (VST), Volumen Plasmático (VP) y solución de reemplazo con albúmina en procedimientos de Recambio Plasmático Terapéutico (RPT), también conocido como Therapeutic Plasma Exchange (TPE).</p>
-  <div class="asfa-badge">Basado en guías ASFA 2023 · 9th Special Issue · J Clin Apheresis 2023;38:77-278</div>
-</div>
-
-<!-- DISCLAIMER -->
-<div class="disclaimer">
-  <strong>⚠ Nota importante:</strong> Esta calculadora es una herramienta de apoyo didáctico únicamente. Los resultados deben ser siempre revisados y validados por el personal de aféresis certificado y/o el médico tratante antes de iniciar cualquier procedimiento. No sustituye el juicio clínico profesional.
-</div>
-
-<!-- PASO 1 -->
-<div class="sc">
-  <div class="sh"><div class="sn">1</div><div class="st">Datos del paciente</div></div>
-  <p class="sd">
-    El <strong>Volumen Sanguíneo Total (VST)</strong> se calcula con la fórmula de <strong>Nadler</strong>, estándar bibliográfico internacional validado (Nadler SB et al., <em>Surgery</em> 1962). A partir del VST y el Hematocrito (HTo), se obtiene la fracción plasmática y el Volumen Plasmático (VP) que equivale a 1 volemia.
-  </p>
-  <div style="display:inline-flex;align-items:center;gap:6px;background:var(--g3);border:1px solid var(--bord3);border-radius:8px;padding:5px 13px;font-size:12px;color:var(--g);font-weight:500;margin-bottom:.85rem">
-    ✓ Fórmula de Nadler, Nadler SB et al. <em>Surgery.</em> 1962;51(2):224-232
-  </div>
-  <div class="ir">
-    <div class="ig"><label>Peso (kg)<span class="req-mark" id="rm-peso">*</span></label><input type="number" id="peso" placeholder="107.8" step="0.1" oninput="calc()"></div>
-    <div class="ig"><label>Talla (cm)<span class="req-mark" id="rm-talla">*</span></label><input type="number" id="talla" placeholder="179" step="1" oninput="calc()"></div>
-    <div class="ig"><label>Hematocrito, HTo (%)<span class="req-mark" id="rm-hto">*</span></label><input type="number" id="hto" placeholder="25.3" step="0.1" min="1" max="99" oninput="calc()"></div>
-
-  </div>
-  <div class="fb" id="f-vst">—</div>
-  <div class="rg">
-    <div class="rc"><div class="rl">Volumen Sanguíneo Total (VST)</div><div class="rv" id="r-vst">—</div><div class="ru">mL</div></div>
-    <div class="rc"><div class="rl">Fracción plasmática (100 − HTo)</div><div class="rv" id="r-fp">—</div><div class="ru">%</div></div>
-    <div class="rc success"><div class="rl">Volumen Plasmático (VP) = 1 volemia</div><div class="rv" id="r-vp">—</div><div class="ru">mL</div></div>
-  </div>
-</div>
-
-<!-- PASO 2 -->
-<div class="sc">
-  <div class="sh"><div class="sn">2</div><div class="st">Volumen de recambio <span class="ref-tag">ASFA 2023</span></div></div>
-  <p class="sd">
-    Según las guías <strong>ASFA 2023</strong>, el volumen de recambio varía según el diagnóstico:
-    <br>• <strong>1-1.5 VP</strong>: mayoría de indicaciones (Guillain-Barré, ADEM, TTP, miastenia gravis, etc.)
-    <br>• <strong>1-2 VP</strong>: intoxicaciones/venenos, vasculitis, esclerodermia
-    <br>• <strong>&gt;2 VP</strong>: High-Volume TPE, solo en indicaciones especiales (revisar ficha ASFA)
-  </p>
-  <div class="vt">
-    <button class="vb a" onclick="setVol(1,this)">1 VP</button>
-    <button class="vb" onclick="setVol(1.5,this)">1.5 VP</button>
-    <button class="vb" onclick="setVol(2,this)">2 VP</button>
-    <button class="vb custom" onclick="setVol('custom',this)">Personalizado ✎</button>
-  </div>
-  <div id="custom-input" style="display:none;margin-bottom:.85rem">
-    <div class="ig"><label>Número de Volúmenes Plasmáticos (VP)</label><input type="number" id="vol-custom" value="1.2" step="0.1" min="0.5" max="4" oninput="calc()"></div>
-  </div>
-  <div class="warn-box" id="warn-2vp">⚠ Volúmenes &gt;2 VP corresponden a <strong>High-Volume TPE</strong>. Revisar indicación específica en guías ASFA 2023 y confirmar con médico tratante antes de proceder.</div>
-  <div class="rg">
-    <div class="rc success"><div class="rl">Volumen de recambio total</div><div class="rv" id="r-vrec">—</div><div class="ru">mL</div></div>
-    <div class="rc"><div class="rl">Múltiplo de VP utilizado</div><div class="rv" id="r-factor">—</div><div class="ru">× VP</div></div>
-  </div>
-</div>
-
-<!-- PASO 3 -->
-<div class="sc">
-  <div class="sh"><div class="sn">3</div><div class="st">Solución de reemplazo, Albúmina humana al 5% <span class="ref-tag">ASFA 2023</span></div></div>
-  <p class="sd">
-    La <strong>albúmina humana al 5%</strong> es el fluido de reemplazo estándar según guías ASFA 2023. El plasma fresco congelado (PFC) se reserva para pacientes con coagulopatía significativa.
-    <br>Se utiliza la fórmula <strong>C₁V₁ = C₂V₂</strong> para diluir la albúmina concentrada disponible hasta una concentración final del 5% en el volumen de recambio total.
-  </p>
-  <div class="ir">
-    <div class="ig">
-      <label>Concentración de albúmina disponible (%)</label>
-      <select id="conc-alb" oninput="calc()">
-        <option value="20" selected>20%</option>
-        <option value="25">25%</option>
-        <option value="4">4%</option>
-        <option value="5">5% (lista para usar)</option>
-      </select>
+  <aside class="result" aria-live="polite" aria-labelledby="t-res">
+    <h2 id="t-res" class="visually-hidden">Resultado</h2>
+    <p class="empty" id="resEmpty">El resultado aparece aquí al calcular.</p>
+    <div id="resOut" hidden>
+      <p class="r-unit">Volumen de recambio</p>
+      <div class="r-num" id="rNum">0</div>
+      <p class="r-unit" id="rUnit">mL</p>
+      <p class="r-goal" id="rGoal"></p>
+      <dl class="r-rows">
+        <div><dt>Volumen sanguíneo total (VST)</dt><dd id="oVst"></dd></div>
+        <div><dt>Volumen plasmático (1 VP)</dt><dd id="oVp"></dd></div>
+        <div><dt>Albúmina a usar</dt><dd id="oAlb"></dd></div>
+        <div><dt>Frascos</dt><dd id="oFr"></dd></div>
+        <div><dt>NaCl 0.9% a agregar</dt><dd id="oSs"></dd></div>
+        <div><dt>Albúmina total administrada</dt><dd id="oG"></dd></div>
+      </dl>
+      <p class="r-warn" id="rWarn" hidden></p>
+      <details class="r-calc"><summary>Ver el cálculo</summary><pre id="oCalc"></pre></details>
+      <button class="btn btn--band" type="button" id="printBtn">Imprimir prescripción</button>
     </div>
-    <div class="ig"><label>Volumen por frasco (mL)</label><input type="number" id="vol-frasco" value="50" step="1" oninput="calc()"></div>
-  </div>
-  <div class="fb" id="f-alb">—</div>
-  <div class="rg">
-    <div class="rc warn"><div class="rl">Albúmina a utilizar</div><div class="rv" id="r-alb">—</div><div class="ru">mL</div></div>
-    <div class="rc warn"><div class="rl">Frascos necesarios</div><div class="rv" id="r-frascos">—</div><div class="ru">frascos</div></div>
-    <div class="rc"><div class="rl">Solución Salina 0.9% (NaCl) a agregar</div><div class="rv" id="r-ss">—</div><div class="ru">mL</div></div>
-  </div>
-</div>
+  </aside>
+</section>
 
-<!-- PASO 4 RESUMEN -->
-<div class="sc" style="background:var(--success-bg);border-color:var(--success-bord)">
-  <div class="sh">
-    <div class="sn" style="background:var(--g);color:#fff;border-color:var(--g)">4</div>
-    <div class="st" style="color:var(--g)">Resumen de prescripción</div>
-  </div>
-  <div class="sum-box" id="r-sum">—</div>
-  <div class="refs">
-    <strong>Referencias bibliográficas:</strong><br>
-    1. Connelly-Smith L et al. Guidelines on the Use of Therapeutic Apheresis in Clinical Practice, Evidence-Based Approach from the Writing Committee of the American Society for Apheresis: The Ninth Special Issue. <em>Journal of Clinical Apheresis.</em> 2023;38:77-278. DOI: 10.1002/jca.22043<br>
-    2. Nadler SB, Hidalgo JU, Bloch T. Prediction of blood volume in normal human adults. <em>Surgery.</em> 1962;51(2):224-232.<br>
-  </div>
-</div>
+<section class="warnbox" aria-labelledby="t-warn">
+  <h2 id="t-warn">Antes de usarlo</h2>
+  <ul>
+    <li>Es una herramienta de apoyo. La prescripción la debe revisar y validar el médico tratante o el personal de aféresis certificado.</li>
+    <li>El volumen de recambio depende del diagnóstico: revisa la ficha ASFA 2023 de la indicación (categoría, grado de recomendación, volumen y frecuencia).</li>
+    <li>Nadler sobreestima el VST en pacientes con obesidad y no está validada en niños pequeños; si el equipo da otro VST, usa el del equipo.</li>
+    <li>El reemplazo solo con albúmina baja los factores de coagulación y las inmunoglobulinas; vigila coagulación en sesiones seguidas.</li>
+  </ul>
+</section>
 
-<footer>
-  <p>© 2026 Yair Omar Chávez-Estrada · YOCE · Herramienta didáctica</p>
-  <span class="f-mark">yocelltherapy.com</span>
-</footer>
-<!-- yct:footer -->
+<section aria-labelledby="t-specs">
+  <h2 id="t-specs">Ficha técnica</h2>
+  <dl class="specs">
+    <div><dt>VST (Nadler)</dt><dd>Hombre: 0.3669 × talla³ (m) + 0.03219 × peso (kg) + 0.6041. Mujer: 0.3561 × talla³ + 0.03308 × peso + 0.1833 (litros)</dd></div>
+    <div><dt>Volumen plasmático</dt><dd>VP = VST × (1 − hematocrito/100)</dd></div>
+    <div><dt>Recambio</dt><dd>Volumen de recambio = VP × número de volúmenes plasmáticos</dd></div>
+    <div><dt>Albúmina</dt><dd>C₁V₁ = C₂V₂: albúmina (mL) = concentración final × recambio ÷ concentración disponible; el resto es NaCl 0.9%</dd></div>
+    <div><dt>Referencias</dt><dd>Connelly-Smith L et al. Guidelines on the Use of Therapeutic Apheresis in Clinical Practice, Ninth Special Issue. J Clin Apher 2023;38:77-278. Nadler SB, Hidalgo JU, Bloch T. Surgery 1962;51:224-32.</dd></div>
+    <div><dt>Versión</dt><dd>2.0, diciembre 2026</dd></div>
+  </dl>
+</section>
+
+<p class="autoria">© 2026 Yair Omar Chávez-Estrada · YoCellTherapy. Herramienta de apoyo para uso clínico de referencia; no sustituye el juicio del equipo médico.</p>
+
+<section class="cta">
+  <p>¿Necesitas una herramienta para tu unidad de aféresis?</p>
+  <a class="btn btn--quiet" href="contacto.html">Contactar</a>
+</section>
+
+</div>
+</main>
+<div class="page"><!-- yct:footer -->
 <div class="yct-foot"><div class="yct-foot-in">
 <div><a class="yct-brand" href="/"><img src="yct-favicon.svg" alt="" width="34" height="34"><span>Yo<b>Cell</b>Therapy</span></a><p>Consultoría científica en terapia celular, manufactura cGMP e inteligencia artificial aplicada a la salud. Monterrey, México.</p></div>
 <div><h4>Sitio</h4><ul><li><a href="/#plataforma">Plataforma</a></li><li><a href="cart-vector.html">CAR-T</a></li><li><a href="ia-salud.html">Herramientas</a></li><li><a href="/#publicaciones">Publicaciones</a></li><li><a href="contacto.html">Contacto</a></li></ul></div>
@@ -263,127 +166,130 @@ html,body{overflow-x:clip}
 </div><div class="yct-foot-bot"><span>© 2026 YoCellTherapy · Yair Omar Chávez-Estrada</span><span>Cell Therapy · AI · R&amp;D</span></div></div>
 <script src="yct-site.js" defer></script>
 <!-- /yct:footer -->
-
-
-
-
 </div>
 
-<!-- CANVAS ANIMATION — Gotas de plasma ámbar -->
+<section class="report" id="report" aria-hidden="true">
+  <header class="rp-head">
+    <div class="rp-logo"><svg viewBox="0 0 512 512" aria-hidden="true"><defs><radialGradient id="rpg"><stop offset="0" stop-color="#7F9CFF" stop-opacity=".55"/><stop offset="1" stop-color="#7F9CFF" stop-opacity="0"/></radialGradient></defs><g transform="translate(256 256) scale(1.55) translate(-256 -256)"><circle cx="256" cy="256" r="96" fill="#43C6A5" fill-opacity="0.17"/><circle cx="256" cy="256" r="150" fill="none" stroke="#43C6A5" stroke-width="24"/><path d="M202 199L256 260.5L310 199M256 260.5V323.5" fill="none" stroke="#0C1A1D" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"/><circle cx="371.8" cy="183.8" r="52" fill="url(#rpg)"/><circle cx="371.8" cy="183.8" r="28" fill="#7F9CFF"/></g></svg><span>Yo<b>Cell</b>Therapy</span></div>
+    <div class="rp-title"><p>Prescripción de recambio plasmático terapéutico</p><p>Volumen de recambio y solución de reemplazo · guías ASFA 2023</p></div>
+    <div class="rp-code"><p>YCT-FMT-002</p><p>Versión 01</p></div>
+  </header>
+  <p class="rp-meta" id="rpMeta"></p>
+  <dl class="rp-ids" id="rpIds"></dl>
+  <div class="rp-result">
+    <div><p class="rp-lbl">Volumen de recambio</p><p class="rp-num" id="rpNum"></p><p>mL</p></div>
+    <div><p class="rp-goal" id="rpGoal"></p><dl id="rpRes"></dl></div>
+  </div>
+  <h2>Preparación de la solución de reemplazo</h2>
+  <table class="rp-tab"><thead><tr><th scope="col">Componente</th><th scope="col">Volumen</th><th scope="col">Detalle</th></tr></thead><tbody id="rpTab"></tbody></table>
+  <h2>Datos del paciente</h2>
+  <dl class="rp-grid" id="rpData"></dl>
+  <h2>Cálculo</h2>
+  <pre class="rp-calc" id="rpCalc"></pre>
+  <p class="rp-note">Herramienta de apoyo; la prescripción debe ser revisada y validada por el médico tratante o el personal de aféresis certificado. Volumen de recambio según la ficha ASFA 2023 de la indicación. Referencias: Connelly-Smith L et al. J Clin Apher 2023;38:77-278. Nadler SB et al. Surgery 1962;51:224-32.</p>
+  <footer class="rp-foot"><span>YCT-FMT-002, versión 01, emisión 04/12/2026</span><span>Página 1 de 1</span><span>yocelltherapy.com</span></footer>
+</section>
+
 <script>
-const canvas=document.getElementById('c'),ctx=canvas.getContext('2d');
-let W,H,t=0;
-const DROPS=[];
-const PLASMA=['234,179,8','250,204,21','245,158,11','253,224,71'];
-function resize(){W=canvas.width=window.innerWidth;H=canvas.height=window.innerHeight;}
-resize();window.addEventListener('resize',resize);
-for(let i=0;i<26;i++){
-  DROPS.push({
-    x:Math.random()*window.innerWidth,y:Math.random()*window.innerHeight+window.innerHeight*0.2,
-    vy:0.12+Math.random()*0.22,
-    sway:Math.random()*Math.PI*2,swaySpeed:0.004+Math.random()*0.006,swayAmp:14+Math.random()*18,
-    r:3+Math.random()*7,col:PLASMA[Math.floor(Math.random()*PLASMA.length)],
-    phase:Math.random()*Math.PI*2
+(function(){
+  var $ = function(id){ return document.getElementById(id); };
+  var fmt = function(n, d){ return (+n).toLocaleString('es-MX', { minimumFractionDigits: d || 0, maximumFractionDigits: d || 0 }); };
+  var esc = function(t){ return String(t).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); };
+  var radio = function(n){ var r = document.querySelector('input[name=' + n + ']:checked'); return r ? r.value : ''; };
+  var vstManual = false, last = null;
+
+  function nadler(sexo, cm, kg){
+    var h = cm / 100;
+    return Math.round((sexo === 'M' ? 0.3669 * h * h * h + 0.03219 * kg + 0.6041 : 0.3561 * h * h * h + 0.03308 * kg + 0.1833) * 1000);
+  }
+  function sync(e){
+    if (e && e.target.id === 'vst') vstManual = $('vst').value.trim() !== '';
+    $('vcWrap').hidden = radio('vp') !== 'c';
+    var s = radio('sexo'), kg = parseFloat($('peso').value), cm = parseFloat($('talla').value), nv = s && kg > 0 && cm > 50 ? nadler(s, cm, kg) : null;
+    if (nv && !vstManual) $('vst').value = nv;
+    var v = parseFloat($('vst').value);
+    $('vstNote').innerHTML = v > 0 && kg > 0 ? 'VST: <b>' + fmt(v) + ' mL</b> (' + fmt(v / kg) + ' mL/kg)' + (vstManual ? ' — escrito a mano' + (nv && Math.abs(nv - v) > 50 ? '; Nadler daría ' + fmt(nv) + ' mL.' : '.') : ', por Nadler.') : 'El VST se calcula con Nadler. Si tu equipo (Optia) da otro valor, escríbelo y se usa ese.';
+  }
+  $('calc').addEventListener('input', sync); $('calc').addEventListener('change', sync); sync();
+
+  $('clearBtn').addEventListener('click', function(){
+    $('calc').reset(); vstManual = false; last = null; $('calcMsg').textContent = ''; $('resOut').hidden = true; $('resEmpty').hidden = false;
+    [].forEach.call($('calc').querySelectorAll('[aria-invalid]'), function(el){ el.removeAttribute('aria-invalid'); });
+    sync(); document.querySelector('input[name=sexo]').focus();
   });
-}
-function frame(){
-  ctx.clearRect(0,0,W,H);t+=0.016;
-  DROPS.forEach(d=>{
-    d.y-=d.vy;
-    d.sway+=d.swaySpeed;
-    if(d.y<-20){d.y=H+20;d.x=Math.random()*W;}
-    const x=d.x+Math.sin(d.sway)*d.swayAmp;
-    const pulse=0.5+0.5*Math.sin(t*1.1+d.phase);
-    const a=0.12+0.1*pulse;
-    const g=ctx.createRadialGradient(x,d.y,0,x,d.y,d.r*4);
-    g.addColorStop(0,`rgba(${d.col},${a*0.9})`);g.addColorStop(0.6,`rgba(${d.col},${a*0.25})`);g.addColorStop(1,`rgba(${d.col},0)`);
-    ctx.beginPath();ctx.arc(x,d.y,d.r*4,0,Math.PI*2);ctx.fillStyle=g;ctx.fill();
-    ctx.beginPath();ctx.arc(x,d.y,d.r,0,Math.PI*2);
-    ctx.fillStyle=`rgba(${d.col},${0.28+0.16*pulse})`;ctx.fill();
-    ctx.strokeStyle=`rgba(${d.col},${0.4+0.2*pulse})`;ctx.lineWidth=0.8;ctx.stroke();
+
+  $('calc').addEventListener('submit', function(e){
+    e.preventDefault();
+    var msg = $('calcMsg'), bad = [];
+    if (!radio('sexo')) { msg.textContent = 'Elige el sexo del paciente.'; document.querySelector('input[name=sexo]').focus(); return; }
+    ['peso', 'talla', 'hto', 'vst', 'frasco', 'final'].concat(radio('vp') === 'c' ? ['vpc'] : []).forEach(function(k){
+      var el = $(k), v = parseFloat(el.value), ok = isFinite(v) && v >= +el.min && v <= +el.max;
+      el.setAttribute('aria-invalid', ok ? 'false' : 'true'); if (!ok) bad.push(el);
+    });
+    if (bad.length) { msg.textContent = 'Completa los campos marcados con un valor válido.'; bad[0].focus(); return; }
+    msg.textContent = '';
+    var x = { sexo: radio('sexo'), peso: +$('peso').value, talla: +$('talla').value, hto: +$('hto').value, vst: Math.round(+$('vst').value),
+      factor: radio('vp') === 'c' ? +$('vpc').value : +radio('vp'), alb: +$('alb').value, frasco: +$('frasco').value, final: +$('final').value, manual: vstManual };
+    x.nadler = nadler(x.sexo, x.talla, x.peso);
+    x.vp = Math.round(x.vst * (1 - x.hto / 100));
+    x.rec = Math.round(x.vp * x.factor);
+    if (x.final > x.alb) x.final = x.alb;
+    x.albMl = Math.round(x.final * x.rec / x.alb);
+    x.frascos = Math.ceil(x.albMl / x.frasco);
+    x.ss = x.rec - x.albMl;
+    x.gramos = Math.round(x.rec * x.final / 100);
+    x.when = new Date();
+    last = x; show();
   });
-  requestAnimationFrame(frame);
-}
-frame();
+
+  function calcText(x){
+    var h = (x.talla / 100).toFixed(2);
+    var t = x.manual ? 'VST = ' + fmt(x.vst) + ' mL (valor del equipo; Nadler daría ' + fmt(x.nadler) + ' mL)\n'
+      : 'VST (Nadler, ' + (x.sexo === 'M' ? 'hombre' : 'mujer') + ') = ' + (x.sexo === 'M' ? '0.3669' : '0.3561') + ' × ' + h + '³ + ' + (x.sexo === 'M' ? '0.03219' : '0.03308') + ' × ' + x.peso + ' + ' + (x.sexo === 'M' ? '0.6041' : '0.1833') + ' = ' + fmt(x.vst) + ' mL\n';
+    t += 'VP = ' + fmt(x.vst) + ' × (1 − ' + x.hto + '/100) = ' + fmt(x.vp) + ' mL\n';
+    t += 'Recambio = ' + fmt(x.vp) + ' × ' + x.factor + ' VP = ' + fmt(x.rec) + ' mL\n';
+    t += x.alb === x.final ? 'Albúmina al ' + x.alb + '% lista para usar: ' + fmt(x.rec) + ' mL'
+      : 'Albúmina: (' + x.final + '% × ' + fmt(x.rec) + ') ÷ ' + x.alb + '% = ' + fmt(x.albMl) + ' mL; NaCl 0.9% = ' + fmt(x.rec) + ' − ' + fmt(x.albMl) + ' = ' + fmt(x.ss) + ' mL';
+    return t;
+  }
+  function show(){
+    var x = last;
+    $('resEmpty').hidden = true; $('resOut').hidden = false;
+    $('rNum').textContent = fmt(x.rec);
+    $('rGoal').textContent = x.factor + ' volumen' + (x.factor === 1 ? '' : 'es') + ' plasmático' + (x.factor === 1 ? '' : 's') + ' · reemplazo con albúmina al ' + x.final + '%.';
+    $('oVst').textContent = fmt(x.vst) + ' mL' + (x.manual ? ' (equipo)' : '');
+    $('oVp').textContent = fmt(x.vp) + ' mL';
+    $('oAlb').textContent = fmt(x.albMl) + ' mL al ' + x.alb + '%';
+    $('oFr').textContent = x.frascos + ' × ' + x.frasco + ' mL';
+    $('oSs').textContent = fmt(x.ss) + ' mL';
+    $('oG').textContent = fmt(x.gramos) + ' g';
+    var w = [];
+    if (x.factor > 2) w.push('Más de 2 VP es recambio de alto volumen: revisa la indicación en la ficha ASFA 2023 y confírmalo con el médico tratante.');
+    if (x.vst / x.peso > 85 || x.vst / x.peso < 45) w.push('El VST (' + fmt(x.vst / x.peso) + ' mL/kg) es poco habitual; revisa peso, talla o el valor del equipo.');
+    if (x.frascos * x.frasco - x.albMl >= x.frasco * 0.5) w.push('Del último frasco sobran ' + fmt(x.frascos * x.frasco - x.albMl) + ' mL de albúmina.');
+    $('rWarn').hidden = !w.length; $('rWarn').textContent = w.join(' ');
+    $('oCalc').textContent = calcText(x);
+    $('resOut').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+
+  function dd(a, b){ return '<div><dt>' + esc(a) + '</dt><dd>' + esc(b) + '</dd></div>'; }
+  $('printBtn').addEventListener('click', function(){
+    var x = last; if (!x) return;
+    $('rpMeta').textContent = 'Cálculo: ' + x.when.toLocaleString('es-MX', { dateStyle: 'long', timeStyle: 'short' }) + ' · calculadora YoCellTherapy 2.0 · guías ASFA 2023';
+    $('rpIds').innerHTML = dd('Paciente', $('rep_pac').value.trim() || ' ') + dd('Diagnóstico o indicación', $('rep_dx').value.trim() || ' ') + dd('Sesión', $('rep_ses').value.trim() || ' ');
+    $('rpNum').textContent = fmt(x.rec);
+    $('rpGoal').textContent = x.factor + ' VP con albúmina humana al ' + x.final + '%';
+    $('rpRes').innerHTML = dd('Volumen sanguíneo total', fmt(x.vst) + ' mL' + (x.manual ? ' (equipo)' : ' (Nadler)')) + dd('Volumen plasmático (1 VP)', fmt(x.vp) + ' mL') + dd('Volúmenes plasmáticos', String(x.factor)) + dd('Albúmina total administrada', fmt(x.gramos) + ' g');
+    $('rpTab').innerHTML = (x.alb === x.final
+      ? '<tr><td>Albúmina humana ' + x.alb + '%</td><td><b>' + fmt(x.rec) + ' mL</b></td><td>' + x.frascos + ' frascos de ' + x.frasco + ' mL, lista para usar</td></tr>'
+      : '<tr><td>Albúmina humana ' + x.alb + '%</td><td><b>' + fmt(x.albMl) + ' mL</b></td><td>' + x.frascos + ' frascos de ' + x.frasco + ' mL</td></tr><tr><td>NaCl 0.9%</td><td><b>' + fmt(x.ss) + ' mL</b></td><td>Para diluir al ' + x.final + '%</td></tr>') +
+      '<tr><td><b>Total</b></td><td><b>' + fmt(x.rec) + ' mL</b></td><td>Albúmina al ' + x.final + '% (' + fmt(x.gramos) + ' g)</td></tr>';
+    $('rpData').innerHTML = dd('Sexo', x.sexo === 'M' ? 'Hombre' : 'Mujer') + dd('Peso', fmt(x.peso, 1) + ' kg') + dd('Talla', fmt(x.talla) + ' cm') + dd('Hematocrito', fmt(x.hto, 1) + ' %') + dd('VST por peso', fmt(x.vst / x.peso) + ' mL/kg') + dd('Fracción plasmática', fmt(100 - x.hto, 1) + ' %');
+    $('rpCalc').textContent = calcText(x);
+    window.print();
+  });
+})();
 </script>
 
-<!-- CALCULADORA -->
-<script>
-let volFactor=1;
-
-function setVol(v,btn){
-  document.querySelectorAll('.vb').forEach(b=>b.classList.remove('a'));
-  btn.classList.add('a');
-  const ci=document.getElementById('custom-input');
-  if(v==='custom'){ci.style.display='block';volFactor=parseFloat(document.getElementById('vol-custom').value)||1.2;}
-  else{ci.style.display='none';volFactor=v;}
-  calc();
-}
-
-function markField(id, rmId, isEmpty){
-  const el=document.getElementById(id);
-  const rm=rmId?document.getElementById(rmId):null;
-  if(!el)return;
-  if(isEmpty){el.classList.add('missing');if(rm)rm.classList.add('show');}
-  else{el.classList.remove('missing');if(rm)rm.classList.remove('show');}
-}
-
-function calc(){
-  const pesoVal=document.getElementById('peso').value;
-  const tallaVal=document.getElementById('talla').value;
-  const htoVal=document.getElementById('hto').value;
-  markField('peso','rm-peso',pesoVal==='');
-  markField('talla','rm-talla',tallaVal==='');
-  markField('hto','rm-hto',htoVal==='');
-
-  const peso=parseFloat(pesoVal)||0;
-  const talla=parseFloat(tallaVal)||0;
-  const hto=parseFloat(htoVal)||0;
-  const concAlb=parseFloat(document.getElementById('conc-alb').value)||20;
-  const volFrasco=parseFloat(document.getElementById('vol-frasco').value)||50;
-  if(document.getElementById('custom-input').style.display!=='none'){
-    volFactor=parseFloat(document.getElementById('vol-custom').value)||1.2;
-  }
-  if(!peso||!talla||!hto)return;
-  const tallam=talla/100;
-  const vst=Math.round((0.3669*Math.pow(tallam,3)+0.03219*peso+0.6041)*1000);
-  const fLabel='VST (Nadler) = (0.3669 × '+tallam.toFixed(2)+'³) + (0.03219 × '+peso+') + 0.6041\n= '+(vst/1000).toFixed(3)+' L = '+vst.toLocaleString('es-MX')+' mL\nRef: Nadler SB et al. Surgery. 1962;51(2):224–232';
-  const fp=parseFloat((100-hto).toFixed(1));
-  const vp=Math.round((fp/100)*vst);
-  const vrec=Math.round(vp*volFactor);
-  document.getElementById('warn-2vp').style.display=volFactor>2?'block':'none';
-  let albVol,frascos,ssVol,fAlb;
-  if(concAlb==5){
-    albVol=vrec;frascos=Math.ceil(albVol/volFrasco);ssVol=0;
-    fAlb='Albúmina ya al 5% → usar '+albVol.toLocaleString('es-MX')+' mL directamente\n('+frascos+' frascos × '+volFrasco+' mL)';
-  } else {
-    albVol=Math.round((5*vrec)/concAlb);
-    frascos=Math.ceil(albVol/volFrasco);
-    ssVol=Math.round(vrec-albVol);
-    fAlb='C₁V₁ = C₂V₂\n('+concAlb+'%)(x) = (5%)('+vrec.toLocaleString('es-MX')+' mL)\nx = (5 × '+vrec.toLocaleString('es-MX')+') / '+concAlb+' = '+albVol.toLocaleString('es-MX')+' mL\n→ '+frascos+' frascos × '+volFrasco+' mL + '+ssVol.toLocaleString('es-MX')+' mL NaCl 0.9%';
-  }
-  document.getElementById('f-vst').textContent=fLabel;
-  document.getElementById('r-vst').textContent=vst.toLocaleString('es-MX');
-  document.getElementById('r-fp').textContent=fp;
-  document.getElementById('r-vp').textContent=vp.toLocaleString('es-MX');
-  document.getElementById('r-vrec').textContent=vrec.toLocaleString('es-MX');
-  document.getElementById('r-factor').textContent=volFactor.toString();
-  document.getElementById('f-alb').textContent=fAlb;
-  document.getElementById('r-alb').textContent=albVol.toLocaleString('es-MX');
-  document.getElementById('r-frascos').textContent=frascos;
-  document.getElementById('r-ss').textContent=ssVol.toLocaleString('es-MX');
-  const fluido=concAlb==5
-    ?frascos+' frascos albúmina 5% ('+volFrasco+' mL c/u)'
-    :albVol.toLocaleString('es-MX')+' mL albúmina '+concAlb+'% ('+frascos+' frascos × '+volFrasco+' mL) + '+ssVol.toLocaleString('es-MX')+' mL NaCl 0.9%';
-  document.getElementById('r-sum').innerHTML=
-    '<strong>Paciente:</strong> '+peso+' kg · '+talla+' cm · HTo '+hto+'%<br>'+
-    '<strong>VST (Nadler):</strong> <strong>'+vst.toLocaleString('es-MX')+' mL</strong><br>'+
-    '<strong>Volumen Plasmático (VP):</strong> '+vp.toLocaleString('es-MX')+' mL (fracción plasmática '+fp+'%)<br>'+
-    '<strong>Recambio ('+volFactor+' VP):</strong> '+vrec.toLocaleString('es-MX')+' mL<br>'+
-    '<strong>Solución de reemplazo:</strong> '+fluido+'<br>'+
-    '<strong>Concentración final:</strong> Albúmina humana 5% en '+vrec.toLocaleString('es-MX')+' mL total';
-}
-calc();
-</script>
 </body>
 </html>

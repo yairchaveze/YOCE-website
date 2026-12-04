@@ -1,0 +1,10 @@
+/* Estilos compartidos de las herramientas (se suman a css/predictor.css) */
+.seg--wrap { flex-wrap: wrap; }
+.r-calc { margin-top: var(--space-xs); font-size: var(--text-xs); color: var(--color-band-muted); }
+.r-calc summary { cursor: pointer; min-height: 32px; display: flex; align-items: center; color: var(--color-band-ink); font-weight: 600; }
+.r-calc pre { margin-top: var(--space-xs); padding: var(--space-sm); border-radius: var(--radius-inner); background: rgba(255,255,255,.06); white-space: pre-wrap; font: 400 var(--text-xs)/1.6 var(--font-mono, monospace); color: var(--color-band-ink); }
+@media print {
+  .rp-calc { white-space: pre-wrap; font: 400 8.5pt/1.5 var(--font-mono, monospace); padding: 2mm 3mm; background: var(--color-paper-2); border-radius: 1.5mm; }
+  .rp-tab td:last-child { white-space: normal; }
+  .report h2 { max-width: none; }
+}
