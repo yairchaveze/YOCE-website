@@ -1,159 +1,18 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-  <link rel="icon" type="image/svg+xml" href="/yct-favicon.svg">
-<link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<link rel="icon" type="image/x-icon" href="/favicon.ico">
-<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
-<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
-<title>Calculadora de Criopreservación CPH · YoCellTherapy</title>
-<meta name="description" content="Calculadora interactiva para criopreservación de células progenitoras hematopoyéticas. Cálculo de WBC, CD34+ y recomendaciones de fraccionamiento.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@200;300;400;500;600&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
-<style>
-*{box-sizing:border-box;margin:0;padding:0}
-:root{
-  --g:#006b52;--gl:#00c49a;--g3:rgba(0,196,154,0.12);
-  --b:#0355a0;--bl:#2196f3;--b2:rgba(33,150,243,0.1);
-  --p:#6d28d9;--pl:#a78bfa;--p2:rgba(109,40,217,0.1);
-  --bg:#f0f4f8;
-  --bord2:rgba(15,23,42,0.09);--bord3:rgba(0,196,154,0.4);
-  --t:#0f172a;--t2:#1e293b;--m:#3d5166;--m2:#536880;
-  --warn:#ffc107;--warnDark:#ff9800;
-}
-html{scroll-behavior:smooth}
-body{background:var(--bg);color:var(--t);font-family:'Plus Jakarta Sans',sans-serif;overflow-x:clip;line-height:1}
-.page{position:relative;z-index:1;max-width:920px;margin:0 auto;padding:0 1.25rem 4rem}
-nav{display:flex;align-items:center;justify-content:space-between;padding:1.2rem 0 2.5rem;border-bottom:1px solid var(--bord2);margin-bottom:2.5rem}
-.logo-wrap{display:flex;align-items:center;gap:10px}
-.logo-mark{width:34px;height:34px;border-radius:8px;background:var(--g3);border:1px solid var(--bord3);display:flex;align-items:center;justify-content:center;font-family:'Bricolage Grotesque',"Helvetica Neue",Arial,sans-serif;font-size:14px;font-weight:500;color:var(--g);text-decoration:none}
-.logo-text{font-family:'Bricolage Grotesque',"Helvetica Neue",Arial,sans-serif;font-size:14px;color:var(--t2);letter-spacing:.08em;line-height:1.4}
-.logo-text span{display:block;font-size:10px;color:var(--m2);letter-spacing:.15em;margin-top:2px}
-.back-btn{display:flex;align-items:center;gap:6px;font-family:'Bricolage Grotesque',"Helvetica Neue",Arial,sans-serif;font-size:14px;color:var(--m);text-decoration:none;letter-spacing:.08em;transition:color .2s}
-.back-btn:hover{color:var(--g)}
-.hero{background:#fff;border:1px solid var(--bord2);border-radius:16px;padding:2rem;margin-bottom:2rem;box-shadow:0 4px 24px rgba(0,0,0,.06)}
-.hero::before{content:'';position:absolute;top:0;left:0;right:0;height:4px;background:linear-gradient(90deg,var(--p),var(--g),var(--bl));border-radius:16px 16px 0 0}
-.kicker{font-family:'Bricolage Grotesque',"Helvetica Neue",Arial,sans-serif;font-size:11px;color:var(--p);letter-spacing:0;margin-bottom:.8rem;display:flex;align-items:center;gap:7px}
-.kicker::before{content:'';width:16px;height:1.5px;background:var(--pl);border-radius:2px}
-.hero h1{font-size:clamp(1.3rem,3.5vw,1.9rem);font-weight:700;line-height:1.15;letter-spacing:-.03em;color:var(--t);margin-bottom:.8rem}
-.hero p{font-size:16px;color:var(--m);line-height:1.6}
-
-.container{display:grid;grid-template-columns:1fr 1fr;gap:2rem;margin-bottom:2rem}
-.card{background:#fff;border:1.5px solid var(--bord2);border-radius:14px;padding:1.75rem;box-shadow:0 2px 12px rgba(0,0,0,.04)}
-.card h2{font-size:16px;font-weight:600;color:var(--g);margin-bottom:1.5rem;display:flex;align-items:center;gap:10px}
-.form-group{margin-bottom:1.5rem}
-label{font-size:14px;font-weight:600;color:var(--t);display:flex;flex-direction:column;gap:.5rem}
-.hint{font-size:12px;color:var(--m2);font-weight:400}
-input[type="text"],input[type="number"],select{
-  padding:10px 12px;
-  border:1.5px solid var(--bord2);
-  border-radius:8px;
-  font-size:14px;
-  font-family:inherit;
-  transition:border-color .2s, box-shadow .2s;
-  background:#fff;
-  color:var(--t);
-  width:100%;
-}
-input:focus,select:focus{
-  outline:none;
-  border-color:var(--g);
-  box-shadow:0 0 0 3px var(--g3);
-}
-.radio-group{display:flex;gap:1rem;margin-top:.6rem}
-.radio-option{display:flex;align-items:center;gap:.6rem;cursor:pointer}
-.radio-option input[type="radio"]{cursor:pointer;width:16px;height:16px;accent-color:var(--g)}
-.radio-option label{margin:0;cursor:pointer;font-weight:500;font-size:14px}
-
-.results{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
-.result-box{background:var(--g3);border:1.5px solid var(--bord3);border-radius:8px;padding:1rem}
-.result-label{font-size:11px;color:var(--g);font-weight:600;letter-spacing:0;margin-bottom:.4rem}
-.result-value{font-size:32px;font-weight:700;color:var(--g);font-family:'Bricolage Grotesque',"Helvetica Neue",Arial,sans-serif;line-height:1}
-.result-unit{font-size:16px;color:var(--m);font-weight:600;margin-left:.3rem;vertical-align:super}
-
-.recommendation-box{background:#fff3cd;border-left:4px solid var(--warn);border-radius:8px;padding:1.25rem;margin-top:1rem;grid-column:1/-1}
-.recommendation-label{font-size:11px;color:#856404;font-weight:600;letter-spacing:0;margin-bottom:.8rem}
-.recommendation-text{font-size:14px;color:var(--t);line-height:1.6}
-
-.info-box{background:var(--b2);border-left:4px solid var(--b);border-radius:8px;padding:1rem 1.25rem;margin-bottom:1.5rem;font-size:13px;color:var(--t)}
-
-.button-row{display:flex;gap:1rem;margin-top:1.5rem}
-button{
-  padding:10px 20px;
-  font-size:14px;
-  font-weight:600;
-  border:none;
-  border-radius:8px;
-  cursor:pointer;
-  transition:color .2s,background-color .2s,border-color .2s,opacity .2s,transform .2s,box-shadow .2s;
-  font-family:inherit;
-}
-.btn-primary{
-  background:var(--g);
-  color:#fff;
-}
-.btn-primary:hover{
-  background:var(--gl);
-  transform:translateY(-1px);
-  box-shadow:0 4px 12px rgba(0,107,82,.2);
-}
-.btn-secondary{
-  background:var(--bg);
-  color:var(--t);
-  border:1.5px solid var(--bord2);
-}
-.btn-secondary:hover{
-  background:#fff;
-  border-color:var(--g);
-}
-
-footer{border-top:1px solid var(--bord2);padding-top:1.2rem;display:flex;justify-content:space-between;align-items:center;margin-top:1.5rem;flex-wrap:wrap;gap:.5rem}
-footer p{font-size:14px;color:var(--m2)}
-.f-mark{font-family:'Bricolage Grotesque',"Helvetica Neue",Arial,sans-serif;font-size:14px;color:var(--g);letter-spacing:.12em;font-weight:500}
-
-.result-box.alert{background:#ffe8e8;border-color:#d63031}
-.result-box.alert .result-value{color:#d63031}
-.alarm-banner{background:#ffe8e8;border-left:4px solid #d63031;border-radius:8px;padding:1.25rem;margin-top:1rem;grid-column:1/-1;display:flex;align-items:center;gap:1rem}
-.alarm-banner-icon{font-size:20px}
-.alarm-banner-text{font-size:14px;color:#d63031;font-weight:600}
-
-.fraction-detail{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-top:1rem;padding:1rem;background:#f9f9f9;border-radius:8px;border:1px solid var(--bord2)}
-.fraction-item{font-size:13px}
-.fraction-item-label{color:var(--m2);font-size:11px;font-weight:600;margin-bottom:.3rem}
-.fraction-item-value{font-size:16px;font-weight:700;color:var(--g);font-family:'Bricolage Grotesque',"Helvetica Neue",Arial,sans-serif}
-
-.scenario-grid{display:grid;grid-template-columns:repeat(auto-fit, minmax(220px, 1fr));gap:1rem;margin-top:1rem}
-.scenario-card{background:#fff;border:1.5px solid var(--bord2);border-radius:8px;padding:1rem;transition:color .2s,background-color .2s,border-color .2s,opacity .2s,transform .2s,box-shadow .2s}
-.scenario-card.valid{border-color:var(--g);background:rgba(0,196,154,0.05)}
-.scenario-card.invalid{border-color:#d63031;background:#ffe8e8}
-.scenario-title{font-size:14px;font-weight:700;color:var(--t);margin-bottom:.8rem}
-.scenario-row{display:flex;justify-content:space-between;align-items:center;font-size:12px;margin-bottom:.6rem}
-.scenario-label{color:var(--m2);font-size:10px;font-weight:600}
-.scenario-value{font-family:'Bricolage Grotesque',"Helvetica Neue",Arial,sans-serif;font-weight:700;color:var(--g)}
-.scenario-card.invalid .scenario-value{color:#d63031}
-.scenario-status{font-size:11px;margin-top:.8rem;padding-top:.8rem;border-top:1px solid var(--bord2);text-align:center}
-.scenario-status.ok{color:var(--g);font-weight:600}
-.scenario-status.warning{color:#ff9800;font-weight:600}
-.scenario-status.alert{color:#d63031;font-weight:600}
-
-@media(max-width:768px){
-  .container{grid-template-columns:1fr}
-  .results{grid-template-columns:1fr}
-  .fraction-detail{grid-template-columns:1fr}
-  .page{padding:0 .9rem 3rem}
-}
-</style>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300;12..96,400;12..96,600&family=Hanken+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calculadora de criopreservación de células progenitoras hematopoyéticas (CPH) | YoCellTherapy</title>
+<meta name="description" content="Calculadora de criopreservación de CPH: número de bolsas por volumen y leucocitos, CD34+ por bolsa, medio crioprotector (HES, DMSO 10%, albúmina, ACD-A con heparina), reducción de volumen y plan imprimible.">
+<link rel="icon" type="image/svg+xml" href="/yct-favicon.svg">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="preload" href="fonts/bricolage-grotesque-latin-300-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="yct-theme.css">
+<link rel="stylesheet" href="css/predictor.css?v=16">
+<link rel="stylesheet" href="css/herramientas.css?v=2">
 <script>document.documentElement.classList.add('js');</script>
-<style>
-/* Hallmark · checked · built: the project · redesign: polish · v2.0.0 */
-html,body{overflow-x:clip}
-:where(a,button,summary,input,select,textarea,[tabindex]):focus-visible{outline:2px solid currentColor;outline-offset:2px}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
-</style>
 </head>
 <body>
 <!-- yct:header -->
@@ -171,230 +30,147 @@ html,body{overflow-x:clip}
 <button type="button" class="yct-burger" id="yctBurger" aria-expanded="false" aria-controls="yctLinks" aria-label="Menú"><span></span><span></span></button>
 </div></div>
 <!-- /yct:header -->
+<main class="pv">
+<div class="pv-wrap">
 
-
-
-
-
-<div class="page">
-<nav>
-  <div class="logo-wrap">
-    <a href="/" class="logo-mark">
-      <img src="YOCE_logo.svg" width="22" height="22" alt="YOCE" style="display:block" onerror="this.parentElement.innerHTML='YOCE'"/>
-    </a>
-    <div class="logo-text">Yo<b>Cell</b>Therapy<span>Asesoría Científica · Cell Therapy</span></div>
-  </div>
-  <a href="ia-salud.html" class="back-btn">Volver a herramientas</a>
-</nav>
-
-<section class="hero">
-  <div class="kicker">Criopreservación CPH</div>
-  <h1>Calculadora de Criopreservación</h1>
-  <p>Cálculo instantáneo de WBC totales, CD34+ y recomendaciones de fraccionamiento para células progenitoras hematopoyéticas.</p>
+<section class="pv-head">
+  <h1>Calculadora de <em>criopreservación de células progenitoras hematopoyéticas (CPH).</em></h1>
+  <p class="lead">Calcula las bolsas, el contenido de cada una y el medio de criopreservación (HES, DMSO, albúmina y ACD-A con heparina) a partir del volumen, los leucocitos (WBC) y las CD34+ de la cosecha. Incluye la reducción de volumen.</p>
+  <dl class="figs">
+    <div><dt>1:1</dt><dd>producto y medio crioprotector</dd></div>
+    <div><dt>60 mL</dt><dd>de producto por bolsa; 120 mL con el medio</dd></div>
+    <div><dt>500</dt><dd>×10⁸ WBC por bolsa, límite sugerido</dd></div>
+    <div><dt>10%</dt><dd>DMSO final en el volumen criopreservado</dd></div>
+  </dl>
 </section>
 
-<div class="container">
-  <!-- DATOS DE UNIDAD -->
-  <div class="card">
-    <h2>Datos de Unidad</h2>
-
-    <div class="form-group">
-      <label for="peso">Peso Receptor (kg)
-        <span class="hint">Para cálculo de CD34+/kg</span>
-      </label>
-      <input type="number" id="peso" placeholder="70" min="0" step="0.1" oninput="calcular()">
-    </div>
-
-    <div class="form-group">
-      <label for="volumen">Volumen Total (mL)
-        <span class="hint">Volumen recibido para criopreservar</span>
-      </label>
-      <input type="number" id="volumen" placeholder="200" min="0" step="1" oninput="calcular()">
-    </div>
+<section class="tool" id="calculadora" aria-labelledby="t-tool">
+  <div class="tool-intro">
+    <h2 id="t-tool">Calcular</h2>
+    <p>El cálculo se hace en tu navegador; no se envía ni se guarda ningún dato.</p>
   </div>
 
-  <!-- PARÁMETROS DE COSECHA -->
-  <div class="card">
-    <h2>Parámetros de Cosecha</h2>
+  <form class="calc" id="calc" novalidate>
+    <fieldset>
+      <legend>Producto de la cosecha</legend>
+      <div class="fields four">
+        <div class="f"><label for="vol">Volumen <span>mL</span></label><input id="vol" type="number" inputmode="decimal" min="5" max="2000" step="0.1" required></div>
+        <div class="f"><label for="wbc">WBC <span>×10³/µL</span></label><input id="wbc" type="number" inputmode="decimal" min="1" max="2000" step="0.1" required></div>
+        <div class="f"><label for="cd34kg">CD34+ <span>×10⁶/kg</span></label><input id="cd34kg" type="number" inputmode="decimal" min="0.01" max="200" step="0.01" required></div>
+        <div class="f"><label for="peso">Peso del receptor <span>kg</span></label><input id="peso" type="number" inputmode="decimal" min="2" max="250" step="0.1" required></div>
+      </div>
+      <p class="note">WBC tal como sale en la biometría del producto (×10³/µL).</p>
+    </fieldset>
 
-    <div class="info-box">
-      <strong>Nota:</strong> Valores en unidades de ×10³/µL (como aparecen en la BH)
-    </div>
+    <fieldset>
+      <legend>Después de reducir volumen <small>opcional</small></legend>
+      <div class="fields two">
+        <div class="f"><label for="vol2">Volumen final <span>mL</span></label><input id="vol2" type="number" inputmode="decimal" min="5" max="2000" step="0.1"></div>
+        <div class="f"><label for="wbc2">WBC final <span>×10³/µL</span></label><input id="wbc2" type="number" inputmode="decimal" min="1" max="5000" step="0.1"></div>
+      </div>
+      <p class="note">Llénalo solo si ya concentraste. Se calcula la recuperación de células y el plan se hace con el producto concentrado.</p>
+    </fieldset>
 
-    <div class="form-group">
-      <label for="wbc">WBC/µL (×10³ cell/µL)
-        <span class="hint">Del conteo blanco inicial de cosecha en BH</span>
-      </label>
-      <input type="number" id="wbc" placeholder="800" min="0" step="0.1" oninput="calcular()">
-    </div>
+    <fieldset>
+      <legend>Criterios de la bolsa</legend>
+      <div class="fields">
+        <div class="f"><label for="lim">Máx. WBC por bolsa <span>×10⁸</span></label><input id="lim" type="number" inputmode="numeric" min="100" max="1000" step="10" value="500"></div>
+        <div class="f"><label for="vmax">Máx. producto por bolsa <span>mL</span></label><input id="vmax" type="number" inputmode="numeric" min="10" max="100" step="1" value="60"></div>
+        <div class="f"><label for="albc">Albúmina humana</label><select id="albc"><option value="20">20%</option><option value="25">25%</option></select></div>
+      </div>
+      <aside class="plx-box"><p class="plx-t">Límite sugerido</p><p>500 ×10⁸ WBC por bolsa es una sugerencia. Según las CD34+ del producto, el laboratorio puede aceptar un poco más (por ejemplo 550 ×10⁸) para ahorrar una bolsa: es criterio del laboratorio.</p></aside>
+    </fieldset>
 
-    <div class="form-group">
-      <label for="cd34Kg">CD34+/kg Receptor (×10⁶)
-        <span class="hint">Conteo directo de CD34+ por kg de peso del receptor</span>
-      </label>
-      <input type="number" id="cd34Kg" placeholder="2.48" min="0" step="0.01" oninput="calcular()">
+    <fieldset>
+      <legend>Datos para el reporte <small>opcional</small></legend>
+      <div class="fields">
+        <div class="f"><label for="rep_folio">Folio del producto</label><input id="rep_folio" type="text" autocomplete="off" maxlength="40"></div>
+        <div class="f"><label for="rep_pac">Receptor (folio o iniciales)</label><input id="rep_pac" type="text" autocomplete="off" maxlength="40"></div>
+        <div class="f"><label for="rep_tipo">Tipo de producto</label><select id="rep_tipo"><option>CPH de sangre periférica</option><option>CPH de médula ósea</option><option>Otro</option></select></div>
+      </div>
+      <p class="note">Solo aparecen en el reporte impreso.</p>
+    </fieldset>
+
+    <div class="go">
+      <div class="go-row"><button class="btn" type="submit">Calcular</button><button class="btn btn--quiet" type="button" id="clearBtn">Limpiar datos</button></div>
+      <p class="msg" id="calcMsg" role="alert"></p>
     </div>
-  </div>
+  </form>
+
+  <aside class="result" aria-live="polite" aria-labelledby="t-res">
+    <h2 id="t-res" class="visually-hidden">Resultado</h2>
+    <p class="empty" id="resEmpty">El resultado aparece aquí al calcular.</p>
+    <div id="resOut" hidden>
+      <p class="r-unit">Criopreservar en</p>
+      <div class="r-num" id="rNum">0</div>
+      <p class="r-unit" id="rUnit">bolsas</p>
+      <p class="r-goal" id="rGoal"></p>
+      <dl class="r-rows">
+        <div><dt>Producto por bolsa</dt><dd id="oProd"></dd></div>
+        <div><dt>Medio crioprotector por bolsa</dt><dd id="oMed"></dd></div>
+        <div><dt>WBC por bolsa</dt><dd id="oWbc"></dd></div>
+        <div><dt>CD34+ por bolsa</dt><dd id="oCd"></dd></div>
+        <div><dt>Concentración final</dt><dd id="oConc"></dd></div>
+        <div><dt>WBC totales · CD34+ totales</dt><dd id="oTot"></dd></div>
+      </dl>
+      <div id="oRed" hidden></div>
+      <p class="r-tip" id="rTip" hidden></p>
+      <p class="r-warn" id="rWarn" hidden></p>
+      <div class="scen" id="scen">
+        <h3>Escenario</h3>
+        <label for="vsim">¿Y si concentro el producto a…?</label>
+        <div class="row"><input type="range" id="vsimR" aria-label="Volumen concentrado"><input type="number" id="vsim"></div>
+        <dl class="r-rows">
+          <div><dt>Bolsas</dt><dd id="sBolsas"></dd></div>
+          <div><dt>WBC por bolsa</dt><dd id="sWbc"></dd></div>
+          <div><dt>Concentración final</dt><dd id="sConc"></dd></div>
+        </dl>
+        <p class="note-band">Supone que no se pierden células al concentrar.</p>
+      </div>
+      <button class="btn btn--band" type="button" id="printBtn">Imprimir plan de criopreservación</button>
+    </div>
+  </aside>
+</section>
+
+<section class="medio" id="medioSec" hidden aria-labelledby="t-medio">
+  <h2 id="t-medio">Preparación del medio de criopreservación</h2>
+  <div class="tablewrap"><table class="mtab"><thead><tr><th scope="col">Componente</th><th scope="col">Total</th><th scope="col">Por bolsa</th><th scope="col">% en el medio</th><th scope="col">Concentración final</th></tr></thead><tbody id="mBody"></tbody></table></div>
+  <p class="note">El medio se prepara con el mismo volumen que el producto (mezcla 1:1). Agregar el medio frío y despacio, mezclando.</p>
+</section>
+
+<section class="warnbox" aria-labelledby="t-warn">
+  <h2 id="t-warn">Antes de usarlo</h2>
+  <ul>
+    <li>Es una herramienta de apoyo. El plan final lo valida el responsable del laboratorio de procesamiento.</li>
+    <li>El límite de WBC por bolsa es una sugerencia; puede ajustarse según las CD34+ y el criterio del laboratorio.</li>
+    <li>Después de concentrar, las CD34+ se estiman con la misma recuperación que los WBC; confírmalas con citometría si es posible.</li>
+    <li>Si el WBC después de concentrar sale mayor que el original, revisa el conteo antes de continuar.</li>
+  </ul>
+</section>
+
+<section aria-labelledby="t-specs">
+  <h2 id="t-specs">Ficha técnica</h2>
+  <dl class="specs">
+    <div><dt>WBC totales</dt><dd>WBC (×10³/µL) × volumen (mL) ÷ 100 = ×10⁸ células</dd></div>
+    <div><dt>CD34+ totales</dt><dd>CD34+/kg × peso del receptor = ×10⁶ células</dd></div>
+    <div><dt>Bolsas</dt><dd>La mayor de: WBC totales ÷ límite por bolsa, y volumen ÷ 60 mL (redondeadas hacia arriba)</dd></div>
+    <div><dt>Concentración final</dt><dd>WBC totales ÷ (volumen de producto × 2) = ×10⁸/mL en el volumen criopreservado</dd></div>
+    <div><dt>Medio (por mL de medio)</dt><dd>HES 10%: 50% · DMSO 99.9%: 20% · albúmina 20 o 25%: 20% · ACD-A con heparina (1000 U/100 mL): 10%</dd></div>
+    <div><dt>Recuperación</dt><dd>WBC totales después ÷ WBC totales antes; las CD34+ se estiman con la misma recuperación</dd></div>
+    <div><dt>Versión</dt><dd>2.0, diciembre 2026</dd></div>
+  </dl>
+</section>
+
+<p class="autoria">© 2026 Yair Omar Chávez-Estrada · YoCellTherapy. Herramienta de apoyo para el laboratorio de procesamiento celular; no sustituye el criterio del responsable.</p>
+
+<section class="cta">
+  <p>¿Necesitas una herramienta para tu laboratorio de procesamiento?</p>
+  <a class="btn btn--quiet" href="contacto.html">Contactar</a>
+</section>
+
 </div>
-
-<!-- RESULTADOS -->
-<div class="card">
-  <h2>Resultados y Recomendaciones</h2>
-
-  <div class="results">
-    <div class="result-box">
-      <div class="result-label">WBC Totales</div>
-      <div class="result-value"><span id="wbcTotal">-</span> <span class="result-unit">×10⁸</span></div>
-    </div>
-
-    <div class="result-box">
-      <div class="result-label">CD34+ Total</div>
-      <div class="result-value"><span id="cd34Total">-</span> <span class="result-unit">×10⁶</span></div>
-    </div>
-
-    <div class="result-box">
-      <div class="result-label">CD34+/kg</div>
-      <div class="result-value"><span id="cd34PerKg">-</span> <span class="result-unit">×10⁶/kg</span></div>
-    </div>
-
-    <div class="result-box">
-      <div class="result-label"># Fracciones</div>
-      <div class="result-value"><span id="numFracciones">-</span> <span class="result-unit">bolsa(s)</span></div>
-      <div style="margin-top:1.2rem; font-size:13px; border-top:1px solid var(--bord3); padding-top:1rem; display:none" id="fraccionDetail">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.8rem">
-          <span style="color:var(--m2); text-transform:uppercase; font-size:10px; font-weight:600">WBC/Bolsa</span>
-          <span style="font-weight:700; color:var(--g); font-family:'Bricolage Grotesque',"Helvetica Neue",Arial,sans-serif; font-size:16px"><span id="wbcPerFraccion">-</span> <span style="font-size:12px">×10⁸</span></span>
-        </div>
-        <div style="display:flex; justify-content:space-between; align-items:center">
-          <span style="color:var(--m2); text-transform:uppercase; font-size:10px; font-weight:600">CD34+/kg/Bolsa</span>
-          <span style="font-weight:700; color:var(--g); font-family:'Bricolage Grotesque',"Helvetica Neue",Arial,sans-serif; font-size:16px"><span id="cd34PerFraccion">-</span> <span style="font-size:12px">×10⁶/kg</span></span>
-        </div>
-      </div>
-    </div>
-
-    <div id="alarmBanner" class="alarm-banner" style="display:none">
-      <div class="alarm-banner-icon"></div>
-      <div class="alarm-banner-text">Se sugiere reducir volumen para optimizar fracciones</div>
-    </div>
-
-    <div class="recommendation-box">
-      <div class="recommendation-label">Recomendación de Fraccionamiento</div>
-      <div class="recommendation-text" id="recomendacion">—</div>
-    </div>
-
-    <!-- SIMULADOR DE CONCENTRACIÓN -->
-    <div id="simuladorSection" style="display:none; margin-top:2rem; padding-top:2rem; border-top:1.5px solid var(--bord2)">
-      <h2 style="font-size:16px;font-weight:600;color:var(--g);margin-bottom:.5rem">Predicción de Fracciones por Concentración</h2>
-      <p style="font-size:13px;color:var(--m);margin-bottom:1.5rem">Ingresa el volumen concentrado final para predecir automáticamente cuántas fracciones necesitarías (sin pérdida de células)</p>
-
-      <div class="form-group">
-        <label for="volumenHipotetico">Volumen Concentrado Final (mL)
-          <span class="hint">Ej: 60 mL, 120 mL, 150 mL</span>
-        </label>
-        <input type="number" id="volumenHipotetico" placeholder="120" min="0" step="10" oninput="calcularSimulador()">
-      </div>
-
-      <div id="resultadoSimulador" style="display:none; margin-top:1.5rem; padding:1.25rem; background:var(--g3); border:1.5px solid var(--bord3); border-radius:8px">
-        <div style="display:grid; grid-template-columns:1fr 1fr; gap:1rem; margin-bottom:1rem">
-          <div>
-            <div style="font-size:11px; color:var(--g); font-weight:600; text-transform:uppercase; margin-bottom:.4rem">Fracciones Necesarias</div>
-            <div style="font-size:28px; font-weight:700; color:var(--g); font-family:'Bricolage Grotesque',"Helvetica Neue",Arial,sans-serif" id="fraccionesResultado">-</div>
-          </div>
-          <div>
-            <div style="font-size:11px; color:var(--g); font-weight:600; text-transform:uppercase; margin-bottom:.4rem">Vol/Fracción</div>
-            <div style="font-size:28px; font-weight:700; color:var(--g); font-family:'Bricolage Grotesque',"Helvetica Neue",Arial,sans-serif" id="volFraccionResultado">-</div>
-          </div>
-        </div>
-
-        <div style="display:grid; grid-template-columns:1fr 1fr; gap:1rem">
-          <div style="background:#fff; padding:1rem; border-radius:6px; border:1px solid var(--bord2)">
-            <div style="font-size:11px; color:var(--g); font-weight:600; text-transform:uppercase; margin-bottom:.6rem">WBC/Fracción</div>
-            <div style="font-size:22px; font-weight:700; color:var(--g); font-family:'Bricolage Grotesque',"Helvetica Neue",Arial,sans-serif" id="wbcFraccionResultado">-</div>
-            <div style="font-size:11px; color:var(--m); margin-top:.4rem" id="wbcEstatus">—</div>
-          </div>
-          <div style="background:#fff; padding:1rem; border-radius:6px; border:1px solid var(--bord2)">
-            <div style="font-size:11px; color:var(--g); font-weight:600; text-transform:uppercase; margin-bottom:.6rem">CD34+/kg/Fracción</div>
-            <div style="font-size:22px; font-weight:700; color:var(--g); font-family:'Bricolage Grotesque',"Helvetica Neue",Arial,sans-serif" id="cd34kgFraccionResultado">-</div>
-            <div style="font-size:11px; color:var(--m); margin-top:.4rem">×10⁶/kg</div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- SECCIÓN REDUCCIÓN DE VOLUMEN (opcional) -->
-  <div id="seccionReduccion" style="display:none; margin-top:2rem; padding-top:2rem; border-top:1.5px solid var(--bord2);">
-    <h2>Reducción de Volumen (Opcional)</h2>
-
-    <div class="info-box">
-      <strong>BH Post-Reducción:</strong> Ingresa los nuevos parámetros después de concentrar la muestra para validar que no se perdieron células
-    </div>
-
-    <div class="container" style="margin-top:1.5rem">
-      <div class="card" style="padding:1.25rem">
-        <div class="form-group">
-          <label for="volumenPostRed">Volumen Post-Reducción (mL)
-            <span class="hint">Nuevo volumen después de concentración</span>
-          </label>
-          <input type="number" id="volumenPostRed" placeholder="50" min="0" step="1" oninput="calcularReduccion()">
-        </div>
-
-        <div class="form-group">
-          <label for="wbcPostRed">WBC/µL Post-Reducción (×10³)
-            <span class="hint">Nuevo conteo blanco después de concentración</span>
-          </label>
-          <input type="number" id="wbcPostRed" placeholder="3200" min="0" step="0.1" oninput="calcularReduccion()">
-        </div>
-      </div>
-
-      <div class="card" style="padding:1.25rem">
-        <h3 style="font-size:14px;color:var(--g);margin-bottom:1rem">Comparación Antes/Después</h3>
-        <div class="results">
-          <div class="result-box">
-            <div class="result-label">CD34+ Original</div>
-            <div class="result-value"><span id="cd34OriginalComp">-</span> <span class="result-unit">×10⁶</span></div>
-          </div>
-          <div class="result-box">
-            <div class="result-label">CD34+/Fracción Post-Red</div>
-            <div class="result-value"><span id="cd34PostRedFraccion">-</span> <span class="result-unit">×10⁶</span></div>
-          </div>
-          <div class="result-box">
-            <div class="result-label">WBC Original</div>
-            <div class="result-value"><span id="wbcOriginalComp">-</span> <span class="result-unit">×10⁸</span></div>
-          </div>
-          <div class="result-box">
-            <div class="result-label">WBC Post-Red</div>
-            <div class="result-value"><span id="wbcPostRedComp">-</span> <span class="result-unit">×10⁸</span></div>
-          </div>
-          <div class="result-box">
-            <div class="result-label">Pérdida Celular</div>
-            <div class="result-value"><span id="perdidaPct">-</span> <span class="result-unit">%</span></div>
-          </div>
-          <div class="result-box">
-            <div class="result-label">Ratio de Concentración</div>
-            <div class="result-value"><span id="ratioConcentracion">-</span> <span class="result-unit">×</span></div>
-          </div>
-          <div class="recommendation-box">
-            <div class="recommendation-label">Nuevas Fracciones Post-Reducción</div>
-            <div class="recommendation-text" id="recomendacionReduccion">—</div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <div class="button-row">
-    <button class="btn-secondary" onclick="limpiar()">Limpiar</button>
-    <button class="btn-primary" id="btnReduccion" style="display:none" onclick="toggleReduccion()">↓ Reducir Volumen</button>
-    <button class="btn-primary" onclick="exportarDatos()">Copiar Datos</button>
-  </div>
-</div>
-
-<footer>
-  <p>© 2026 YoCell Therapy</p>
-  <span class="f-mark">yocelltherapy.com</span>
-</footer>
-<!-- yct:footer -->
+</main>
+<div class="page"><!-- yct:footer -->
 <div class="yct-foot"><div class="yct-foot-in">
 <div><a class="yct-brand" href="/"><img src="yct-favicon.svg" alt="" width="34" height="34"><span>Yo<b>Cell</b>Therapy</span></a><p>Consultoría científica en terapia celular, manufactura cGMP e inteligencia artificial aplicada a la salud. Monterrey, México.</p></div>
 <div><h4>Sitio</h4><ul><li><a href="/#plataforma">Plataforma</a></li><li><a href="cart-vector.html">CAR-T</a></li><li><a href="ia-salud.html">Herramientas</a></li><li><a href="/#publicaciones">Publicaciones</a></li><li><a href="contacto.html">Contacto</a></li></ul></div>
@@ -402,269 +178,154 @@ html,body{overflow-x:clip}
 </div><div class="yct-foot-bot"><span>© 2026 YoCellTherapy · Yair Omar Chávez-Estrada</span><span>Cell Therapy · AI · R&amp;D</span></div></div>
 <script src="yct-site.js" defer></script>
 <!-- /yct:footer -->
-
-
-
-
-
 </div>
 
+<section class="report" id="report" aria-hidden="true">
+  <header class="rp-head">
+    <div class="rp-logo"><svg viewBox="0 0 512 512" aria-hidden="true"><defs><radialGradient id="rpg"><stop offset="0" stop-color="#7F9CFF" stop-opacity=".55"/><stop offset="1" stop-color="#7F9CFF" stop-opacity="0"/></radialGradient></defs><g transform="translate(256 256) scale(1.55) translate(-256 -256)"><circle cx="256" cy="256" r="96" fill="#43C6A5" fill-opacity="0.17"/><circle cx="256" cy="256" r="150" fill="none" stroke="#43C6A5" stroke-width="24"/><path d="M202 199L256 260.5L310 199M256 260.5V323.5" fill="none" stroke="#0C1A1D" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"/><circle cx="371.8" cy="183.8" r="52" fill="url(#rpg)"/><circle cx="371.8" cy="183.8" r="28" fill="#7F9CFF"/></g></svg><span>Yo<b>Cell</b>Therapy</span></div>
+    <div class="rp-title"><p>Plan de criopreservación de CPH</p><p>Fraccionamiento en bolsas y medio de criopreservación</p></div>
+    <div class="rp-code"><p>YCT-FMT-003</p><p>Versión 01</p></div>
+  </header>
+  <p class="rp-meta" id="rpMeta"></p>
+  <dl class="rp-ids" id="rpIds"></dl>
+  <div class="rp-result">
+    <div><p class="rp-lbl">Criopreservar en</p><p class="rp-num" id="rpNum"></p><p id="rpUnit">bolsas</p></div>
+    <div><p class="rp-goal" id="rpGoal"></p><dl id="rpRes"></dl></div>
+  </div>
+  <h2>Medio de criopreservación</h2>
+  <table class="rp-tab rp-mtab"><thead><tr><th scope="col">Componente</th><th scope="col">Total</th><th scope="col">Por bolsa</th><th scope="col">% en el medio</th><th scope="col">Concentración final</th></tr></thead><tbody id="rpMedio"></tbody></table>
+  <h2>Datos del producto</h2>
+  <dl class="rp-grid" id="rpData"></dl>
+  <div id="rpRedWrap" hidden><h2>Reducción de volumen</h2><dl class="rp-grid" id="rpRed"></dl></div>
+  <h2>Observaciones</h2>
+  <p class="rp-int" id="rpNotes"></p>
+  <p class="rp-note">Herramienta de apoyo; el plan final lo valida el responsable del laboratorio de procesamiento. Límite de 500 ×10⁸ WBC por bolsa como sugerencia; mezcla 1:1 producto y medio (60 + 60 mL por bolsa); DMSO final 10%.</p>
+  <footer class="rp-foot"><span>YCT-FMT-003, versión 01, emisión 04/12/2026</span><span>Página 1 de 1</span><span>yocelltherapy.com</span></footer>
+</section>
+
 <script>
-function calcular() {
-  const peso = parseFloat(document.getElementById('peso').value) || 0;
-  const volumen = parseFloat(document.getElementById('volumen').value) || 0;
-  const wbc = parseFloat(document.getElementById('wbc').value) || 0;
-  const cd34Kg = parseFloat(document.getElementById('cd34Kg').value) || 0;
+(function(){
+  var $ = function(id){ return document.getElementById(id); };
+  var fmt = function(n, d){ return (+n).toLocaleString('es-MX', { minimumFractionDigits: d || 0, maximumFractionDigits: d || 0 }); };
+  var esc = function(t){ return String(t).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); };
+  var num = function(id){ var v = $(id).value.trim(); return v === '' ? null : parseFloat(v); };
+  var last = null;
 
-  // WBC en ×10³/µL → convertir a ×10⁸
-  // WBC/µL × 1,000 (para pasar de ×10³ a células/µL) × 1,000 (µL a mL) × volumen(mL) / 100,000,000 = ×10⁸
-  const wbcTotal = (wbc * 1000 * 1000 * volumen) / 100000000;
-
-  // CD34+ total en ×10⁶
-  // CD34+/kg × peso = CD34+ total
-  const cd34Total = cd34Kg * peso;
-
-  // Número de fracciones - por AMBAS restricciones
-  let numFracciones = '-';
-  let motivoFracciones = '';
-  if (wbcTotal > 0 && volumen > 0) {
-    const fraccionesWBC = Math.ceil(wbcTotal / 500);      // máx 500×10⁸ WBC/bolsa
-    const fraccionesVolumen = Math.ceil(volumen / 60);    // máx 60mL/bolsa
-    numFracciones = Math.max(fraccionesWBC, fraccionesVolumen);
-
-    if (fraccionesVolumen > fraccionesWBC) {
-      motivoFracciones = `volumen (${volumen}mL ÷ 60mL/bolsa)`;
-    } else {
-      motivoFracciones = `WBC (${wbcTotal.toFixed(1)}×10⁸ ÷ 500)`;
-    }
+  function bags(wbcT, V, lim, vmax){ var nw = Math.ceil(wbcT / lim - 1e-9), nv = Math.ceil(V / vmax - 1e-9); return { n: Math.max(nw, nv, 1), nw: nw, nv: nv }; }
+  function medio(V, n, alb){
+    var r = [['HES 10%', 0.5, 'HES 2.5%'], ['DMSO 99.9%', 0.2, 'DMSO 10%'], ['Albúmina humana ' + alb + '%', 0.2, 'Albúmina ' + (alb * 0.1).toLocaleString('es-MX') + '%'], ['ACD-A con heparina (1000 U/100 mL)', 0.1, 'Heparina 0.5 U/mL']];
+    return r.map(function(x){ return { c: x[0], tot: V * x[1], bolsa: V * x[1] / n, pct: x[1] * 100, fin: x[2] }; });
   }
 
-  // Actualizar display
-  const wbcElement = document.getElementById('wbcTotal');
-  const wbcBox = wbcElement.closest('.result-box');
-  wbcElement.textContent = wbcTotal > 0 ? wbcTotal.toFixed(1) : '-';
-
-  // Aplicar alerta si WBC > 500
-  if (wbcTotal > 500) {
-    wbcBox.classList.add('alert');
-    document.getElementById('alarmBanner').style.display = 'flex';
-  } else {
-    wbcBox.classList.remove('alert');
-    document.getElementById('alarmBanner').style.display = 'none';
-  }
-
-  document.getElementById('cd34Total').textContent = cd34Total > 0 ? cd34Total.toFixed(2) : '-';
-  document.getElementById('cd34PerKg').textContent = cd34Kg > 0 ? cd34Kg.toFixed(2) : '-';
-  document.getElementById('numFracciones').textContent = numFracciones;
-
-  // Mostrar detalle de fracciones
-  if (numFracciones !== '-' && wbcTotal > 0 && cd34Kg > 0) {
-    const wbcPerFrac = wbcTotal / numFracciones;
-    const cd34PerKgPerFrac = cd34Kg / numFracciones;
-    document.getElementById('wbcPerFraccion').textContent = wbcPerFrac.toFixed(1);
-    document.getElementById('cd34PerFraccion').textContent = cd34PerKgPerFrac.toFixed(3);
-    document.getElementById('fraccionDetail').style.display = 'block';
-  } else {
-    document.getElementById('fraccionDetail').style.display = 'none';
-  }
-
-  // Recomendación con análisis de optimización
-  let rec = '—';
-  if (wbcTotal > 0 && cd34Total > 0 && numFracciones !== '-') {
-    rec = `<strong>${numFracciones} bolsa(s) de 60 mL</strong> (mezcla 1:1). `;
-    rec += `Limitante: ${motivoFracciones}. `;
-    rec += `WBC/bolsa: ~${(wbcTotal/numFracciones).toFixed(1)}×10⁸ | Vol/bolsa: ~${(volumen/numFracciones).toFixed(1)}mL.`;
-
-    // Análisis de optimización
-    const fraccionesWBC = Math.ceil(wbcTotal / 500);
-    const fraccionesVolumen = Math.ceil(volumen / 60);
-    const volumenOptimo = fraccionesWBC * 60;
-
-    rec += '<br><br><strong>Análisis de Optimización:</strong> ';
-
-    if (fraccionesVolumen > fraccionesWBC) {
-      // Limitante es volumen, hay oportunidad de reducción
-      if (volumen > volumenOptimo) {
-        rec += `Si reduces a <strong>${volumenOptimo} mL</strong>, obtendrías solo <strong>${fraccionesWBC} bolsa(s)</strong> en lugar de ${numFracciones}. ✓`;
-      } else {
-        rec += `El volumen actual es óptimo para tu conteo de WBC.`;
-      }
-    } else {
-      // Limitante es WBC, no hay mejora posible por reducción de volumen
-      rec += `El limitante es WBC, no el volumen. La reducción no mejoraría el fraccionamiento.`;
-    }
-  }
-  document.getElementById('recomendacion').innerHTML = rec;
-
-  // Mostrar botón de reducción si el limitante es volumen
-  const fraccionesWBC = wbcTotal > 0 ? Math.ceil(wbcTotal / 500) : 0;
-  const fraccionesVolumen = volumen > 0 ? Math.ceil(volumen / 60) : 0;
-  const btnReduccion = document.getElementById('btnReduccion');
-  if (fraccionesVolumen > fraccionesWBC && fraccionesVolumen > 0) {
-    btnReduccion.style.display = 'inline-block';
-  } else {
-    btnReduccion.style.display = 'none';
-    document.getElementById('seccionReduccion').style.display = 'none';
-  }
-
-  // Mostrar simulador
-  if (wbcTotal > 0 && cd34Total > 0) {
-    document.getElementById('simuladorSection').style.display = 'block';
-  } else {
-    document.getElementById('simuladorSection').style.display = 'none';
-  }
-
-  // Guardar valores globales para reducción
-  window.wbcTotalOriginal = wbcTotal;
-  window.volumenOriginal = volumen;
-  window.cd34Total = cd34Total;
-  window.pesoReceptor = peso;
-}
-
-function calcularSimulador() {
-  const volumenHipotetico = parseFloat(document.getElementById('volumenHipotetico').value) || 0;
-  const wbcTotal = window.wbcTotalOriginal || 0;
-  const cd34Total = window.cd34Total || 0;
-  const peso = window.pesoReceptor || 0;
-  const resultadoDiv = document.getElementById('resultadoSimulador');
-
-  if (!volumenHipotetico || !wbcTotal || !cd34Total || !peso) {
-    resultadoDiv.style.display = 'none';
-    return;
-  }
-
-  // Calcular fracciones necesarias (sin pérdida de células)
-  const fraccionesWBC = Math.ceil(wbcTotal / 500);      // máx 500×10⁸ WBC/bolsa
-  const fraccionesVolumen = Math.ceil(volumenHipotetico / 60);    // máx 60 mL/bolsa
-  const numFracciones = Math.max(fraccionesWBC, fraccionesVolumen);
-
-  // Calcular valores por fracción
-  const wbcPerFrac = wbcTotal / numFracciones;
-  const cd34PerFrac = cd34Total / numFracciones;
-  const cd34PerKgPerFrac = cd34PerFrac / peso;
-  const volPerFrac = volumenHipotetico / numFracciones;
-
-  // Mostrar resultados
-  document.getElementById('fraccionesResultado').textContent = numFracciones;
-  document.getElementById('volFraccionResultado').textContent = volPerFrac.toFixed(1) + ' mL';
-  document.getElementById('wbcFraccionResultado').textContent = wbcPerFrac.toFixed(1) + ' ×10⁸';
-  document.getElementById('cd34kgFraccionResultado').textContent = cd34PerKgPerFrac.toFixed(3);
-
-  // Indicador de cumplimiento WBC
-  const wbcEstatus = document.getElementById('wbcEstatus');
-  if (wbcPerFrac < 500) {
-    wbcEstatus.textContent = '✓ Cumple <500';
-    wbcEstatus.style.color = 'var(--g)';
-  } else {
-    wbcEstatus.textContent = '✗ Excede 500';
-    wbcEstatus.style.color = '#d63031';
-  }
-
-  resultadoDiv.style.display = 'block';
-}
-
-function limpiar() {
-  document.querySelectorAll('input[type="text"], input[type="number"], select').forEach(el => el.value = '');
-  document.querySelectorAll('input[type="radio"]').forEach(el => el.checked = false);
-  document.getElementById('wbcTotal').textContent = '-';
-  document.getElementById('cd34Total').textContent = '-';
-  document.getElementById('cd34PerKg').textContent = '-';
-  document.getElementById('numFracciones').textContent = '-';
-  document.getElementById('recomendacion').innerHTML = '—';
-}
-
-function exportarDatos() {
-  const peso = document.getElementById('peso').value;
-  const volumen = document.getElementById('volumen').value;
-  const wbc = document.getElementById('wbc').value;
-  const cd34Kg = document.getElementById('cd34Kg').value;
-  const wbcTotal = document.getElementById('wbcTotal').textContent;
-  const cd34Total = document.getElementById('cd34Total').textContent;
-  const cd34PerKg = document.getElementById('cd34PerKg').textContent;
-  const fracciones = document.getElementById('numFracciones').textContent;
-
-  const texto = `Criopreservación CPH
-Peso Receptor: ${peso || '-'} kg
-Volumen Total: ${volumen || '-'} mL
-WBC/µL (entrada): ${wbc || '-'} ×10³/µL
-CD34+/kg (entrada): ${cd34Kg || '-'} ×10⁶/kg
-
-Resultados:
-WBC Totales: ${wbcTotal} ×10⁸
-CD34+ Total: ${cd34Total} ×10⁶
-CD34+/kg: ${cd34PerKg} ×10⁶/kg
-# Fracciones: ${fracciones} bolsa(s)`;
-
-  navigator.clipboard.writeText(texto).then(() => {
-    alert('Datos copiados al portapapeles');
+  $('clearBtn').addEventListener('click', function(){
+    $('calc').reset(); last = null; $('calcMsg').textContent = ''; $('resOut').hidden = true; $('resEmpty').hidden = false; $('medioSec').hidden = true;
+    [].forEach.call($('calc').querySelectorAll('[aria-invalid]'), function(el){ el.removeAttribute('aria-invalid'); }); $('vol').focus();
   });
-}
 
-function toggleReduccion() {
-  const seccion = document.getElementById('seccionReduccion');
-  const btn = document.getElementById('btnReduccion');
-  if (seccion.style.display === 'none') {
-    seccion.style.display = 'block';
-    btn.textContent = '↑ Ocultar Reducción';
-  } else {
-    seccion.style.display = 'none';
-    btn.textContent = '↓ Reducir Volumen';
+  $('calc').addEventListener('submit', function(e){
+    e.preventDefault();
+    var msg = $('calcMsg'), bad = [];
+    var red = num('vol2') != null || num('wbc2') != null;
+    ['vol', 'wbc', 'cd34kg', 'peso', 'lim', 'vmax'].concat(red ? ['vol2', 'wbc2'] : []).forEach(function(k){
+      var el = $(k), v = parseFloat(el.value), ok = isFinite(v) && v >= +el.min && v <= +el.max;
+      el.setAttribute('aria-invalid', ok ? 'false' : 'true'); if (!ok) bad.push(el);
+    });
+    if (bad.length) { msg.textContent = red && bad.some(function(b){ return b.id === 'vol2' || b.id === 'wbc2'; }) ? 'Para la reducción de volumen llena volumen y WBC finales (o deja ambos vacíos).' : 'Completa los campos marcados con un valor válido.'; bad[0].focus(); return; }
+    msg.textContent = '';
+    var x = { V0: num('vol'), wbc0: num('wbc'), cd34kg0: num('cd34kg'), peso: num('peso'), lim: num('lim'), vmax: num('vmax'), alb: +$('albc').value, red: red, when: new Date() };
+    x.wbcT0 = x.wbc0 * x.V0 / 100; x.cd34T0 = x.cd34kg0 * x.peso;
+    if (red) {
+      x.V2 = num('vol2'); x.wbc2 = num('wbc2'); x.wbcT2 = x.wbc2 * x.V2 / 100;
+      x.recup = x.wbcT2 / x.wbcT0; x.ratio = x.V0 / x.V2;
+      x.V = x.V2; x.wbcT = x.wbcT2; x.cd34T = x.cd34T0 * Math.min(x.recup, 1);
+    } else { x.V = x.V0; x.wbcT = x.wbcT0; x.cd34T = x.cd34T0; }
+    x.cd34kg = x.cd34T / x.peso;
+    var b = bags(x.wbcT, x.V, x.lim, x.vmax); x.n = b.n; x.nw = b.nw; x.nv = b.nv;
+    x.conc = x.wbcT / (2 * x.V);
+    last = x; show();
+  });
+
+  function show(){
+    var x = last, n = x.n;
+    $('resEmpty').hidden = true; $('resOut').hidden = false;
+    $('rNum').textContent = n; $('rUnit').textContent = n === 1 ? 'bolsa' : 'bolsas';
+    $('rGoal').textContent = (x.nv > x.nw ? 'Manda el volumen: ' + fmt(x.V, 1) + ' mL ÷ ' + x.vmax + ' mL por bolsa.' : x.nw > x.nv ? 'Mandan las células: ' + fmt(x.wbcT, 1) + ' ×10⁸ WBC ÷ ' + x.lim + ' por bolsa.' : 'Volumen y células piden las mismas bolsas.') + (x.red ? ' Plan con el producto concentrado.' : '');
+    $('oProd').textContent = fmt(x.V / n, 1) + ' mL';
+    $('oMed').textContent = fmt(x.V / n, 1) + ' mL · total ' + fmt(2 * x.V / n, 1) + ' mL';
+    $('oWbc').textContent = fmt(x.wbcT / n, 1) + ' ×10⁸';
+    $('oCd').textContent = fmt(x.cd34kg / n, 2) + ' ×10⁶/kg';
+    $('oConc').textContent = fmt(x.conc, 2) + ' ×10⁸/mL';
+    $('oTot').textContent = fmt(x.wbcT, 1) + ' ×10⁸ · ' + fmt(x.cd34T, 1) + ' ×10⁶';
+    // reducción
+    if (x.red) {
+      var loss = (1 - x.recup) * 100;
+      $('oRed').hidden = false;
+      $('oRed').innerHTML = '<h3 class="r-h">Reducción de volumen</h3><dl class="r-rows">' +
+        '<div><dt>Volumen</dt><dd>' + fmt(x.V0, 1) + ' → ' + fmt(x.V2, 1) + ' mL (' + fmt(x.ratio, 1) + '×)</dd></div>' +
+        '<div><dt>WBC totales</dt><dd>' + fmt(x.wbcT0, 1) + ' → ' + fmt(x.wbcT2, 1) + ' ×10⁸</dd></div>' +
+        '<div><dt>Recuperación</dt><dd>' + fmt(x.recup * 100, 1) + '%' + (loss > 0 ? ' (pérdida ' + fmt(loss, 1) + '%)' : '') + '</dd></div>' +
+        '<div><dt>CD34+ estimadas</dt><dd>' + fmt(x.cd34kg0, 2) + ' → ' + fmt(x.cd34kg, 2) + ' ×10⁶/kg</dd></div>' +
+        '<div><dt>Bolsas sin concentrar</dt><dd>' + bags(x.wbcT0, x.V0, x.lim, x.vmax).n + ' → ' + n + '</dd></div></dl>';
+    } else $('oRed').hidden = true;
+    // sugerencias
+    var tip = [], w = [];
+    if (x.nv > x.nw) {
+      var vopt = x.nw * x.vmax;
+      tip.push('Si concentras a ' + fmt(vopt) + ' mL o menos, ' + (x.nw === 1 ? 'quedaría 1 bolsa' : 'quedarían ' + x.nw + ' bolsas') + ' en lugar de ' + n + ' (concentración final ' + fmt(x.wbcT / (2 * vopt), 2) + ' ×10⁸/mL). Usa el escenario para probar otros volúmenes.');
+    } else if (n > 1) {
+      var per = x.wbcT / (n - 1);
+      if (per <= x.lim * 1.1) tip.push('Con ' + (n - 1) + (n - 1 === 1 ? ' bolsa quedarían ' : ' bolsas quedarían ') + fmt(per, 1) + ' ×10⁸ WBC por bolsa, un poco arriba del límite de ' + x.lim + (x.V / (n - 1) > x.vmax ? ' (y habría que concentrar a ' + fmt((n - 1) * x.vmax) + ' mL)' : '') + '. Puede considerarse según las CD34+: criterio del laboratorio.');
+      else tip.push('Mandan las células: concentrar no reduce las bolsas.');
+    }
+    if (x.red && x.recup > 1.05) w.push('El WBC total después de concentrar (' + fmt(x.wbcT2, 1) + ') es mayor que el original (' + fmt(x.wbcT0, 1) + '). Revisa los conteos.');
+    else if (x.red && x.recup < 0.9) w.push('Pérdida de células mayor de 10% al concentrar (' + fmt((1 - x.recup) * 100, 1) + '%). Revisa el sobrenadante antes de desecharlo.');
+    if (x.conc > 5) w.push('Concentración final alta (' + fmt(x.conc, 2) + ' ×10⁸/mL). Valora usar más bolsas.');
+    $('rTip').hidden = !tip.length; $('rTip').textContent = tip.join(' ');
+    $('rWarn').hidden = !w.length; $('rWarn').textContent = w.join(' ');
+    // escenario: de un volumen mínimo razonable al volumen actual
+    var vmin = Math.max(10, Math.ceil(x.wbcT / (2 * 5) ));
+    vmin = Math.min(vmin, Math.floor(x.V));
+    var r = $('vsimR'), s = $('vsim');
+    r.min = s.min = vmin; r.max = s.max = Math.ceil(x.V); r.step = s.step = 1;
+    var v0 = x.nv > x.nw ? Math.max(vmin, x.nw * x.vmax) : Math.ceil(x.V);
+    r.value = s.value = v0; $('scen').hidden = x.V <= vmin; scen();
+    // medio
+    var m = medio(x.V, n, x.alb);
+    $('mBody').innerHTML = '<tr><td>Producto a congelar</td><td>' + fmt(x.V, 1) + ' mL</td><td>' + fmt(x.V / n, 1) + ' mL</td><td>1:1 con el medio</td><td>' + fmt(x.conc, 2) + ' ×10⁸ WBC/mL</td></tr>' +
+      '<tr class="mt-sub"><td><b>Medio crioprotector</b></td><td><b>' + fmt(x.V, 1) + ' mL</b></td><td><b>' + fmt(x.V / n, 1) + ' mL</b></td><td>100%</td><td></td></tr>' +
+      m.map(function(c){ return '<tr><td class="mt-in">' + esc(c.c) + '</td><td>' + fmt(c.tot, 1) + ' mL</td><td>' + fmt(c.bolsa, 1) + ' mL</td><td>' + c.pct + '%</td><td>' + esc(c.fin) + '</td></tr>'; }).join('') +
+      '<tr class="mt-sub"><td><b>Total criopreservado</b></td><td><b>' + fmt(2 * x.V, 1) + ' mL</b></td><td><b>' + fmt(2 * x.V / n, 1) + ' mL</b></td><td></td><td>DMSO 10%</td></tr>';
+    $('medioSec').hidden = false;
+    $('resOut').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   }
-}
-
-function calcularReduccion() {
-  const volumenPostRed = parseFloat(document.getElementById('volumenPostRed').value) || 0;
-  const wbcPostRed = parseFloat(document.getElementById('wbcPostRed').value) || 0;
-
-  if (!window.wbcTotalOriginal || !window.volumenOriginal || !window.cd34Total || volumenPostRed <= 0 || wbcPostRed <= 0) {
-    document.getElementById('cd34OriginalComp').textContent = '-';
-    document.getElementById('cd34PostRedFraccion').textContent = '-';
-    document.getElementById('wbcOriginalComp').textContent = '-';
-    document.getElementById('wbcPostRedComp').textContent = '-';
-    document.getElementById('perdidaPct').textContent = '-';
-    document.getElementById('ratioConcentracion').textContent = '-';
-    document.getElementById('recomendacionReduccion').innerHTML = '—';
-    return;
+  function scen(){
+    if (!last) return;
+    var v = parseFloat($('vsim').value); if (!isFinite(v) || v <= 0) return;
+    var b = bags(last.wbcT, v, last.lim, last.vmax);
+    $('sBolsas').textContent = b.n + (b.nv > b.nw ? ' (manda el volumen)' : b.nw > b.nv ? ' (mandan las células)' : '');
+    $('sWbc').textContent = fmt(last.wbcT / b.n, 1) + ' ×10⁸';
+    $('sConc').textContent = fmt(last.wbcT / (2 * v), 2) + ' ×10⁸/mL';
   }
+  $('vsim').addEventListener('input', function(){ $('vsimR').value = this.value; scen(); });
+  $('vsimR').addEventListener('input', function(){ $('vsim').value = this.value; scen(); });
 
-  // WBC post-reducción
-  const wbcPostRedTotal = (wbcPostRed * 1000 * 1000 * volumenPostRed) / 100000000;
-
-  // Pérdida de WBC (%)
-  const perdida = ((window.wbcTotalOriginal - wbcPostRedTotal) / window.wbcTotalOriginal) * 100;
-
-  // Ratio de concentración
-  const ratioConc = (window.volumenOriginal / volumenPostRed).toFixed(2);
-
-  // Nuevas fracciones
-  const fraccionesWBC = Math.ceil(wbcPostRedTotal / 500);
-  const fraccionesVolumen = Math.ceil(volumenPostRed / 60);
-  const numFraccionesPost = Math.max(fraccionesWBC, fraccionesVolumen);
-
-  // CD34+ por fracción post-reducción (CD34 total se mantiene igual)
-  const cd34PerFraccionPost = (window.cd34Total / numFraccionesPost).toFixed(2);
-
-  // Actualizar display
-  document.getElementById('cd34OriginalComp').textContent = window.cd34Total.toFixed(2);
-  document.getElementById('cd34PostRedFraccion').textContent = cd34PerFraccionPost;
-  document.getElementById('wbcOriginalComp').textContent = window.wbcTotalOriginal.toFixed(1);
-  document.getElementById('wbcPostRedComp').textContent = wbcPostRedTotal.toFixed(1);
-  document.getElementById('perdidaPct').textContent = perdida.toFixed(1);
-  document.getElementById('ratioConcentracion').textContent = ratioConc;
-
-  // Recomendación
-  let recRed = `<strong>${numFraccionesPost} bolsa(s)</strong> post-reducción. `;
-  if (perdida < 5) {
-    recRed += `✓ Pérdida de WBC mínima (${perdida.toFixed(1)}%). `;
-  } else if (perdida < 10) {
-    recRed += `⚠ Pérdida de WBC moderada (${perdida.toFixed(1)}%). `;
-  } else {
-    recRed += `✗ Pérdida de WBC significativa (${perdida.toFixed(1)}%). `;
-  }
-  recRed += `Ratio: ${ratioConc}×. CD34+/bolsa: ${cd34PerFraccionPost}×10⁶ | WBC/bolsa: ~${(wbcPostRedTotal/numFraccionesPost).toFixed(1)}×10⁸ | Vol/bolsa: ~${(volumenPostRed/numFraccionesPost).toFixed(1)}mL.`;
-
-  document.getElementById('recomendacionReduccion').innerHTML = recRed;
-}
+  function dd(a, b){ return '<div><dt>' + esc(a) + '</dt><dd>' + esc(b) + '</dd></div>'; }
+  $('printBtn').addEventListener('click', function(){
+    var x = last; if (!x) return; var n = x.n;
+    $('rpMeta').textContent = 'Cálculo: ' + x.when.toLocaleString('es-MX', { dateStyle: 'long', timeStyle: 'short' }) + ' · calculadora YoCellTherapy 2.0';
+    $('rpIds').innerHTML = dd('Folio del producto', $('rep_folio').value.trim() || ' ') + dd('Receptor', $('rep_pac').value.trim() || ' ') + dd('Tipo de producto', $('rep_tipo').value);
+    $('rpNum').textContent = n; $('rpUnit').textContent = n === 1 ? 'bolsa' : 'bolsas';
+    $('rpGoal').textContent = $('rGoal').textContent;
+    $('rpRes').innerHTML = dd('Producto por bolsa', fmt(x.V / n, 1) + ' mL') + dd('Medio por bolsa', fmt(x.V / n, 1) + ' mL') + dd('Volumen final por bolsa', fmt(2 * x.V / n, 1) + ' mL') + dd('WBC por bolsa', fmt(x.wbcT / n, 1) + ' ×10⁸') + dd('CD34+ por bolsa', fmt(x.cd34kg / n, 2) + ' ×10⁶/kg') + dd('Concentración final', fmt(x.conc, 2) + ' ×10⁸/mL');
+    $('rpMedio').innerHTML = $('mBody').innerHTML;
+    $('rpData').innerHTML = dd('Volumen recibido', fmt(x.V0, 1) + ' mL') + dd('WBC', fmt(x.wbc0, 1) + ' ×10³/µL') + dd('WBC totales', fmt(x.wbcT0, 1) + ' ×10⁸') + dd('CD34+', fmt(x.cd34kg0, 2) + ' ×10⁶/kg') + dd('Peso del receptor', fmt(x.peso, 1) + ' kg') + dd('CD34+ totales', fmt(x.cd34T0, 1) + ' ×10⁶') + dd('Límite WBC por bolsa', x.lim + ' ×10⁸') + dd('Máx. producto por bolsa', x.vmax + ' mL') + dd('Albúmina', x.alb + '%');
+    $('rpRedWrap').hidden = !x.red;
+    if (x.red) $('rpRed').innerHTML = dd('Volumen', fmt(x.V0, 1) + ' → ' + fmt(x.V2, 1) + ' mL (' + fmt(x.ratio, 1) + '×)') + dd('WBC final', fmt(x.wbc2, 1) + ' ×10³/µL') + dd('WBC totales', fmt(x.wbcT0, 1) + ' → ' + fmt(x.wbcT2, 1) + ' ×10⁸') + dd('Recuperación', fmt(x.recup * 100, 1) + '%') + dd('CD34+ estimadas', fmt(x.cd34kg, 2) + ' ×10⁶/kg') + dd('Bolsas sin concentrar', String(bags(x.wbcT0, x.V0, x.lim, x.vmax).n));
+    $('rpNotes').textContent = [$('rTip').hidden ? '' : $('rTip').textContent, $('rWarn').hidden ? '' : $('rWarn').textContent].join(' ').trim() || 'Sin observaciones.';
+    window.print();
+  });
+})();
 </script>
+
 </body>
 </html>

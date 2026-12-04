@@ -8,3 +8,15 @@
   .rp-tab td:last-child { white-space: normal; }
   .report h2 { max-width: none; }
 }
+.r-h { margin-top: var(--space-md); font: 600 var(--text-sm)/1.3 var(--font-body); color: var(--color-band-ink); }
+.r-tip { padding: var(--space-xs) var(--space-sm); border-left: 3px solid var(--color-mint); background: rgba(158,224,199,.1); color: var(--color-band-ink); font-size: var(--text-sm); line-height: 1.45; }
+.note-band { margin-top: var(--space-2xs); font-size: var(--text-xs); color: var(--color-band-muted); }
+.medio { margin-top: var(--space-2xl); }
+.medio h2 { margin-bottom: var(--space-md); }
+.mtab { width: 100%; border-collapse: collapse; font-size: var(--text-sm); font-variant-numeric: tabular-nums; }
+.mtab th { padding: var(--space-xs) var(--space-sm); border-bottom: 2px solid var(--color-ink); text-align: left; font-weight: 600; font-size: var(--text-xs); color: var(--color-muted); }
+.mtab td { padding: var(--space-xs) var(--space-sm); border-bottom: 1px solid var(--color-rule); }
+.mtab .mt-sub td { background: var(--color-paper-2); }
+.mtab .mt-in, .rp-mtab .mt-in { padding-left: var(--space-lg); }
+.tablewrap { overflow-x: auto; }
+@media print { .medio { display: none !important; } .rp-mtab .mt-sub td { background: var(--color-paper-2); } .rp-mtab .mt-in { padding-left: 5mm; } }
