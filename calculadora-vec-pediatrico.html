@@ -94,7 +94,8 @@
         <div class="f"><label for="htoce">Hematocrito del concentrado eritrocitario <span>%</span></label><input id="htoce" type="number" inputmode="decimal" min="40" max="90" step="1" value="60"></div>
         <div class="f"><label class="check" for="usarMax"><input type="checkbox" id="usarMax"> Planear con el VEC máximo</label></div>
       </div>
-      <p class="note" id="procNote">Cada procedimiento tiene un VEC típico y uno máximo. En pacientes de bajo peso conviene planear con el máximo. El valor exacto depende del set y de la versión de software: confírmalo en el manual del equipo. Si tu set no está en la lista, escribe el valor.</p>
+      <p class="note" id="maxNote"></p>
+      <p class="note" id="procNote">Cada procedimiento tiene un VEC típico y uno máximo. El equipo trabaja con el típico; el máximo solo se alcanza de forma momentánea ante ciertas alarmas poco frecuentes, y nunca si el volumen sanguíneo del paciente es menor de 750 mL. El valor exacto depende del set y de la versión de software: confírmalo en el manual del equipo. Si tu set no está en la lista, escribe el valor.</p>
     </fieldset>
 
     <fieldset>
@@ -160,6 +161,7 @@
     <div><dt>Porcentaje</dt><dd>% = VEC ÷ VST × 100. Límites: 10 % de margen amplio, 15 % como máximo aceptado</dd></div>
     <div><dt>Peso mínimo</dt><dd>Peso al que el VEC llega al límite: VEC ÷ (límite × mL por kg)</dd></div>
     <div><dt>Cebado</dt><dd>Concentrado eritrocitario = VEC × hematocrito del paciente ÷ hematocrito del concentrado; el resto, solución salina o albúmina</dd></div>
+    <div><dt>Típico y máximo</dt><dd>El VEC típico es el que no se rebasa en condiciones normales de operación. El máximo solo se alcanza de forma momentánea ante ciertas alarmas poco frecuentes, y no aplica cuando el volumen sanguíneo del paciente es menor de 750 mL. El dato no incluye el volumen del dispositivo plasmático secundario.</dd></div>
     <div><dt>VEC por procedimiento</dt><dd>Fichas de protocolo del Spectra Optia, Terumo BCT: recolección de mononucleares (MNC) 147 mL típico y 191 mL máximo; CMNC y depleción de leucocitos o plaquetas con set IDL 253 y 297 mL; recambio plasmático, recambio eritrocitario y procesamiento de médula ósea 141 y 185 mL. El valor cambia con el set y la versión de software: confírmalo en el manual del equipo.</dd></div>
     <div><dt>Referencias</dt><dd>Nadler SB et al. Surgery 1962;51:224-32. J Clin Apher 2015;30:38-42. Fichas de protocolo y manual del operador del Spectra Optia, Terumo BCT (terumobct.com). Pham HP, Francis RO. Practical and advanced calculations in transfusion medicine, apheresis and hemostasis, cap. 20. Práctica de cebado por arriba del 15 % del VST descrita en la literatura de aféresis pediátrica.</dd></div>
     <div><dt>Versión</dt><dd>2.0, diciembre 2026</dd></div>
@@ -199,7 +201,8 @@
   </div>
   <div id="rpPrimeWrap"><h2>Cebado del circuito</h2><dl class="rp-grid" id="rpPrime"></dl></div>
   <h2>Procedimientos disponibles con este paciente</h2>
-  <table class="rp-tab"><thead><tr><th scope="col">Procedimiento</th><th scope="col">VEC típico / máximo</th><th scope="col">% del VST</th><th scope="col">Situación en el máximo</th></tr></thead><tbody id="rpTab"></tbody></table>
+  <p class="rp-int" id="rpTabNote"></p>
+  <table class="rp-tab"><thead><tr><th scope="col">Procedimiento</th><th scope="col">VEC típico / máximo</th><th scope="col">% del VST</th><th scope="col">Situación</th></tr></thead><tbody id="rpTab"></tbody></table>
   <h2>Datos del paciente</h2>
   <dl class="rp-grid" id="rpData"></dl>
   <h2>Interpretación</h2>
@@ -263,7 +266,13 @@
     var v = num('vst');
     if (!grupo) $('vstNote').textContent = 'Elige el grupo de edad: define si el VST se calcula por mL/kg o con la fórmula de Nadler.';
     else if (!v) $('vstNote').textContent = grupo === 'nadler' ? 'Para Nadler hace falta peso, talla y sexo. También puedes escribir el VST que da el equipo.' : 'Escribe el peso. También puedes escribir el VST que da el equipo.';
-    else $('vstNote').innerHTML = 'VST: <b>' + fmt(v) + ' mL</b>' + (kg ? ' (' + fmt(v / kg) + ' mL/kg)' : '') + (vstManual ? ' — escrito a mano' + (auto && Math.abs(auto - v) > 30 ? '; el cálculo daría ' + fmt(auto) + ' mL.' : '.') : grupo === 'nadler' ? ', por Nadler.' : ', por ' + ML_KG[grupo] + ' mL/kg.');
+    var chk = $('usarMax');
+    if (v && v < 750) {
+      if (chk.checked) { chk.checked = false; var pv0 = $('proc').value; if (pv0 && pv0 !== 'custom') $('vec').value = PROCS[+pv0][1]; }
+      chk.disabled = true;
+      $('maxNote').textContent = 'Con un VST menor de 750 mL el equipo no pasa del VEC típico en ninguna condición, así que el máximo no aplica.';
+    } else { chk.disabled = false; $('maxNote').textContent = ''; }
+    if (v) $('vstNote').innerHTML = 'VST: <b>' + fmt(v) + ' mL</b>' + (kg ? ' (' + fmt(v / kg) + ' mL/kg)' : '') + (vstManual ? ' — escrito a mano' + (auto && Math.abs(auto - v) > 30 ? '; el cálculo daría ' + fmt(auto) + ' mL.' : '.') : grupo === 'nadler' ? ', por Nadler.' : ', por ' + ML_KG[grupo] + ' mL/kg.');
   }
   $('calc').addEventListener('input', sync); $('calc').addEventListener('change', sync); sync();
 
@@ -379,8 +388,11 @@
     var ceba = x.pct > 15;
     $('rpPrimeWrap').hidden = !ceba;
     if (ceba) $('rpPrime').innerHTML = (x.hto ? dd('Concentrado eritrocitario', fmt(x.ceCebado) + ' mL (Hto ' + fmt(x.htoce) + '%)') + dd('Solución salina o albúmina', fmt(x.dilCebado) + ' mL') : dd('Hematocrito', 'No capturado: la mezcla no se calculó')) + dd('Volumen total del cebado', fmt(x.vec) + ' mL');
+    $('rpTabNote').textContent = x.vst < 750
+      ? 'Con un VST menor de 750 mL el equipo no pasa del VEC típico en ninguna condición; la columna del máximo se muestra solo como referencia.'
+      : 'El equipo trabaja con el VEC típico; el máximo se alcanza de forma momentánea solo ante ciertas alarmas poco frecuentes. La situación se juzga con el máximo, por prudencia.';
     $('rpTab').innerHTML = PROCS.map(function(p){
-      var pct = p[1] / x.vst * 100, pctMax = p[2] / x.vst * 100, e = estado(pctMax, x.kg), es = p[1] === x.vec || p[2] === x.vec;
+      var pct = p[1] / x.vst * 100, pctMax = p[2] / x.vst * 100, e = estado(x.vst < 750 ? pct : pctMax, x.kg), es = p[1] === x.vec || p[2] === x.vec;
       return '<tr' + (es ? ' class="rec"' : '') + '><td>' + esc(p[0]) + (es ? ' ★' : '') + '</td><td>' + fmt(p[1]) + ' / ' + fmt(p[2]) + ' mL</td><td><b>' + fmt(pct, 1) + ' / ' + fmt(pctMax, 1) + '%</b></td><td>' + esc(e.t) + '</td></tr>';
     }).join('');
     $('rpData').innerHTML = dd('Grupo', GRUPO[x.grupo] || '—') + dd('Peso', x.kg ? fmt(x.kg, 1) + ' kg' : '—') + dd('Talla', x.cm ? fmt(x.cm) + ' cm' : '—') +
