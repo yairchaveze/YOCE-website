@@ -2,94 +2,17 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
-<title>Calculadora CE2% CD34+ · YoCellTherapy</title>
-<meta name="description" content="Calculadora de Collection Efficiency (CE2%) para aféresis de CD34+ en trasplante alogénico. Fórmula YoCell basada en pre-cuenta, volumen procesado y CD34+ en volumen total.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@200;300;400;500;600&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
-<style>
-*{box-sizing:border-box;margin:0;padding:0}
-:root{
-  --g:#006b52;--gl:#00c49a;--g3:rgba(0,196,154,0.12);
-  --b:#0355a0;--bl:#2196f3;--b2:rgba(33,150,243,0.1);
-  --p:#6d28d9;--pl:#a78bfa;--p2:rgba(109,40,217,0.1);
-  --bg:#f0f4f8;
-  --bord2:rgba(15,23,42,0.09);--bord3:rgba(0,196,154,0.4);
-  --t:#0f172a;--t2:#1e293b;--m:#3d5166;--m2:#536880;
-  --success-bg:rgba(0,196,154,0.08);--success-bord:rgba(0,196,154,0.3);
-}
-html{scroll-behavior:smooth;background:var(--bg)}
-body{background:transparent;color:var(--t);font-family:'Plus Jakarta Sans',sans-serif;overflow-x:clip;line-height:1;font-size:16px}
-#c{position:fixed;inset:0;pointer-events:none;z-index:0}
-.page{position:relative;z-index:1;max-width:920px;margin:0 auto;padding:0 1.25rem 4rem}
-nav{display:flex;align-items:center;justify-content:space-between;padding:1.2rem 0 2rem;border-bottom:1px solid var(--bord2);margin-bottom:2rem}
-.logo-wrap{display:flex;align-items:center;gap:10px;flex-shrink:0;text-decoration:none}
-.logo-mark{width:34px;height:34px;border-radius:8px;background:var(--b2);border:1px solid rgba(33,150,243,.35);display:flex;align-items:center;justify-content:center}
-.logo-text{font-family:'Bricolage Grotesque',"Helvetica Neue",Arial,sans-serif;font-size:14px;color:var(--t2);letter-spacing:.08em;line-height:1.4}
-.logo-text span{display:block;font-size:10px;color:var(--m2);letter-spacing:.15em;margin-top:2px}
-.back-btn{display:flex;align-items:center;gap:6px;font-family:'Bricolage Grotesque',"Helvetica Neue",Arial,sans-serif;font-size:14px;color:var(--m);text-decoration:none;letter-spacing:.08em;transition:color .2s}
-.back-btn:hover{color:var(--g)}
-
-/* HERO */
-.hero{background:rgba(255,255,255,0.9);border:1px solid var(--bord2);border-radius:16px;padding:1.75rem;margin-bottom:1.5rem;box-shadow:0 4px 24px rgba(0,0,0,.06);position:relative;overflow:hidden}
-.hero::before{content:'';position:absolute;top:0;left:0;right:0;height:4px;background:linear-gradient(90deg,var(--b),var(--g),var(--p));border-radius:16px 16px 0 0}
-.kicker{font-family:'Bricolage Grotesque',"Helvetica Neue",Arial,sans-serif;font-size:11px;color:var(--b);letter-spacing:0;margin-bottom:.8rem;display:flex;align-items:center;gap:7px}
-.kicker::before{content:'';width:16px;height:1.5px;background:var(--bl);border-radius:2px}
-.hero h1{font-size:clamp(1.4rem,3vw,1.9rem);font-weight:700;letter-spacing:-.03em;color:var(--t);margin-bottom:.4rem;line-height:1.2}
-.hero p{font-size:18px;color:var(--m);line-height:1.82}
-.badge{display:inline-flex;align-items:center;gap:5px;background:var(--b2);border:1px solid rgba(33,150,243,.3);border-radius:20px;font-family:'Bricolage Grotesque',"Helvetica Neue",Arial,sans-serif;font-size:11px;color:var(--b);padding:4px 11px;letter-spacing:.1em;margin-top:.8rem;font-weight:500}
-
-/* STEP CARDS */
-.sc{background:rgba(255,255,255,0.88);border:1px solid var(--bord2);border-radius:14px;padding:1.25rem;margin-bottom:1rem;backdrop-filter:blur(4px)}
-.sh{display:flex;align-items:center;gap:10px;margin-bottom:.6rem}
-.sn{width:28px;height:28px;border-radius:50%;background:var(--b2);color:var(--b);display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:600;flex-shrink:0;border:1px solid rgba(33,150,243,.3)}
-.st{font-size:18px;font-weight:600;color:var(--t)}
-.sd{font-size:15px;color:var(--m);margin-bottom:.85rem;line-height:1.7}
-
-/* INPUTS */
-.ir{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:.85rem}
-.ig label{display:block;font-size:14px;color:var(--m2);margin-bottom:4px}
-input[type=number],select{width:100%;padding:8px 10px;border:1px solid var(--bord2);border-radius:8px;font-size:16px;color:var(--t);background:rgba(255,255,255,0.9);font-family:'Plus Jakarta Sans',sans-serif;transition:border-color .2s}
-input[type=number]:focus,select:focus{outline:none;border-color:var(--bl)}
-input[type=number]::placeholder{color:#b6bfca;font-style:italic}
-input[type=number].missing{border-color:#e53e3e;background:rgba(239,68,68,0.06)}
-
-/* FORMULA BOX */
-.fb{background:var(--b2);border:1px solid rgba(33,150,243,.2);border-radius:8px;padding:.6rem .9rem;font-size:14px;color:var(--b);font-family:'Bricolage Grotesque',"Helvetica Neue",Arial,sans-serif;margin-bottom:.85rem;white-space:pre-wrap;line-height:1.6}
-
-/* RESULT GRID */
-.rg{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
-.rc{background:rgba(255,255,255,0.7);border:1px solid var(--bord2);border-radius:10px;padding:.75rem 1rem}
-.rl{font-size:13px;color:var(--m2);margin-bottom:4px;line-height:1.4}
-.rv{font-size:25px;font-weight:600;color:var(--t)}
-.ru{font-size:13px;color:var(--m)}
-.rc.success{background:var(--success-bg);border-color:var(--success-bord)}.rc.success .rv{color:var(--g)}.rc.success .rl{color:var(--g)}
-
-/* SUMMARY */
-.sum-box{background:rgba(255,255,255,0.85);border:1px solid var(--success-bord);border-radius:10px;padding:1rem 1.25rem;font-size:15.5px;color:var(--t);line-height:2.1}
-.sum-box strong{color:var(--g)}
-.refs{margin-top:1rem;font-size:12px;color:var(--m2);line-height:1.8;padding-top:.75rem;border-top:1px solid var(--bord2)}
-
-footer{border-top:1px solid var(--bord2);padding-top:1.2rem;display:flex;justify-content:space-between;align-items:center;margin-top:2rem;flex-wrap:wrap;gap:.5rem}
-footer p{font-size:13px;color:var(--m2)}
-.f-mark{font-family:'Bricolage Grotesque',"Helvetica Neue",Arial,sans-serif;font-size:13px;color:var(--g);letter-spacing:.12em;font-weight:500}
-
-@media(max-width:680px){
-  .page{padding:0 .9rem 3rem}
-  .rg{grid-template-columns:1fr}
-}
-</style>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300;12..96,400;12..96,600&family=Hanken+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calculadora de eficiencia de colecta de CD34+ (CE2%) | YoCellTherapy</title>
+<meta name="description" content="Calcula la eficiencia de colecta de CD34+ (CE2%) en aféresis de células progenitoras hematopoyéticas y compárala con el rango de 843 aféresis en Spectra Optia. Resultado imprimible.">
 <link rel="icon" type="image/svg+xml" href="/yct-favicon.svg">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="preload" href="fonts/bricolage-grotesque-latin-300-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="yct-theme.css">
+<link rel="stylesheet" href="css/predictor.css?v=16">
+<link rel="stylesheet" href="css/herramientas.css?v=4">
 <script>document.documentElement.classList.add('js');</script>
-<style>
-/* Hallmark · checked · built: the project · redesign: polish · v2.0.0 */
-html,body{overflow-x:clip}
-:where(a,button,summary,input,select,textarea,[tabindex]):focus-visible{outline:2px solid currentColor;outline-offset:2px}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
-</style>
 </head>
 <body>
 <!-- yct:header -->
@@ -107,123 +30,126 @@ html,body{overflow-x:clip}
 <button type="button" class="yct-burger" id="yctBurger" aria-expanded="false" aria-controls="yctLinks" aria-label="Menú"><span></span><span></span></button>
 </div></div>
 <!-- /yct:header -->
+<main class="pv">
+<div class="pv-wrap">
 
+<section class="pv-head">
+  <h1>Calculadora de <em>eficiencia de colecta de CD34+ (CE2%).</em></h1>
+  <p class="lead">Calcula qué porcentaje de las células CD34+ que pasaron por la máquina terminaron en el producto de aféresis, a partir de la precuenta, la sangre procesada y las CD34+ cosechadas, y lo compara con lo habitual en 843 aféresis de nuestro centro.</p>
+  <dl class="figs">
+    <div><dt>51%</dt><dd>mediana en alogénico (idéntico y haploidéntico)</dd></div>
+    <div><dt>56%</dt><dd>mediana en autólogo</dd></div>
+    <div><dt>843</dt><dd>aféresis de referencia, Spectra Optia, 2016 a 2026</dd></div>
+    <div><dt>1</dt><dd>hoja de resultado imprimible</dd></div>
+  </dl>
+</section>
 
+<section class="tool" id="calculadora" aria-labelledby="t-tool">
+  <div class="tool-intro">
+    <h2 id="t-tool">Calcular</h2>
+    <p>El cálculo se hace en tu navegador; no se envía ni se guarda ningún dato.</p>
+  </div>
 
+  <form class="calc" id="calc" novalidate>
+    <fieldset>
+      <legend>Tipo de trasplante</legend>
+      <div class="seg"><input type="radio" name="tipo" id="t1" value="alo" checked><label for="t1">Alogénico</label><input type="radio" name="tipo" id="t2" value="auto"><label for="t2">Autólogo</label></div>
+      <p class="note">Solo cambia los valores de referencia con los que se compara.</p>
+    </fieldset>
 
+    <fieldset>
+      <legend>CD34+ en sangre periférica (precuenta)</legend>
+      <div class="fields two"><div class="f key"><label for="pre">CD34+ /µL antes de la aféresis</label><input id="pre" type="number" inputmode="decimal" min="0.5" max="2000" step="0.1" required></div></div>
+    </fieldset>
 
-<canvas id="c"></canvas>
-<div class="page">
+    <fieldset>
+      <legend>Sangre procesada</legend>
+      <div class="fields two">
+        <div class="f"><label for="vt">Volumen total procesado <span>mL</span></label><input id="vt" type="number" inputmode="numeric" min="500" max="60000" step="1" required></div>
+        <div class="f"><label for="acd">ACD-A usado <span>mL</span></label><input id="acd" type="number" inputmode="numeric" min="0" max="10000" step="1" required></div>
+      </div>
+      <p class="note">Se resta el anticoagulante para quedarse solo con la sangre del paciente o donador.</p>
+    </fieldset>
 
-<nav>
-  <a href="/" class="logo-wrap">
-    <div class="logo-mark">
-      <img src="YOCE_logo.svg" width="22" height="22" alt="YOCE" style="display:block" onerror="this.parentElement.innerHTML='<span style=font-family:monospace;font-size:9px;color:#2196f3;font-weight:600>YOCE</span>'"/>
+    <fieldset>
+      <legend>CD34+ en el producto</legend>
+      <div class="fields">
+        <div class="f"><label for="pcd">CD34+ del producto <span>/µL</span></label><input id="pcd" type="number" inputmode="decimal" min="1" max="100000" step="0.1"></div>
+        <div class="f"><label for="pvol">Volumen del producto <span>mL</span></label><input id="pvol" type="number" inputmode="decimal" min="1" max="2000" step="0.1"></div>
+        <div class="f"><label for="ptot">CD34+ totales <span>×10⁶</span></label><input id="ptot" type="number" inputmode="decimal" min="0.1" max="100000" step="0.1" required></div>
+      </div>
+      <p class="note" id="ptNote">Llena CD34+/µL y volumen del producto y el total se calcula solo (CD34+/µL × mL ÷ 1000), o escribe el total directo.</p>
+      <div class="fields two"><div class="f"><label for="peso">Peso del receptor <span>kg, opcional</span></label><input id="peso" type="number" inputmode="decimal" min="2" max="250" step="0.1"></div></div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Datos para el reporte <small>opcional</small></legend>
+      <div class="fields">
+        <div class="f"><label for="rep_folio">Folio</label><input id="rep_folio" type="text" autocomplete="off" maxlength="40"></div>
+        <div class="f"><label for="rep_maq">Equipo</label><input id="rep_maq" type="text" autocomplete="off" maxlength="40" value="Spectra Optia"></div>
+        <div class="f"><label for="rep_rec">Recolección</label><select id="rep_rec"><option>Primera</option><option>Segunda</option><option>Tercera</option></select></div>
+      </div>
+    </fieldset>
+
+    <div class="go">
+      <div class="go-row"><button class="btn" type="submit">Calcular</button><button class="btn btn--quiet" type="button" id="clearBtn">Limpiar datos</button></div>
+      <p class="msg" id="calcMsg" role="alert"></p>
     </div>
-    <div class="logo-text">Yo<b>Cell</b>Therapy<span>Asesoría Científica · Cell Therapy</span></div>
-  </a>
-  <a href="/" class="back-btn">Volver al inicio</a>
-</nav>
+  </form>
 
-<!-- HERO -->
-<div class="hero">
-  <div class="kicker">IA en Ciencias de la Salud · Herramientas Clínicas</div>
-  <h1>Calculadora CE2% CD34+</h1>
-  <p>Collection Efficiency para aféresis de CD34+ en trasplante alogénico e haploidentical. Calcula eficiencia de recolección basada en pre-cuenta, volumen sanguíneo procesado y CD34+ total en cosecha.</p>
-  <div class="badge">Fórmula YoCell Therapy · Calculadora Clínica</div>
+  <aside class="result" aria-live="polite" aria-labelledby="t-res">
+    <h2 id="t-res" class="visually-hidden">Resultado</h2>
+    <p class="empty" id="resEmpty">El resultado aparece aquí al calcular.</p>
+    <div id="resOut" hidden>
+      <p class="r-unit">Eficiencia de colecta</p>
+      <div class="r-num" id="rNum">0</div>
+      <p class="r-unit">% CE2</p>
+      <p class="badge" id="rBadge"></p>
+      <svg class="r-chart" id="rChart" viewBox="0 0 320 86" role="img" aria-label="CE2% comparada con el rango habitual del centro"></svg>
+      <dl class="r-rows">
+        <div><dt>Sangre procesada</dt><dd id="oL"></dd></div>
+        <div><dt>CD34+ que pasaron por la máquina</dt><dd id="oDen"></dd></div>
+        <div><dt>CD34+ en el producto</dt><dd id="oTot"></dd></div>
+        <div id="oDoseRow"><dt>Dosis</dt><dd id="oDose"></dd></div>
+      </dl>
+      <p class="r-goal" id="rGoal"></p>
+      <details class="r-calc"><summary>Ver el cálculo</summary><pre id="oCalc"></pre></details>
+      <button class="btn btn--band" type="button" id="printBtn">Imprimir resultado</button>
+    </div>
+  </aside>
+</section>
+
+<section class="warnbox" aria-labelledby="t-warn">
+  <h2 id="t-warn">Antes de usarlo</h2>
+  <ul>
+    <li>La CE2% usa solo la precuenta (antes de la aféresis). Si la cuenta de CD34+ en sangre cambia mucho durante el procedimiento, la eficiencia puede salir alta o baja sin que la máquina haya colectado distinto.</li>
+    <li>Una CE2% muy alta (más de 90%) casi siempre es un error de conteo o de volumen: revisa la precuenta, la cuenta del producto y el volumen procesado.</li>
+    <li>El rango habitual es el de nuestro centro (Spectra Optia, kit IDL); otros equipos y protocolos tienen otros rangos.</li>
+  </ul>
+</section>
+
+<section aria-labelledby="t-specs">
+  <h2 id="t-specs">Ficha técnica</h2>
+  <dl class="specs">
+    <div><dt>Sangre procesada</dt><dd>(Volumen total procesado − ACD-A) ÷ 1000 = litros</dd></div>
+    <div><dt>CD34+ del producto</dt><dd>CD34+/µL × volumen (mL) ÷ 1000 = ×10⁶ células</dd></div>
+    <div><dt>CE2%</dt><dd>CD34+ del producto ÷ (precuenta × litros procesados) × 100</dd></div>
+    <div><dt>Rango alogénico</dt><dd>P10 38% · P25 44% · mediana 51% · P75 59% · P90 69% (n=343)</dd></div>
+    <div><dt>Rango autólogo</dt><dd>P10 38% · P25 46% · mediana 56% · P75 72% · P90 90% (n=500)</dd></div>
+    <div><dt>Versión</dt><dd>2.0, diciembre 2026</dd></div>
+  </dl>
+</section>
+
+<p class="autoria">© 2026 Yair Omar Chávez-Estrada · YoCellTherapy. Herramienta de apoyo para el control de calidad de la aféresis; no sustituye el criterio del responsable.</p>
+
+<section class="cta">
+  <p>¿Quieres medir la eficiencia de tu unidad de aféresis?</p>
+  <a class="btn btn--quiet" href="contacto.html">Contactar</a>
+</section>
+
 </div>
-
-<!-- PASO 1 -->
-<div class="sc">
-  <div class="sh">
-    <div class="sn">1</div>
-    <div class="st">CD34+ EN EL VOLUMEN TOTAL</div>
-  </div>
-  <div class="sd">Ingresa el CD34+ total en la cosecha. Se calcula: Cuenta Absoluta CD34+ (cel/µL) × Volumen Recibido (ml) ÷ 1000</div>
-  <div class="ir">
-    <div class="ig">
-      <label>CD34+ Volumen Total (× 10⁶)</label>
-      <input type="number" id="cd34-vol" placeholder="Ej: 279.4" step="0.1" min="0">
-    </div>
-  </div>
-</div>
-
-<!-- PASO 2 -->
-<div class="sc">
-  <div class="sh">
-    <div class="sn">2</div>
-    <div class="st">PRE-CUENTA SANGRE PERIFÉRICA</div>
-  </div>
-  <div class="sd">Conteo absoluto de CD34+ en sangre periférica antes de iniciar aféresis (Día 5 de movilización)</div>
-  <div class="ir">
-    <div class="ig">
-      <label>Pre-Cuenta Día 5 (cel/µL)</label>
-      <input type="number" id="precuenta" placeholder="Ej: 27.1" step="0.1" min="0">
-    </div>
-  </div>
-</div>
-
-<!-- PASO 3 -->
-<div class="sc">
-  <div class="sh">
-    <div class="sn">3</div>
-    <div class="st">VOLUMEN SANGRE PROCESADA</div>
-  </div>
-  <div class="sd">Volumen neto de sangre sin anticoagulante: (Vol. Total Procesado - ACD) ÷ 1000 para expresar en litros</div>
-  <div class="ir">
-    <div class="ig">
-      <label>Vol. Total Procesado (ml)</label>
-      <input type="number" id="vol-total" placeholder="Ej: 20301" step="1" min="0">
-    </div>
-    <div class="ig">
-      <label>ACD Total Utilizado (ml)</label>
-      <input type="number" id="acd-total" placeholder="Ej: 989" step="1" min="0">
-    </div>
-  </div>
-</div>
-
-<!-- CÁLCULO -->
-<div class="sc">
-  <div class="sh">
-    <div class="sn">✓</div>
-    <div class="st">RESULTADOS CE2%</div>
-  </div>
-  <button onclick="calcularCE2()" style="width:48%;padding:10px;border:1px solid var(--bord2);border-radius:8px;background:rgba(33,150,243,0.1);color:var(--b);font-weight:600;cursor:pointer;margin-right:2%;margin-bottom:1rem;font-family:'Plus Jakarta Sans',sans-serif;transition:all .2s">Calcular CE2%</button>
-  <button onclick="limpiarCE2()" style="width:48%;padding:10px;border:1px solid var(--bord2);border-radius:8px;background:rgba(0,0,0,0.04);color:var(--m);font-weight:600;cursor:pointer;margin-bottom:1rem;font-family:'Plus Jakarta Sans',sans-serif;transition:all .2s">Limpiar</button>
-  
-  <div class="fb" id="f-ce2">CE2% = (CD34+ Volumen Total) / (Pre-Cuenta × Volumen Sangre Procesada) × 100</div>
-  
-  <div class="rg">
-    <div class="rc">
-      <div class="rl">Volumen Sangre Procesada</div>
-      <div class="rv" id="r-vsp">—</div>
-      <div class="ru">L</div>
-    </div>
-    <div class="rc">
-      <div class="rl">Denominador</div>
-      <div class="rv" id="r-denom">—</div>
-      <div class="ru">cel/µL × L</div>
-    </div>
-    <div class="rc success">
-      <div class="rl">CE2%</div>
-      <div class="rv" id="r-ce2">—</div>
-      <div class="ru">%</div>
-    </div>
-  </div>
-
-  <div class="sum-box" id="r-sum" style="margin-top:1rem;display:none">
-    <strong>Resumen de Eficiencia:</strong> Ingresa los datos arriba para ver el análisis completo.
-  </div>
-  <div class="refs" style="margin-top:1rem;font-size:12px;color:var(--m2)">
-    <strong>Referencia:</strong> Fórmula YoCell · Basada en reportes de laboratorio de aféresis
-  </div>
-</div>
-
-<footer>
-  <p>© 2026 YoCell Therapy</p>
-  <span class="f-mark">yocelltherapy.com</span>
-</footer>
-<!-- yct:footer -->
+</main>
+<div class="page"><!-- yct:footer -->
 <div class="yct-foot"><div class="yct-foot-in">
 <div><a class="yct-brand" href="/"><img src="yct-favicon.svg" alt="" width="34" height="34"><span>Yo<b>Cell</b>Therapy</span></a><p>Consultoría científica en terapia celular, manufactura cGMP e inteligencia artificial aplicada a la salud. Monterrey, México.</p></div>
 <div><h4>Sitio</h4><ul><li><a href="/#plataforma">Plataforma</a></li><li><a href="cart-vector.html">CAR-T</a></li><li><a href="ia-salud.html">Herramientas</a></li><li><a href="/#publicaciones">Publicaciones</a></li><li><a href="contacto.html">Contacto</a></li></ul></div>
@@ -231,107 +157,121 @@ html,body{overflow-x:clip}
 </div><div class="yct-foot-bot"><span>© 2026 YoCellTherapy · Yair Omar Chávez-Estrada</span><span>Cell Therapy · AI · R&amp;D</span></div></div>
 <script src="yct-site.js" defer></script>
 <!-- /yct:footer -->
-
-
-
-
-
 </div>
 
+<section class="report" id="report" aria-hidden="true">
+  <header class="rp-head">
+    <div class="rp-logo"><svg viewBox="0 0 512 512" aria-hidden="true"><defs><radialGradient id="rpg"><stop offset="0" stop-color="#7F9CFF" stop-opacity=".55"/><stop offset="1" stop-color="#7F9CFF" stop-opacity="0"/></radialGradient></defs><g transform="translate(256 256) scale(1.55) translate(-256 -256)"><circle cx="256" cy="256" r="96" fill="#43C6A5" fill-opacity="0.17"/><circle cx="256" cy="256" r="150" fill="none" stroke="#43C6A5" stroke-width="24"/><path d="M202 199L256 260.5L310 199M256 260.5V323.5" fill="none" stroke="#0C1A1D" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"/><circle cx="371.8" cy="183.8" r="52" fill="url(#rpg)"/><circle cx="371.8" cy="183.8" r="28" fill="#7F9CFF"/></g></svg><span>Yo<b>Cell</b>Therapy</span></div>
+    <div class="rp-title"><p>Eficiencia de colecta de CD34+ (CE2%)</p><p>Aféresis de células progenitoras hematopoyéticas</p></div>
+    <div class="rp-code"><p>YCT-FMT-005</p><p>Versión 01</p></div>
+  </header>
+  <p class="rp-meta" id="rpMeta"></p>
+  <dl class="rp-ids" id="rpIds"></dl>
+  <div class="rp-result">
+    <div><p class="rp-lbl">CE2%</p><p class="rp-num" id="rpNum"></p><p>%</p></div>
+    <div><p class="rp-goal" id="rpGoal"></p><dl id="rpRes"></dl></div>
+  </div>
+  <h2>Comparación con el centro</h2>
+  <svg class="rp-chart rp-cebar" id="rpChart" viewBox="0 0 320 86" aria-hidden="true"></svg>
+  <h2>Datos capturados</h2>
+  <dl class="rp-grid" id="rpData"></dl>
+  <h2>Cálculo</h2>
+  <pre class="rp-calc" id="rpCalc"></pre>
+  <p class="rp-note">CE2% = CD34+ del producto ÷ (precuenta CD34+ × litros de sangre procesada, sin ACD-A) × 100. Rango de referencia: aféresis del centro en Spectra Optia, kit IDL, 2016 a 2026 (alogénico n=343, autólogo n=500).</p>
+  <footer class="rp-foot"><span>YCT-FMT-005, versión 01, emisión 04/12/2026</span><span>Página 1 de 1</span><span>yocelltherapy.com</span></footer>
+</section>
+
 <script>
-const canvas=document.getElementById('c'),ctx=canvas.getContext('2d');
-let W,H,t=0;
-function resize(){W=canvas.width=window.innerWidth;H=canvas.height=window.innerHeight;}
-resize();window.addEventListener('resize',resize);
-function drawDNA(ox,c1,c2){const amp=16,freq=.042;for(let y=-40;y<H+40;y+=3){const ph=y*freq+t,x1=ox+Math.sin(ph)*amp,x2=ox+Math.sin(ph+Math.PI)*amp,a=.07+.04*Math.abs(Math.sin(ph));ctx.beginPath();ctx.arc(x1,y,1.3,0,Math.PI*2);ctx.fillStyle=`rgba(${c1},${a})`;ctx.fill();ctx.beginPath();ctx.arc(x2,y,1.3,0,Math.PI*2);ctx.fillStyle=`rgba(${c2},${a})`;ctx.fill();}}
-function frame(){ctx.clearRect(0,0,W,H);t+=.016;drawDNA(42,'33,150,243','0,107,82');drawDNA(W-42,'109,40,217','33,150,243');requestAnimationFrame(frame);}
-frame();
+(function(){
+  var $ = function(id){ return document.getElementById(id); };
+  var fmt = function(n, d){ return (+n).toLocaleString('es-MX', { minimumFractionDigits: d || 0, maximumFractionDigits: d || 0 }); };
+  var esc = function(t){ return String(t).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); };
+  var num = function(id){ var v = $(id).value.trim(); return v === '' ? null : parseFloat(v); };
+  var radio = function(n){ return document.querySelector('input[name=' + n + ']:checked').value; };
+  // percentiles de CE2% del centro (Spectra Optia, kit IDL, 2016-2026)
+  var REF = { alo: { p10: 38, p25: 44, p50: 51, p75: 59, p90: 69, n: 343, name: 'alogénico' }, auto: { p10: 38, p25: 46, p50: 56, p75: 72, p90: 90, n: 500, name: 'autólogo' } };
+  var totManual = false, last = null;
 
-function calcularCE2() {
-  const cd34Vol = parseFloat(document.getElementById('cd34-vol').value);
-  const precuenta = parseFloat(document.getElementById('precuenta').value);
-  const volTotal = parseFloat(document.getElementById('vol-total').value);
-  const acdTotal = parseFloat(document.getElementById('acd-total').value);
+  function sync(e){
+    if (e && e.target.id === 'ptot') totManual = $('ptot').value.trim() !== '';
+    var c = num('pcd'), v = num('pvol');
+    if (c && v && !totManual) $('ptot').value = (c * v / 1000).toFixed(1);
+    $('ptNote').textContent = c && v ? 'CD34+ totales: ' + fmt(c, 1) + ' × ' + fmt(v, 1) + ' mL ÷ 1000 = ' + fmt(c * v / 1000, 1) + ' ×10⁶' + (totManual && Math.abs(c * v / 1000 - num('ptot')) > 0.05 ? '; se usa el total que escribiste.' : '.') : 'Llena CD34+/µL y volumen del producto y el total se calcula solo (CD34+/µL × mL ÷ 1000), o escribe el total directo.';
+  }
+  $('calc').addEventListener('input', sync); sync();
+  $('clearBtn').addEventListener('click', function(){ $('calc').reset(); totManual = false; last = null; $('calcMsg').textContent = ''; $('resOut').hidden = true; $('resEmpty').hidden = false;
+    [].forEach.call($('calc').querySelectorAll('[aria-invalid]'), function(el){ el.removeAttribute('aria-invalid'); }); sync(); $('pre').focus(); });
 
-  // Limpiar estilos de error
-  ['cd34-vol', 'precuenta', 'vol-total', 'acd-total'].forEach(id => {
-    document.getElementById(id).classList.remove('missing');
+  function judge(ce, r){
+    if (ce > 100) return ['warn', 'Más de 100%: imposible, revisa los conteos y volúmenes'];
+    if (ce > r.p90) return ['warn', 'Muy alta (arriba del P90): revisa conteos'];
+    if (ce > r.p75) return ['ok', 'Por arriba de lo habitual'];
+    if (ce >= r.p25) return ['ok', 'Dentro de lo habitual'];
+    if (ce >= r.p10) return ['warn', 'Por debajo de lo habitual'];
+    return ['warn', 'Baja (debajo del P10)'];
+  }
+  $('calc').addEventListener('submit', function(e){
+    e.preventDefault();
+    var msg = $('calcMsg'), bad = [];
+    ['pre', 'vt', 'acd', 'ptot', 'pcd', 'pvol', 'peso'].forEach(function(k){
+      var el = $(k), s = el.value.trim(), v = parseFloat(s), o = ['pcd', 'pvol', 'peso'].indexOf(k) >= 0;
+      var ok = s === '' ? o : isFinite(v) && v >= +el.min && v <= +el.max;
+      el.setAttribute('aria-invalid', ok ? 'false' : 'true'); if (!ok) bad.push(el);
+    });
+    if (bad.length) { msg.textContent = 'Completa los campos marcados con un valor válido.'; bad[0].focus(); return; }
+    var x = { tipo: radio('tipo'), pre: num('pre'), vt: num('vt'), acd: num('acd'), tot: num('ptot'), pcd: num('pcd'), pvol: num('pvol'), peso: num('peso'), when: new Date() };
+    if (x.acd >= x.vt) { msg.textContent = 'El ACD-A no puede ser mayor que el volumen procesado.'; $('acd').focus(); return; }
+    msg.textContent = '';
+    x.L = (x.vt - x.acd) / 1000; x.den = x.pre * x.L; x.ce = x.tot / x.den * 100; x.r = REF[x.tipo];
+    last = x; show();
   });
-
-  // Validar
-  let ok = true;
-  if (isNaN(cd34Vol) || cd34Vol <= 0) {
-    document.getElementById('cd34-vol').classList.add('missing');
-    ok = false;
+  function calcText(x){
+    return 'Sangre procesada = (' + fmt(x.vt) + ' − ' + fmt(x.acd) + ') ÷ 1000 = ' + fmt(x.L, 3) + ' L\n' +
+      (x.pcd && x.pvol ? 'CD34+ del producto = ' + fmt(x.pcd, 1) + ' × ' + fmt(x.pvol, 1) + ' ÷ 1000 = ' + fmt(x.pcd * x.pvol / 1000, 1) + ' ×10⁶\n' : '') +
+      'CD34+ que pasaron = ' + fmt(x.pre, 1) + ' × ' + fmt(x.L, 3) + ' = ' + fmt(x.den, 1) + ' ×10⁶\n' +
+      'CE2% = ' + fmt(x.tot, 1) + ' ÷ ' + fmt(x.den, 1) + ' × 100 = ' + fmt(x.ce, 1) + '%';
   }
-  if (isNaN(precuenta) || precuenta <= 0) {
-    document.getElementById('precuenta').classList.add('missing');
-    ok = false;
+  function chart(x, onBand){
+    var r = x.r, W = 320, L = 8, R = 8, max = Math.max(110, Math.ceil(x.ce / 10) * 10), sx = function(v){ return L + Math.min(v, max) / max * (W - L - R); };
+    var c = onBand ? { band: 'rgba(158,224,199,.22)', core: 'rgba(158,224,199,.45)', ink: '#E7F2EF', mute: 'rgba(231,242,239,.6)', mark: '#E9C46A' } : { band: 'rgba(15,118,102,.14)', core: 'rgba(15,118,102,.32)', ink: '#0C1A1D', mute: '#5B6E71', mark: '#B7791F' };
+    var s = '<rect x="' + sx(r.p10) + '" y="22" width="' + (sx(r.p90) - sx(r.p10)) + '" height="18" rx="3" fill="' + c.band + '"/>';
+    s += '<rect x="' + sx(r.p25) + '" y="22" width="' + (sx(r.p75) - sx(r.p25)) + '" height="18" fill="' + c.core + '"/>';
+    s += '<line x1="' + sx(r.p50) + '" x2="' + sx(r.p50) + '" y1="20" y2="42" stroke="' + c.ink + '" stroke-width="1.5"/>';
+    [0, 25, 50, 75, 100].forEach(function(v){ if (v <= max) s += '<text x="' + sx(v) + '" y="66" text-anchor="middle" font-size="9" fill="' + c.mute + '">' + v + '%</text>'; });
+    s += '<text x="' + sx(r.p50) + '" y="14" text-anchor="middle" font-size="9" fill="' + c.mute + '">mediana ' + r.p50 + '%</text>';
+    s += '<path d="M' + sx(x.ce) + ' 44 l-5 9 h10 z" fill="' + c.mark + '"/><line x1="' + sx(x.ce) + '" x2="' + sx(x.ce) + '" y1="18" y2="44" stroke="' + c.mark + '" stroke-width="2"/>';
+    s += '<text x="' + L + '" y="82" font-size="9" fill="' + c.mute + '">Banda: P10–P90 · centro: P25–P75 (' + r.name + ', n=' + r.n + ')</text>';
+    return s;
   }
-  if (isNaN(volTotal) || volTotal <= 0) {
-    document.getElementById('vol-total').classList.add('missing');
-    ok = false;
+  function show(){
+    var x = last, j = judge(x.ce, x.r);
+    $('resEmpty').hidden = true; $('resOut').hidden = false;
+    $('rNum').textContent = fmt(x.ce, 1);
+    $('rBadge').className = 'badge ' + j[0]; $('rBadge').textContent = j[1];
+    $('rChart').innerHTML = chart(x, true);
+    $('oL').textContent = fmt(x.L, 2) + ' L';
+    $('oDen').textContent = fmt(x.den, 1) + ' ×10⁶';
+    $('oTot').textContent = fmt(x.tot, 1) + ' ×10⁶';
+    $('oDoseRow').hidden = !x.peso; if (x.peso) $('oDose').textContent = fmt(x.tot / x.peso, 2) + ' ×10⁶/kg';
+    $('rGoal').textContent = 'De cada 100 CD34+ que pasaron por la máquina, ' + fmt(x.ce, 0) + ' quedaron en el producto. En ' + x.r.name + ' lo habitual en el centro es ' + x.r.p25 + ' a ' + x.r.p75 + '%.';
+    $('oCalc').textContent = calcText(x);
+    $('resOut').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   }
-  if (isNaN(acdTotal) || acdTotal < 0) {
-    document.getElementById('acd-total').classList.add('missing');
-    ok = false;
-  }
-  if (!ok) return;
-
-  // Cálculos
-  const vsp = (volTotal - acdTotal) / 1000;
-  if (vsp <= 0) {
-    document.getElementById('vol-total').classList.add('missing');
-    return;
-  }
-  
-  const denom = precuenta * vsp;
-  const ce2 = (cd34Vol / denom) * 100;
-
-  // Mostrar resultados
-  document.getElementById('r-vsp').textContent = vsp.toFixed(3);
-  document.getElementById('r-denom').textContent = denom.toFixed(2);
-  document.getElementById('r-ce2').textContent = ce2.toFixed(2);
-
-  document.getElementById('f-ce2').textContent = 
-    'CE2% = ('+cd34Vol+') / ('+precuenta+' × '+vsp.toFixed(3)+')\n' +
-    '= ('+cd34Vol+') / '+denom.toFixed(2)+'\n' +
-    '= '+ce2.toFixed(2)+' %';
-
-  // Interpretación
-  let interp = '';
-  if (ce2 >= 100) interp = '✅ Excelente eficiencia';
-  else if (ce2 >= 80) interp = '✅ Buena eficiencia';
-  else if (ce2 >= 60) interp = '⚠️ Eficiencia aceptable';
-  else interp = '⚠️ Eficiencia baja';
-
-  document.getElementById('r-sum').style.display = 'block';
-  document.getElementById('r-sum').innerHTML = 
-    '<strong>CD34+ Cosecha:</strong> '+cd34Vol+' × 10⁶ células<br>' +
-    '<strong>Pre-Cuenta Día 5:</strong> '+precuenta+' cel/µL<br>' +
-    '<strong>Volumen Sangre Procesada:</strong> '+vsp.toFixed(3)+' L<br>' +
-    '<strong>CE2% Calculado:</strong> '+ce2.toFixed(2)+' %<br>' +
-    '<strong>Interpretación:</strong> '+interp;
-}
-
-function limpiarCE2() {
-  document.getElementById('cd34-vol').value = '';
-  document.getElementById('precuenta').value = '';
-  document.getElementById('vol-total').value = '';
-  document.getElementById('acd-total').value = '';
-  
-  document.getElementById('r-vsp').textContent = '—';
-  document.getElementById('r-denom').textContent = '—';
-  document.getElementById('r-ce2').textContent = '—';
-  document.getElementById('f-ce2').textContent = 'CE2% = (CD34+ Volumen Total) / (Pre-Cuenta × Volumen Sangre Procesada) × 100';
-  document.getElementById('r-sum').style.display = 'none';
-}
-
-document.querySelectorAll('input').forEach(input => {
-  input.addEventListener('keypress', (e) => {
-    if (e.key === 'Enter') calcularCE2();
+  function dd(a, b){ return '<div><dt>' + esc(a) + '</dt><dd>' + esc(b) + '</dd></div>'; }
+  $('printBtn').addEventListener('click', function(){
+    var x = last; if (!x) return; var j = judge(x.ce, x.r);
+    $('rpMeta').textContent = 'Cálculo: ' + x.when.toLocaleString('es-MX', { dateStyle: 'long', timeStyle: 'short' }) + ' · calculadora YoCellTherapy 2.0';
+    $('rpIds').innerHTML = dd('Folio', $('rep_folio').value.trim() || ' ') + dd('Equipo', $('rep_maq').value.trim() || ' ') + dd('Recolección', $('rep_rec').value);
+    $('rpNum').textContent = fmt(x.ce, 1);
+    $('rpGoal').textContent = j[1] + ' · trasplante ' + x.r.name;
+    $('rpRes').innerHTML = dd('Sangre procesada', fmt(x.L, 2) + ' L') + dd('CD34+ que pasaron', fmt(x.den, 1) + ' ×10⁶') + dd('CD34+ en el producto', fmt(x.tot, 1) + ' ×10⁶') + (x.peso ? dd('Dosis', fmt(x.tot / x.peso, 2) + ' ×10⁶/kg') : '') + dd('Rango habitual (P25–P75)', x.r.p25 + ' a ' + x.r.p75 + '%');
+    $('rpChart').innerHTML = chart(x, false);
+    $('rpData').innerHTML = dd('Precuenta CD34+', fmt(x.pre, 1) + ' /µL') + dd('Volumen procesado', fmt(x.vt) + ' mL') + dd('ACD-A', fmt(x.acd) + ' mL') + dd('CD34+ del producto', x.pcd ? fmt(x.pcd, 1) + ' /µL' : 'No capturado') + dd('Volumen del producto', x.pvol ? fmt(x.pvol, 1) + ' mL' : 'No capturado') + dd('Peso del receptor', x.peso ? fmt(x.peso, 1) + ' kg' : 'No capturado');
+    $('rpCalc').textContent = calcText(x);
+    window.print();
   });
-});
+})();
 </script>
+
 </body>
 </html>

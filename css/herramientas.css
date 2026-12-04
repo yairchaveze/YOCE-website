@@ -31,3 +31,4 @@
 .frtab tfoot th, .frtab tfoot td { font-weight: 700; border-bottom: 0; }
 .medio a { color: var(--color-accent); }
 @media print { .rp-ftab td:nth-child(n+3) { white-space: nowrap; } }
+@media print { .rp-cebar { max-height: 26mm; width: 70%; } }
