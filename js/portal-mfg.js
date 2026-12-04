@@ -5,13 +5,12 @@
   var $ = function (id) { return document.getElementById(id); };
   var esc = function (t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
 
-  // tipos de campo: t texto · n número · f fecha · h hora · s selección
+  // tipos de campo: t texto · n número · f fecha · h hora · s selección · x calculado
   var E = [
     { n: 1, t: 'Recepción e inspección del producto de aféresis',
       campos: [['t', 'Identificador del producto'], ['f', 'Fecha de recepción'], ['h', 'Hora de recepción'],
         ['s', 'Tipo de producto', ['Autólogo', 'Alogénico']], ['n', 'Temperatura de transporte (°C)'],
-        ['f', 'Fin de la aféresis (fecha)'], ['h', 'Fin de la aféresis (hora)'], ['n', 'Edad del producto (horas)'],
-        ['n', 'Longitud de la línea (cm)']],
+        ['f', 'Fin de la aféresis (fecha)'], ['h', 'Fin de la aféresis (hora)'], ['x', 'Edad del producto (horas)']],
       pasos: ['Despeje de área hecho y registrado', 'Certificado de liberación recibido', 'Protocolo de la aféresis recibido',
         'Certificado de análisis recibido', 'Serología infecciosa disponible', 'Superficie limpia antes de la inspección',
         'Empaque primario íntegro, sin fugas', 'Sin agregados visibles (si los hay, avisar al responsable)',
@@ -128,9 +127,16 @@
   ];
 
   // ---- Estado: una hoja por lote, guardada en el portal ----
-  var hojas = [], hoja = null, datos = {}, sucias = {}, loaded = false;
+  var hojas = [], hoja = null, datos = {}, verif = {}, firmas = {}, sucias = {}, loaded = false;
   function call(p, b) { return window.YCT.call(p, b).then(function (r) { if (r.status === 401) { window.YCT.expired(); throw new Error('sesion'); } return { ok: r.status >= 200 && r.status < 300, data: r.body || {} }; }); }
   var isAdmin = function () { return !!(window.YCT.profile() || {}).admin; };
+  var yo = function () { return (window.YCT.profile() || {}).user || ''; };
+  function misIniciales() {
+    var n = (window.YCT.profile() || {}).name || '';
+    return n.normalize('NFD').replace(/[\u0300-\u036f]/g, '').split(/[\s-]+/).filter(Boolean).slice(0, 5)
+      .map(function (w) { return w[0].toUpperCase(); }).join('') || '??';
+  }
+  var mio = function (v) { return v && (v.u === yo() || isAdmin()); };
   var DKEY = function () { return 'yct.mfg.draft.' + (hoja ? hoja.id : '0'); };
   function draft() { try { return JSON.parse(localStorage.getItem(DKEY()) || '{}'); } catch (e) { return {}; } }
   function draftSave(d) { try { localStorage.setItem(DKEY(), JSON.stringify(d)); } catch (e) {} }
@@ -139,7 +145,18 @@
     var d = new Date(iso);
     return d.toLocaleDateString('es-MX', { day: '2-digit', month: '2-digit' }) + ' ' + d.toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit' });
   }
-  function put(k, v) { datos[k] = v; var d = draft(); d[k] = v; draftSave(d); var e = k.match(/^e(\d+)\./); if (e) marcar(+e[1]); }
+  // Edad del producto: del fin de la aféresis a la recepción.
+  function edadProducto() {
+    var o = document.querySelector('[data-out="e1.c7"]'); if (!o) return;
+    var fa = datos['e1.c5'], ha = datos['e1.c6'], fr = datos['e1.c1'], hr = datos['e1.c2'];
+    if (!(fa && ha && fr && hr)) { o.textContent = '—'; datos['e1.c7'] = ''; return; }
+    var h = (new Date(fr + 'T' + hr) - new Date(fa + 'T' + ha)) / 3600000;
+    if (isNaN(h)) { o.textContent = '—'; return; }
+    o.textContent = (h < 0 ? 'revisa las fechas' : h.toFixed(1) + ' h');
+    datos['e1.c7'] = h < 0 ? '' : h.toFixed(1);
+    o.classList.toggle('mfg-out--bad', h < 0);
+  }
+  function put(k, v) { datos[k] = v; var d = draft(); d[k] = v; draftSave(d); var e = k.match(/^e(\d+)\./); if (e) marcar(+e[1]); if (k.indexOf('e1.c') === 0) edadProducto(); }
   function marcar(n) { sucias[n] = true; var b = $('sv' + n); if (b) { b.disabled = false; b.textContent = 'Guardar etapa'; b.classList.add('btn--dirty'); } }
 
   // ---- Lista de lotes ----
@@ -162,12 +179,13 @@
     return call('/mfg/get', { id: id }).then(function (r) {
       if (!r.ok) { msg('No se pudo abrir la hoja.'); return; }
       hoja = r.data.hoja;
+      verif = hoja.verif || {}; firmas = hoja.firmas || {};
       datos = Object.assign({}, hoja.datos || {}, draft());
       sucias = {};
       var h = $('mfgHead');
       ['lote', 'folio', 'peso', 'fecha', 'prod'].forEach(function (k) { if (h[k]) h[k].value = hoja[k] || ''; });
       [].forEach.call(h.elements, function (el) { el.disabled = hoja.estado === 'cerrada'; });
-      render(); renderBar();
+      render(); renderBar(); edadProducto();
       if (Object.keys(draft()).length) msg('Hay cambios sin guardar de una sesión anterior; revísalos y guarda cada etapa.');
     });
   }
@@ -183,6 +201,7 @@
   function msg(t) { $('mfgMsg').textContent = t || ''; if (t) setTimeout(function () { if ($('mfgMsg').textContent === t) $('mfgMsg').textContent = ''; }, 4000); }
 
   function campo(k, c, v) {
+    if (c[0] === 'x') return '<label><span>' + esc(c[1]) + '</span><output class="mfg-out" data-out="' + k + '">' + esc(v || '—') + '</output></label>';
     var tipo = { t: 'text', n: 'number', f: 'date', h: 'time' }[c[0]];
     if (c[0] === 's') {
       return '<label><span>' + esc(c[1]) + '</span><select data-k="' + k + '"><option value=""></option>' +
@@ -210,19 +229,50 @@
         (e.materiales ? '<h4>Materiales</h4><div class="tablewrap"><table class="mfg-m"><thead><tr><th>Insumo</th><th>Proveedor</th><th>Lote</th><th>Caducidad</th></tr></thead><tbody>' + mats + '</tbody></table></div>' : '') +
         (e.campos ? '<h4>Datos</h4><div class="mfg-f">' + e.campos.map(function (c, i) { return campo(p + 'c' + i, c, st[p + 'c' + i]); }).join('') + '</div>' : '') +
         '<h4>Verificación</h4><ul class="mfg-p">' + e.pasos.map(function (t, i) {
-          var k = p + 'p' + i;
-          return '<li><label><input type="checkbox" data-k="' + k + '"' + (st[k] ? ' checked' : '') + '><span>' + esc(t) + '</span></label>' +
-            '<input class="mfg-n" type="text" data-k="' + k + '.n" value="' + esc(st[k + '.n'] || '') + '" placeholder="iniciales u observación"></li>';
+          var k = p + 'p' + i, v = verif[k], ajeno = v && !mio(v), bloq = ro || ajeno;
+          return '<li><label><input type="checkbox" data-k="' + k + '"' + (st[k] ? ' checked' : '') + (bloq ? ' disabled' : '') + '><span>' + esc(t) + '</span></label>' +
+            '<span class="mfg-v">' + (v ? '<b title="' + esc(v.u) + ' · ' + fechaCorta(v.at) + '">' + esc(v.ini) + '</b>' : '') +
+            '<input class="mfg-n" type="text" data-k="' + k + '.n" value="' + esc(st[k + '.n'] || '') + '" placeholder="observación"' + (bloq ? ' disabled' : '') + '>' +
+            (ajeno && !ro ? '<button type="button" class="linkish" data-rep="' + k + '" data-paso="' + esc(t) + '" data-ini="' + esc(v.ini) + '">Reportar</button>' : '') +
+            '</span></li>';
         }).join('') + '</ul>' +
         '<h4>Comentarios</h4><textarea class="mfg-c" data-k="' + p + 'obs" rows="3">' + esc(st[p + 'obs'] || '') + '</textarea>' +
-        '<div class="mfg-sig">' + campo(p + 'hizo', ['t', 'Realizó'], st[p + 'hizo']) + campo(p + 'fhizo', ['f', 'Fecha'], st[p + 'fhizo']) +
-        campo(p + 'rev', ['t', 'Revisó'], st[p + 'rev']) + campo(p + 'frev', ['f', 'Fecha'], st[p + 'frev']) + '</div>' +
+        '<div class="mfg-sig">' + firmaHtml(e.n, 'hizo', 'Realizó') + firmaHtml(e.n, 'rev', 'Revisó') + '</div>' +
         '<div class="mfg-save"><button type="button" class="btn btn--quiet" id="sv' + e.n + '" data-save="' + e.n + '"' + (ro ? ' disabled' : '') + '>Guardar etapa</button>' +
         '<small id="sg' + e.n + '">' + (g ? 'Guardado ' + fechaCorta(g.guardado) + ' por ' + esc(g.por) + ' · ' + g.hechos + ' de ' + g.total : 'Sin guardar · ' + hechos + ' de ' + e.pasos.length) + '</small></div>' +
         '</section>';
     }).join('');
     if (ro) [].forEach.call(el.querySelectorAll('input,select,textarea'), function (x) { x.disabled = true; });
     renderIx();
+  }
+
+  function firmaHtml(n, tipo, etiqueta) {
+    var f = (firmas[n] || {})[tipo], ro = hoja && hoja.estado === 'cerrada';
+    var otra = tipo === 'rev' && (firmas[n] || {}).hizo && (firmas[n] || {}).hizo.u === yo();
+    if (f) return '<div class="mfg-f1"><span>' + etiqueta + '</span><b>' + esc(f.ini) + '</b><small>' + fechaCorta(f.at) + '</small>' +
+      (!ro && mio(f) ? '<button type="button" class="linkish" data-firma="' + n + ':' + tipo + ':1">quitar</button>' : '') + '</div>';
+    return '<div class="mfg-f1"><span>' + etiqueta + '</span>' +
+      (ro ? '<b>—</b>' : '<button type="button" class="btn btn--quiet btn--mini" data-firma="' + n + ':' + tipo + ':0"' + (otra ? ' disabled title="La revisión la firma otra persona"' : '') + '>Firmar como ' + misIniciales() + '</button>') + '</div>';
+  }
+
+  function firmar(n, tipo, quitar) {
+    call('/mfg/firmar', { id: hoja.id, etapa: n, tipo: tipo, quitar: !!quitar }).then(function (r) {
+      if (!r.ok) {
+        msg(r.data.error === 'revisor_igual' ? 'La revisión la tiene que firmar otra persona.' :
+            r.data.error === 'firma_ajena' ? 'Esa firma es de otra persona.' : 'No se pudo firmar.');
+        return;
+      }
+      firmas = r.data.firmas; render();
+    });
+  }
+
+  function reportar(k, paso, ini) {
+    var texto = prompt('¿Qué está mal en "' + paso + '"? Lo verificó ' + ini + '.');
+    if (!texto) return;
+    var n = (k.match(/^e(\d+)\./) || [])[1];
+    call('/mfg/ticket', { id: hoja.id, etapa: n, paso: paso, verifico: ini, texto: texto }).then(function (r) {
+      msg(r.ok ? 'Solicitud enviada' + (r.data.avisado ? ' y avisada por correo.' : '. Se verá en el portal.') : 'No se pudo enviar la solicitud.');
+    });
   }
 
   function renderIx() {
@@ -243,12 +293,13 @@
     var head = {}; ['lote', 'folio', 'peso', 'fecha', 'prod'].forEach(function (k) { head[k] = $('mfgHead')[k].value; });
     call('/mfg/save', { id: hoja.id, etapa: n, patch: patch, head: head, hechos: hechos, total: e.pasos.length }).then(function (r) {
       if (!r.ok) { b.disabled = false; b.textContent = 'Reintentar'; msg('No se guardó la etapa ' + n + '.'); return; }
-      hoja.etapas = r.data.etapas; hoja.actualizado = r.data.guardado;
+      hoja.etapas = r.data.etapas; hoja.actualizado = r.data.guardado; verif = r.data.verif || verif;
+      if ((r.data.rechazados || []).length) msg('Algunos renglones los verificó otra persona y no se cambiaron.');
       Object.keys(patch).forEach(function (k) { delete d[k]; }); draftSave(d);
       sucias[n] = false;
       b.textContent = 'Guardada'; b.classList.remove('btn--dirty');
       $('sg' + n).textContent = 'Guardado ' + fechaCorta(r.data.guardado) + ' · ' + hechos + ' de ' + e.pasos.length;
-      renderIx(); renderBar();
+      render(); renderBar(); edadProducto();
     });
   }
 
@@ -264,7 +315,11 @@
       if (f.type === 'checkbox') renderIx();
     });
     el.addEventListener('click', function (ev) {
-      var b = ev.target.closest('button[data-save]'); if (b) guardarEtapa(+b.dataset.save);
+      var b = ev.target.closest('button[data-save]'); if (b) return guardarEtapa(+b.dataset.save);
+      var f = ev.target.closest('button[data-firma]');
+      if (f) { var q = f.dataset.firma.split(':'); return firmar(+q[0], q[1], q[2] === '1'); }
+      var rp = ev.target.closest('button[data-rep]');
+      if (rp) return reportar(rp.dataset.rep, rp.dataset.paso, rp.dataset.ini);
     });
     $('mfgIx').addEventListener('click', function (ev) {
       var a = ev.target.closest('a'); if (!a) return; ev.preventDefault();
@@ -308,11 +363,37 @@
     });
   }
 
+  // ---- Solicitudes de atención (solo administradores) ----
+  function renderSol(ts) {
+    $('solVacio').hidden = !!ts.length;
+    $('solList').innerHTML = ts.map(function (t) {
+      return '<li class="sol-i' + (t.estado === 'atendida' ? ' sol-i--ok' : '') + '">' +
+        '<div class="sol-h"><b>' + esc(t.lote) + '</b> · etapa ' + esc(t.etapa) + ' · ' + esc(t.ini) + ' reporta algo que verificó ' + esc(t.verifico) +
+        '<small>' + fechaCorta(t.creado) + '</small></div>' +
+        '<p class="sol-p">' + esc(t.paso) + '</p><p>' + esc(t.texto) + '</p>' +
+        (t.estado === 'atendida'
+          ? '<p class="sol-r">Atendida ' + fechaCorta(t.cerrado && t.cerrado.fecha) + (t.respuesta ? ' · ' + esc(t.respuesta) : '') + '</p>'
+          : '<button type="button" class="btn btn--quiet btn--mini" data-sol="' + t.id + '">Marcar atendida</button>') +
+        '</li>';
+    }).join('');
+  }
+  function cargarSol() {
+    call('/mfg/tickets', {}).then(function (r) { if (r.ok) renderSol(r.data.tickets || []); });
+  }
+
   if ($('mfgList')) {
     bind();
+    $('solList').addEventListener('click', function (ev) {
+      var b = ev.target.closest('button[data-sol]'); if (!b) return;
+      var resp = prompt('¿Qué se hizo con esta solicitud? (opcional)') || '';
+      call('/mfg/ticket/close', { id: b.dataset.sol, respuesta: resp }).then(function (r) { if (r.ok) cargarSol(); });
+    });
+    document.addEventListener('click', function (ev) {
+      if (ev.target.closest('#tb-qsol')) cargarSol();
+    }, true);
     document.addEventListener('click', function (ev) {
       if (loaded) return;
-      if (ev.target.closest('#tb-qmfg')) { loaded = true; listar(); }
+      if (ev.target.closest('#tb-qmfg')) { loaded = true; listar(); if (isAdmin()) $('tb-qsol').hidden = false; }
     }, true);
   }
 })();
