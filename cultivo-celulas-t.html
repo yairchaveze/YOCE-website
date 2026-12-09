@@ -168,6 +168,7 @@ html,body{overflow-x:clip}
     <div><dt>02</dt><dd>activador anti-CD3/CD28 en volumen</dd></div>
     <div><dt>03</dt><dd>µL exactos de IL-7 e IL-15</dd></div>
     <div><dt>04</dt><dd>calendario de alimentación y escalado</dd></div>
+    <div><dt>05</dt><dd>transducción y brazo control</dd></div>
   </dl>
 </section>
 
@@ -182,7 +183,8 @@ html,body{overflow-x:clip}
     <button type="button" class="pick" data-t="activacion" aria-pressed="false"><span>02</span>Activación</button>
     <button type="button" class="pick" data-t="citocinas" aria-pressed="false"><span>03</span>Interleucinas</button>
     <button type="button" class="pick" data-t="calendario" aria-pressed="false"><span>04</span>Calendario</button>
-    <button type="button" class="pick" data-t="reporte" aria-pressed="false"><span>05</span>Reporte</button>
+    <button type="button" class="pick" data-t="transduccion" aria-pressed="false"><span>05</span>Transducción</button>
+    <button type="button" class="pick" data-t="reporte" aria-pressed="false"><span>06</span>Reporte</button>
   </div>
 </section>
 
@@ -299,9 +301,53 @@ html,body{overflow-x:clip}
   <div class="note">La proyección es orientativa: lo que manda es el conteo. En cada día de alimentación cuenta una alícuota, recalcula el volumen con la densidad de trabajo y revisa la viabilidad. Si la viabilidad cae por debajo de 70 % o el medio se acidifica antes de lo previsto, alimenta antes.</div>
 </section>
 
-<!-- 05 REPORTE -->
+<!-- 05 TRANSDUCCION -->
+<section class="mod off" id="transduccion">
+  <div class="mod-head"><span class="mod-n">05</span><h2>Transducción lentiviral</h2></div>
+  <p class="mod-sub">Brazo transducido del experimento. Se transduce entre 14 y 18 h después de la activación, cuando la expresión del receptor de entrada es máxima en la célula T activada. Escribe el título del lote de vector y el volumen que te queda: el módulo reparte el material y te dice hasta dónde alcanza.</p>
+  <div class="grid">
+    <div class="f"><label for="tTiter">Título del vector</label><div class="sci"><input id="tTiter" type="number" step="0.1" min="0.01" value="1"><select id="tTiterExp" aria-label="Exponente"><option value="7">×10⁷</option><option value="8" selected>×10⁸</option><option value="9">×10⁹</option></select></div><small>TU/mL del certificado del lote.</small></div>
+    <div class="f"><label for="tLeft">Volumen de vector disponible (µL)</label><input id="tLeft" type="number" step="5" min="0" value="100"><small>Lo que queda realmente en el vial.</small></div>
+    <div class="f"><label for="tMoi">MOI (TU por célula)</label><input id="tMoi" type="number" step="0.5" min="0.1" value="5"><small>Rango de trabajo habitual: 2 a 10; 5 es el punto más usado para anti-CD19.</small></div>
+    <div class="f"><label for="tCells">Células por pozo o frasco (×10⁶)</label><input id="tCells" type="number" step="0.1" min="0.1" value="1"></div>
+    <div class="f"><label for="tVol">Volumen de transducción (mL)</label><input id="tVol" type="number" step="0.1" min="0.1" value="1"><small>Volumen reducido: aumenta el contacto entre partícula y célula.</small></div>
+    <div class="f"><label for="tRep">Réplicas o pozos a transducir</label><input id="tRep" type="number" step="1" min="1" value="3"></div>
+    <div class="f"><label for="tPoly">Potenciador policatiónico</label><select id="tPoly"><option value="0" selected>Sin potenciador · vector directo al medio</option><option value="6">Polibreno 6 µg/mL</option><option value="8">Polibreno 8 µg/mL</option></select></div>
+    <div class="f" id="tPolyStockBox" style="display:none"><label for="tPolyStock">Stock del polibreno (mg/mL)</label><input id="tPolyStock" type="number" step="0.5" min="0.1" value="5"></div>
+  </div>
+  <div class="out">
+    <div class="o hl"><b>Vector por pozo</b><div class="v" id="tOutuL">—</div><div class="u">µL</div></div>
+    <div class="o"><b>Vector total</b><div class="v" id="tOutTot">—</div><div class="u" id="tOutTotU">µL para todas las réplicas</div></div>
+    <div class="o"><b>Partículas por pozo</b><div class="v" id="tOutTU">—</div><div class="u">unidades transducibles</div></div>
+    <div class="o"><b>Células máximas</b><div class="v" id="tOutMax">—</div><div class="u" id="tOutMaxU">transducibles con lo que queda</div></div>
+  </div>
+  <div class="formula" id="fT"></div>
+  <div id="nT"></div>
+  <div class="tbl-wrap"><table>
+    <thead><tr><th>Condición</th><th>Células</th><th>Medio</th><th>Vector</th><th>Potenciador</th><th>Lectura</th></tr></thead>
+    <tbody id="tTable"></tbody>
+  </table></div>
+  <p class="step-t"><span>·</span>Secuencia de los dos brazos</p>
+  <div class="tbl-wrap"><table>
+    <thead><tr><th>Día</th><th>Brazo transducido</th><th>Brazo no transducido</th></tr></thead>
+    <tbody>
+      <tr><td>Día 0</td><td>Siembra y activación anti-CD3/CD28</td><td>Siembra y activación idénticas</td></tr>
+      <tr><td>Día 1</td><td>Transducción a las 14-18 h, en volumen reducido</td><td>Solo cambio de medio equivalente, sin vector</td></tr>
+      <tr><td>Día 2</td><td>Retiro del vector: medio fresco con citocinas</td><td>Medio fresco con citocinas</td></tr>
+      <tr><td>Día 5</td><td>Citometría: viabilidad, CD3, CD4/CD8 y % CAR+</td><td>Citometría con los mismos paneles, como negativo del CAR</td></tr>
+      <tr><td>Día 6</td><td>Cambio de medio y escalado</td><td>Cambio de medio y escalado</td></tr>
+      <tr><td>Días 7-11</td><td>Alimentación según conteo</td><td>Alimentación en paralelo</td></tr>
+      <tr class="final"><td>Día 12</td><td>Cosecha: fenotipo final, % CAR+ y copias del vector</td><td>Cosecha: efector del control negativo del co-cultivo</td></tr>
+    </tbody>
+  </table></div>
+  <div class="note"><b>El control no transducido es el mismo cultivo sin vector.</b> Si el brazo transducido recibe un cambio de medio el día 1 por el retiro del vector, el control recibe el mismo cambio el mismo día: lo único que debe diferir entre los dos brazos es la presencia del vector.</div>
+  <div class="note warn"><b>Trazabilidad del material.</b> Si el vector es remanente de un lote de manufactura, su uso en un experimento necesita quedar documentado antes de abrir el vial: registro de disposición del remanente, autorización de quien responde por el lote y constancia de que el uso no afecta la trazabilidad de ese lote. El título además cae con el tiempo y con cada ciclo de congelación y descongelación, así que el MOI calculado a partir del título original es un valor nominal, no el real.</div>
+  <div class="note bad"><b>Bioseguridad.</b> El manejo de vector lentiviral se hace en el área y el nivel de contención asignados para material de riesgo biológico, con inactivación de residuos y descontaminación del material. El cultivo transducido se considera material genéticamente modificado durante todo el proceso.</div>
+</section>
+
+<!-- 06 REPORTE -->
 <section class="mod off" id="reporte">
-  <div class="mod-head"><span class="mod-n">05</span><h2>Reporte imprimible</h2></div>
+  <div class="mod-head"><span class="mod-n">06</span><h2>Reporte imprimible</h2></div>
   <p class="mod-sub">Resumen de la siembra, la activación, la dosificación de citocinas y el calendario, para archivar en la bitácora del cultivo.</p>
   <div class="grid">
     <div class="f"><label for="rExec">Ejecutó</label><input id="rExec" type="text" style="font-size:16px" placeholder="Escribe tu nombre"></div>
@@ -526,6 +572,43 @@ function calcCal(){
   note('nCal',n);
 }
 
+
+/* ---- 05 transducción ---- */
+function calcT(){
+  const titer=num('tTiter')*Math.pow(10,num('tTiterExp'));
+  const left=num('tLeft'),moi=num('tMoi'),cells=num('tCells')*1e6,vol=num('tVol'),rep=Math.max(1,Math.round(num('tRep')));
+  const poly=num('tPoly');
+  $('tPolyStockBox').style.display=poly>0?'':'none';
+  if(titer<=0||moi<=0||cells<=0){$('tTable').innerHTML='';['tOutuL','tOutTot','tOutTU','tOutMax'].forEach(i=>$(i).textContent='—');$('fT').textContent='Escribe el título del vector y el MOI.';note('nT',[]);return;}
+  const tu=cells*moi;
+  const uL=tu/titer*1000;
+  const tot=uL*rep;
+  const maxCells=left>0?left/1000*titer/moi:0;
+  $('tOutuL').textContent=fmt(uL,1);
+  $('tOutTot').textContent=fmt(tot,1);
+  $('tOutTotU').textContent='µL para '+rep+(rep>1?' réplicas':' réplica');
+  $('tOutTU').textContent=fmtD(tu);
+  $('tOutMax').textContent=fmtD(maxCells);
+  const polyuL=poly>0?(poly*vol)/(num('tPolyStock')*1000)*1000:0;
+  $('fT').textContent='Partículas por pozo = '+fmtD(cells)+' células × MOI '+fmt(moi,1)+' = '+fmtD(tu)+' TU\nVector = '+fmtD(tu)+' TU ÷ '+fmtD(titer)+' TU/mL = '+fmt(uL,1)+' µL por pozo\nTotal = '+fmt(uL,1)+' µL × '+rep+' = '+fmt(tot,1)+' µL'+(poly>0?'\nPotenciador = '+fmt(poly,1)+' µg/mL × '+fmt(vol,2)+' mL ÷ '+fmt(num('tPolyStock'),1)+' mg/mL = '+fmt(polyuL,2)+' µL por pozo':'');
+  const n=[];
+  if(left>0&&tot>left){
+    const can=Math.floor(left/uL);
+    n.push(['bad','Con '+fmt(left,0)+' µL disponibles no alcanza para '+rep+' réplicas a MOI '+fmt(moi,1)+': se necesitan '+fmt(tot,1)+' µL. Con ese volumen '+(can===1?'sale 1 réplica':'salen '+can+' réplicas')+'. Bajar el MOI o reducir las células por pozo rinde más que sacrificar réplicas: con menos réplicas el dato pierde dispersión y el porcentaje de transducción no se puede comparar entre condiciones.']);
+  } else if(left>0){
+    n.push(['','Alcanza: quedan '+fmt(left-tot,1)+' µL de margen después de las '+rep+' réplicas.']);
+  }
+  if(moi>10)n.push(['warn','Por arriba de MOI 10 el rendimiento deja de subir en proporción y la viabilidad empieza a caer. El beneficio marginal no suele compensar el gasto de vector.']);
+  if(vol>2)n.push(['','Un volumen de transducción grande diluye las partículas y baja la eficiencia. En placa de 24 pozos lo habitual es 1 mL.']);
+  if(poly>=8)n.push(['warn','Por arriba de 8 µg/mL el polibreno es citotóxico para la célula T primaria.']);
+  note('nT',n);
+  const row=(c,extra,read)=>'<tr><td>'+c+'</td><td>'+fmt(cells/1e6,2)+' ×10⁶</td><td>hasta '+fmt(vol,2)+' mL</td><td>'+extra+'</td><td>'+(poly>0?fmt(polyuL,2)+' µL':'—')+'</td><td>'+read+'</td></tr>';
+  $('tTable').innerHTML=
+    row('Transducido · MOI '+fmt(moi,1),fmt(uL,1)+' µL',' % CAR+ días 5 y 12')
+    +row('Control de vector vacío',fmt(uL,1)+' µL','descarta efecto del vector por sí mismo')
+    +'<tr class="final"><td>Control no transducido</td><td>'+fmt(cells/1e6,2)+' ×10⁶</td><td>hasta '+fmt(vol,2)+' mL</td><td>—</td><td>'+(poly>0?fmt(polyuL,2)+' µL':'—')+'</td><td>negativo del CAR y efector control del co-cultivo</td></tr>';
+}
+
 /* ---- reporte ---- */
 $('doPrint').addEventListener('click',()=>{
   const row=(a,b)=>'<tr><td style="padding:6px 10px;color:#5b6b68">'+a+'</td><td style="padding:6px 10px;font-weight:600">'+b+'</td></tr>';
@@ -541,6 +624,7 @@ $('doPrint').addEventListener('click',()=>{
     +row('IL-7',$('oIl7').textContent+' µL · '+$('il7Final').value+' ng/mL final')
     +row('IL-15',$('oIl15').textContent+' µL · '+$('il15Final').value+' ng/mL final')
     +row('Cosecha prevista','Día '+$('kEnd').value+' · '+$('kOutN').textContent+' células')
+    +($('tOutuL').textContent!=='—'?row('Transducción','MOI '+$('tMoi').value+' · '+$('tOutuL').textContent+' µL por pozo'):'')
     +row('Ejecutó',$('rExec').value||'—')+row('Revisó',$('rRev').value||'—')
     +'</table>'
     +'<p style="font-size:13px;margin-top:16px"><b>Observaciones</b><br>'+($('rObs').value||'—').replace(/\n/g,'<br>')+'</p>'
@@ -548,7 +632,7 @@ $('doPrint').addEventListener('click',()=>{
   $('report').innerHTML=h;window.print();
 });
 
-function all(){renderFacts();calcSiembra();calcAct();calcIl();calcCal();}
+function all(){renderFacts();calcSiembra();calcAct();calcIl();calcCal();calcT();}
 document.querySelectorAll('input,select').forEach(el=>{el.addEventListener('input',()=>{if(['actVol','ilVol','kVol0','kN0','actCells'].includes(el.id))el.dataset.touched='1';all();});});
 $('medio').addEventListener('change',all);
 applyPicks();all();
