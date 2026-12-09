@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cultivo de Células T Primarias · YoCellTherapy</title>
+<meta name="description" content="Expansión manual de células T humanas primarias: siembra desde el conteo, activación anti-CD3/CD28, cálculo en microlitros de IL-7 e IL-15 y calendario de alimentación hasta la cosecha.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300;12..96,400;12..96,600&family=Hanken+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="icon" type="image/svg+xml" href="/yct-favicon.svg">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="stylesheet" href="yct-theme.css">
+<link rel="stylesheet" href="css/predictor.css?v=18">
+<link rel="stylesheet" href="css/herramientas.css?v=8">
+<style>
+*{box-sizing:border-box}
+body > .page{position:relative}
+.hero{margin-bottom:28px!important}
+.hero h1{margin:14px 0 14px}
+.kicker{display:flex;align-items:center;gap:10px;}
+.kicker::before{content:""}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 34px}
+.chips{align-items:center}
+.chips-lbl{font-family:var(--yct-display);font-size:15px;color:var(--yct-accent);margin-right:4px}
+.chip{font-family:var(--yct-display);font-size:17px;font-weight:400;padding:8px 16px;border:1px solid var(--yct-line);border-radius:999px;color:var(--yct-ink);background:var(--yct-surface)}
+
+/* Índice de módulos */
+.picker{margin-bottom:28px}
+.picker-q{font-family:var(--yct-display);font-size:22px;font-weight:300;margin:0 0 12px;color:var(--yct-ink)}
+.picker-q span{display:block;font-family:var(--yct-body);font-size:14.5px;color:var(--yct-muted);margin-top:4px}
+.toc{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.pick{all:unset;box-sizing:border-box;cursor:pointer;padding:14px 16px;border:1px solid var(--yct-line);border-radius:8px;background:var(--yct-surface);color:var(--yct-ink);font-size:15px;line-height:1.35;position:relative;transition:border-color .15s,background .15s}
+.pick span{display:block;font-family:var(--yct-mono);font-size:11px;color:var(--yct-accent);letter-spacing:.08em;margin-bottom:4px}
+.pick::after{content:"";position:absolute;top:12px;right:12px;width:16px;height:16px;border-radius:4px;border:1.5px solid var(--yct-line);background:#fff}
+.pick:hover{border-color:var(--yct-accent)}
+.pick[aria-pressed="true"]{background:var(--yct-accent-soft);border-color:var(--yct-accent)}
+.pick[aria-pressed="true"]::after{background:var(--yct-accent);border-color:var(--yct-accent);box-shadow:inset 0 0 0 3px var(--yct-accent-soft)}
+.pick:focus-visible{outline:2px solid var(--yct-accent);outline-offset:2px}
+.mod.off{display:none}
+.step-t{font-family:var(--yct-display);font-size:19px;font-weight:400;margin:22px 0 12px;color:var(--yct-ink)}
+.step-t span{font-size:12px;letter-spacing:0;color:var(--yct-accent);margin-right:10px;font-weight:600}
+.vgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px;margin-bottom:14px}
+.vopt{all:unset;box-sizing:border-box;cursor:pointer;border:1px solid var(--yct-line);border-radius:8px;padding:12px 14px;background:#fff;position:relative;line-height:1.4}
+.vopt:hover{border-color:var(--yct-accent)}
+.vopt[aria-checked="true"]{border:2px solid var(--yct-accent);background:var(--yct-accent-soft);padding:11px 13px}
+.vopt:focus-visible{outline:2px solid var(--yct-accent);outline-offset:2px}
+.vopt b{display:block;font-family:var(--yct-display);font-size:19px;font-weight:600;color:var(--yct-ink)}
+.vopt small{display:block;font-size:13px;color:var(--yct-muted)}
+.vopt .st{display:inline-block;margin-top:6px;font-size:12px;font-weight:600;padding:2px 8px;border-radius:999px;background:var(--yct-bg);color:var(--yct-muted)}
+.vopt .st.ok{background:#E0EEEA;color:#0A6B57}.vopt .st.more{background:#E6ECFB;color:#1F3FAE}.vopt .st.low{background:#FBF4E6;color:#8A5A12}
+.vopt .sug{position:absolute;top:10px;right:10px;font-size:11px;font-weight:700;color:#fff;background:var(--yct-accent);padding:2px 8px;border-radius:999px}
+.vessels{display:flex;flex-wrap:wrap;gap:8px;margin:2px 0 18px}
+.vessels-lbl{width:100%;font-size:13.5px;color:var(--yct-muted);margin-bottom:2px}
+.vchk{display:inline-flex;align-items:center;gap:7px;padding:7px 12px;border:1px solid var(--yct-line);border-radius:999px;background:#fff;font-size:15px;cursor:pointer;user-select:none}
+.vchk input{accent-color:var(--yct-accent);width:16px;height:16px;margin:0}
+.vchk:has(input:checked){border-color:var(--yct-accent);background:var(--yct-accent-soft)}
+#vGuide tr.pick-row td{background:var(--yct-accent-soft);font-weight:600}
+.empty-hint{border:1px dashed var(--yct-line);border-radius:8px;padding:22px;text-align:center;color:var(--yct-muted);font-size:15.5px;margin-bottom:24px}
+
+/* Línea celular */
+.line-bar{display:grid;grid-template-columns:minmax(220px,320px) 1fr;gap:20px;align-items:start;background:var(--yct-surface);border:1px solid var(--yct-line);border-radius:8px;padding:20px;margin-bottom:28px}
+.line-facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.fact{border-left:2px solid var(--yct-accent-soft);padding:2px 0 2px 12px}
+.fact b{display:block;font-family:var(--yct-mono);font-size:10.5px;letter-spacing:0;color:var(--yct-muted);font-weight:400;margin-bottom:3px}
+.fact span{font-size:15px;color:var(--yct-ink);line-height:1.4}
+.custom-grid{display:none;grid-column:1/-1;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;padding-top:14px;border-top:1px dashed var(--yct-line)}
+.custom-grid.on{display:grid}
+
+/* Módulos */
+.mod{background:var(--yct-surface);border:1px solid var(--yct-line);border-radius:8px;padding:26px 26px 24px;margin-bottom:24px;scroll-margin-top:84px}
+.mod-head{display:flex;align-items:baseline;gap:14px;margin-bottom:6px}
+.mod-n{font-family:var(--yct-mono);font-size:12px;color:var(--yct-accent);letter-spacing:.08em}
+.mod h2{font-weight:300;font-size:clamp(24px,3vw,32px);margin:0;color:var(--yct-ink)}
+.mod-sub{color:var(--yct-muted);font-size:16px;line-height:1.65;margin:4px 0 20px;max-width:70ch}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;margin-bottom:18px}
+.f label{display:block;font-size:13.5px;color:var(--yct-muted);margin-bottom:6px;line-height:1.3}
+.f small{display:block;font-size:12px;color:var(--m2);margin-top:5px;line-height:1.4}
+.f input,.f select{width:100%;padding:10px 12px;border:1px solid var(--yct-line);border-radius:6px;font-size:16px;color:var(--yct-ink);background:#fff}
+.sci{display:flex;align-items:stretch}
+.sci input{border-radius:6px 0 0 6px}
+.sci select{width:auto;border-left:0;border-radius:0 6px 6px 0;background:var(--yct-bg);font-family:var(--yct-mono);font-size:14px}
+
+.out{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:1px;background:var(--yct-line);border:1px solid var(--yct-line);border-radius:6px;overflow:hidden;margin-bottom:16px}
+.o{background:#fff;padding:14px 16px}
+.o b{display:block;font-family:var(--yct-mono);font-size:10.5px;letter-spacing:0;color:var(--yct-muted);font-weight:400;margin-bottom:6px}
+.o .v{font-family:var(--yct-display);font-size:26px;font-weight:400;color:var(--yct-ink);line-height:1.1}
+.o .u{font-size:13px;color:var(--yct-muted);margin-top:3px}
+.o.hl{background:var(--yct-accent-soft)}
+.o.hl .v{color:var(--yct-accent)}
+
+.note{border-left:3px solid var(--yct-accent);background:var(--yct-bg);padding:12px 16px;font-size:15px;line-height:1.6;color:var(--yct-ink);border-radius:0 6px 6px 0;margin-bottom:10px}
+.note.warn{border-color:#B7791F;background:#FBF4E6}
+.note.bad{border-color:#B83A3A;background:#FBECEC}
+.note:empty{display:none}
+.formula{font-family:var(--yct-mono);font-size:13px;color:var(--yct-muted);background:var(--yct-bg);border:1px solid var(--yct-line);border-radius:6px;padding:10px 12px;white-space:pre-wrap;line-height:1.7;margin-bottom:14px}
+
+table{width:100%;border-collapse:collapse;font-size:14.5px}
+.tbl-wrap{overflow-x:auto;border:1px solid var(--yct-line);border-radius:6px;margin-bottom:14px}
+th{font-family:var(--yct-mono);font-size:10.5px;letter-spacing:0;color:var(--yct-muted);font-weight:400;text-align:left;padding:10px 12px;background:var(--yct-bg);border-bottom:1px solid var(--yct-line);white-space:nowrap}
+td{padding:10px 12px;border-bottom:1px solid var(--yct-line);color:var(--yct-ink);white-space:nowrap}
+tr:last-child td{border-bottom:0}
+tr.final td{background:var(--yct-accent-soft);font-weight:600}
+
+.recipe{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.steps{margin:0;padding:0;list-style:none;counter-reset:s}
+.steps li{counter-increment:s;position:relative;padding:0 0 12px 36px;font-size:15.5px;line-height:1.6;color:var(--yct-ink)}
+.steps li::before{content:counter(s);position:absolute;left:0;top:1px;width:24px;height:24px;border-radius:50%;border:1px solid var(--yct-accent);color:var(--yct-accent);font-family:var(--yct-mono);font-size:12px;display:flex;align-items:center;justify-content:center}
+.h3{font-family:var(--yct-display);font-weight:400;font-size:19px;margin:0 0 12px;color:var(--yct-ink)}
+
+.btn-row{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:16px}
+.btn-s{all:unset;cursor:pointer;font-size:14px;font-weight:600;padding:8px 16px;border-radius:999px;border:1px solid var(--yct-ink);color:var(--yct-ink)}
+.btn-s:hover{background:var(--yct-ink);color:var(--yct-bg)}
+.btn-s:focus-visible{outline:2px solid var(--yct-accent);outline-offset:2px}
+
+.refs{font-size:14px;color:var(--yct-muted);line-height:1.75;border-top:1px solid var(--yct-line);padding-top:20px;margin-top:8px}
+.refs ol{padding-left:20px;margin:8px 0 0}
+.refs a{color:var(--yct-accent)}
+.disclaimer{font-size:13px;color:var(--m2);margin-top:14px;line-height:1.6}
+
+@media (max-width:760px){
+  .toc{grid-template-columns:1fr 1fr}
+  .line-bar{grid-template-columns:1fr}
+  .recipe{grid-template-columns:1fr}
+  .mod{padding:20px 16px}
+}
+@media print{.yct-nav,.yct-foot,.picker,.btn-row{display:none!important}.mod{break-inside:avoid}}
+/* Reporte imprimible */
+textarea{width:100%;padding:10px 12px;border:1px solid var(--yct-line);border-radius:6px;font-size:16px;color:var(--yct-ink);background:#fff;font-family:var(--yct-body);resize:vertical;min-height:80px}
+.btn-p{all:unset;cursor:pointer;font-size:15px;font-weight:600;padding:11px 22px;border-radius:999px;background:var(--yct-ink);color:var(--yct-bg)}
+.btn-p:hover{background:var(--yct-accent)}
+.btn-p:focus-visible{outline:2px solid var(--yct-accent);outline-offset:2px}
+
+</style>
+<script>document.documentElement.classList.add('js');</script>
+<style>
+/* Hallmark · checked · built: the project · redesign: polish · v2.0.0 */
+html,body{overflow-x:clip}
+:where(a,button,summary,input,select,textarea,[tabindex]):focus-visible{outline:2px solid currentColor;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<!-- yct:header -->
+<div class="yct-nav"><div class="yct-wrap">
+<a class="yct-brand" href="/"><img src="yct-favicon.svg" alt="" width="34" height="34"><span>Yo<b>Cell</b>Therapy</span></a>
+<div class="yct-links" id="yctLinks" role="navigation" aria-label="Principal">
+<div class="yct-dd"><a href="/#plataforma">Plataforma</a><div class="yct-menu"><a href="/#plataforma">Asesoría en Terapia Celular</a><a href="protocolos.html">Bioestadística y Protocolos</a><a href="ia-salud.html">IA en Ciencias de la Salud</a><a href="id-estrategico.html">I+D Estratégico</a><a href="/#plataforma">Control de Calidad</a><a href="/#plataforma">Asesoría a Inversionistas</a></div></div>
+<div class="yct-dd"><a href="cart-vector.html">CAR-T</a><div class="yct-menu"><a href="cart-vector.html">Vector Lentiviral CD19</a><a href="cart-vector.html#diseno">Diseño del constructo</a><a href="cart-vector.html#vector">Vector lentiviral</a><a href="cart-vector.html#manufactura">Manufactura cGMP</a><a href="cart-vector.html#calidad">Control de calidad</a><a href="cellgemma-tamizaje.html">Tamizaje virtual de antígeno</a></div></div>
+<div class="yct-dd"><a href="ia-salud.html">Herramientas</a><div class="yct-menu"><a href="recambio-plasmatico.html">Recambio plasmático</a><a href="hppc-cryopreservation-calculator.html">Criopreservación CPH</a><a href="fraccionamiento-cd34-calculator.html">Fraccionamiento CD34⁺</a><a href="ce2-calculator-yoce.html">CE2% CD34⁺</a><a href="colecta-linfocitos.html">Colecta de linfocitos T</a><a href="calculadora-vec-pediatrico.html">VEC pediátrico</a><a href="predictor.html">Predictor YOCE</a><a href="propagacion-celular.html">Propagación celular</a><a href="cultivo-celulas-t.html">Cultivo de células T primarias</a><a href="cellgemma-tamizaje.html">Tamizaje virtual de antígeno</a></div></div>
+<div class="yct-dd"><a href="/#ecosistema">Ecosistema</a><div class="yct-menu"><a href="la-celula-mexicana.html">La Célula Mexicana · Podcast</a><a href="/laboratorio/">YoCellTherapy Laboratorio</a></div></div>
+<a href="/#equipo">Liderazgo</a><a href="/laboratorio/">Laboratorio</a><a href="/portal.html">Portal usuario</a>
+<a class="yct-m" href="contacto.html">Contacto</a>
+</div>
+<a class="yct-btn" href="contacto.html">Contacto</a>
+<button type="button" class="yct-burger" id="yctBurger" aria-expanded="false" aria-controls="yctLinks" aria-label="Menú"><span></span><span></span></button>
+</div></div>
+<!-- /yct:header -->
+
+<main class="pv">
+<div class="pv-wrap">
+
+<section class="pv-head">
+  <h1>Cultivo de células T primarias, <em>del vial al día 12.</em></h1>
+  <p class="lead">Expansión manual en frasco de células T humanas descongeladas: siembra desde el conteo, activación policlonal, dosificación exacta de interleucinas en microlitros y calendario de alimentación hasta la cosecha. Pensado para producir el control no transducido que corre en paralelo a un lote CAR-T.</p>
+  <dl class="figs">
+    <div><dt>01</dt><dd>siembra día 0 desde el conteo</dd></div>
+    <div><dt>02</dt><dd>activador anti-CD3/CD28 en volumen</dd></div>
+    <div><dt>03</dt><dd>µL exactos de IL-7 e IL-15</dd></div>
+    <div><dt>04</dt><dd>calendario de alimentación y escalado</dd></div>
+  </dl>
+</section>
+
+<div class="chips" id="chips"><span class="chips-lbl">Contexto:</span><span class="chip">Células T humanas primarias</span><span class="chip">Suspensión</span><span class="chip">BSL-2</span><span class="chip">37 °C · 5 % CO₂</span></div>
+
+<div class="note" style="margin-bottom:26px"><b>Control no transducido.</b> Si este cultivo es el control negativo de un ensayo de citotoxicidad, tiene que recibir la <b>misma activación, el mismo medio, el mismo esquema de citocinas y el mismo día de cosecha</b> que el lote transducido; lo único que cambia es que no se le agrega vector. Un cultivo sin activar no es comparable: al día 12 las células estarían en reposo y no en blasto, y el porcentaje de lisis basal no sería interpretable.</div>
+
+<section class="picker" aria-label="¿Qué quieres calcular?">
+  <p class="picker-q">¿Qué necesitas resolver? <span>Elige uno o varios módulos.</span></p>
+  <div class="toc">
+    <button type="button" class="pick" data-t="siembra" aria-pressed="false"><span>01</span>Siembra día 0</button>
+    <button type="button" class="pick" data-t="activacion" aria-pressed="false"><span>02</span>Activación</button>
+    <button type="button" class="pick" data-t="citocinas" aria-pressed="false"><span>03</span>Interleucinas</button>
+    <button type="button" class="pick" data-t="calendario" aria-pressed="false"><span>04</span>Calendario</button>
+    <button type="button" class="pick" data-t="reporte" aria-pressed="false"><span>05</span>Reporte</button>
+  </div>
+</section>
+
+<section class="line-bar" aria-label="Parámetros del cultivo">
+  <div class="f">
+    <label for="medio">Medio de cultivo</label>
+    <select id="medio">
+      <option value="texmacs">TexMACS GMP · Miltenyi Biotec</option>
+      <option value="otro">Otro medio sin suero para células T</option>
+    </select>
+  </div>
+  <div class="line-facts" id="lineFacts"></div>
+</section>
+
+<div class="empty-hint" id="emptyHint">Elige arriba qué quieres calcular para desplegar el módulo.</div>
+
+<!-- 01 SIEMBRA -->
+<section class="mod off" id="siembra">
+  <div class="mod-head"><span class="mod-n">01</span><h2>Siembra día 0 desde el conteo</h2></div>
+  <p class="mod-sub">Después de descongelar, lavar y contar. Escribe el conteo del contador celular y te da el volumen de cultivo y el recipiente que conviene.</p>
+  <div class="grid">
+    <div class="f"><label for="live">Células vivas (por mL)</label><div class="sci"><input id="live" type="number" step="0.01" min="0" placeholder="1.64"><select id="liveExp" aria-label="Exponente"><option value="4">×10⁴</option><option value="5">×10⁵</option><option value="6" selected>×10⁶</option></select></div></div>
+    <div class="f"><label for="viab">Viabilidad (%)</label><input id="viab" type="number" step="0.1" min="0" max="100" placeholder="85"></div>
+    <div class="f"><label for="vres">Volumen de resuspensión (mL)</label><input id="vres" type="number" step="0.1" min="0" placeholder="2"><small>En el que resuspendiste el botón para contar.</small></div>
+    <div class="f"><label for="seedTarget">Densidad de siembra (×10⁶/mL)</label><input id="seedTarget" type="number" step="0.05" min="0.05" value="1"><small>Esquema de referencia: 1 ×10⁶ células vivas/mL el día de la activación.</small></div>
+  </div>
+  <div class="out" style="grid-template-columns:1fr">
+    <div class="o hl"><b>Células vivas totales</b><div class="v" id="oTot">—</div><div class="u">disponibles para sembrar</div></div>
+  </div>
+  <p class="step-t"><span>·</span>Recipiente sugerido</p>
+  <div class="vgrid" id="vpick" role="radiogroup" aria-label="Recipiente"></div>
+  <div class="out">
+    <div class="o hl"><b>Volumen de cultivo</b><div class="v" id="oVol">—</div><div class="u" id="oVolU">mL totales el día 0</div></div>
+    <div class="o"><b>Suspensión celular</b><div class="v" id="oTake">—</div><div class="u">mL del tubo de conteo</div></div>
+    <div class="o"><b>Medio a agregar</b><div class="v" id="oAdd">—</div><div class="u">mL de medio completo</div></div>
+    <div class="o"><b>Densidad resultante</b><div class="v" id="oLeft">—</div><div class="u">×10⁶ células vivas/mL</div></div>
+  </div>
+  <div class="formula" id="fSiembra">Escribe el conteo para calcular.</div>
+  <div id="nSiembra"></div>
+  <div class="note">Toma una alícuota antes de activar para la <b>citometría basal</b>: viabilidad, CD3, CD4/CD8 y pureza. Es el punto de partida contra el que se compara el día 12.</div>
+</section>
+
+<!-- 02 ACTIVACION -->
+<section class="mod off" id="activacion">
+  <div class="mod-head"><span class="mod-n">02</span><h2>Activación policlonal anti-CD3/CD28</h2></div>
+  <p class="mod-sub">Sin señal de CD3 más coestimulación de CD28 las células T sobreviven algunos días con IL-7 e IL-15, pero no proliferan. Elige el activador que tengas disponible y te da el volumen o la cantidad.</p>
+  <div class="grid">
+    <div class="f"><label for="actType">Activador</label><select id="actType">
+      <option value="transact">T Cell TransAct · reactivo soluble</option>
+      <option value="macsibead">MACSiBead · T Cell Activation/Expansion Kit</option>
+      <option value="dynabead">Dynabeads Human T-Activator CD3/CD28</option>
+      <option value="plate">Anti-CD3 (OKT3) inmovilizado + anti-CD28 soluble</option>
+    </select></div>
+    <div class="f"><label for="actVol">Volumen de cultivo (mL)</label><input id="actVol" type="number" step="0.5" min="0.1" value="10"><small>Se llena con el módulo 01.</small></div>
+    <div class="f" id="actRatioBox"><label for="actRatio" id="actRatioLbl">Dilución (1:n)</label><input id="actRatio" type="number" step="0.5" min="0.5" value="17.5"></div>
+    <div class="f" id="actStockBox" style="display:none"><label for="actStock" id="actStockLbl">Concentración de la suspensión (partículas/mL)</label><div class="sci"><input id="actStock" type="number" step="0.1" min="0.01" value="4"><select id="actStockExp" aria-label="Exponente"><option value="7">×10⁷</option><option value="8" selected>×10⁸</option><option value="9">×10⁹</option></select></div></div>
+    <div class="f" id="actCellsBox" style="display:none"><label for="actCells">Células a activar (×10⁶)</label><input id="actCells" type="number" step="0.1" min="0.1" value="10"></div>
+  </div>
+  <div class="out">
+    <div class="o hl"><b id="actOutLbl">Activador a agregar</b><div class="v" id="actOut">—</div><div class="u" id="actOutU">µL</div></div>
+    <div class="o"><b>Por mL de cultivo</b><div class="v" id="actPer">—</div><div class="u" id="actPerU">µL/mL</div></div>
+  </div>
+  <div class="formula" id="fAct"></div>
+  <div id="nAct"></div>
+</section>
+
+<!-- 03 CITOCINAS -->
+<section class="mod off" id="citocinas">
+  <div class="mod-head"><span class="mod-n">03</span><h2>Interleucinas: µL por volumen de medio</h2></div>
+  <p class="mod-sub">Escribe la concentración del vial reconstituido y el volumen de medio a suplementar. El cálculo es el mismo para cualquier citocina: microlitros = (concentración final × volumen) ÷ concentración del stock.</p>
+  <div class="grid">
+    <div class="f"><label for="ilVol">Volumen de medio a suplementar (mL)</label><input id="ilVol" type="number" step="0.5" min="0.1" value="10"></div>
+    <div class="f"><label for="il7Stock">Stock de IL-7 (µg/mL)</label><input id="il7Stock" type="number" step="1" min="0.1" value="100"><small>Vial de 25 µg reconstituido en 250 µL = 100 µg/mL.</small></div>
+    <div class="f"><label for="il7Final">IL-7 final (ng/mL)</label><input id="il7Final" type="number" step="0.5" min="0" value="12.5"></div>
+    <div class="f"><label for="il15Stock">Stock de IL-15 (µg/mL)</label><input id="il15Stock" type="number" step="1" min="0.1" value="100"></div>
+    <div class="f"><label for="il15Final">IL-15 final (ng/mL)</label><input id="il15Final" type="number" step="0.5" min="0" value="12.5"></div>
+    <div class="f"><label for="ilDil">Dilución intermedia</label><select id="ilDil"><option value="1" selected>Sin dilución · del vial directo</option><option value="10">1:10 en medio</option><option value="100">1:100 en medio</option></select><small>Úsala cuando el volumen a pipetear quede por debajo de 2 µL.</small></div>
+  </div>
+  <div class="out">
+    <div class="o hl"><b>IL-7 a agregar</b><div class="v" id="oIl7">—</div><div class="u" id="oIl7U">µL</div></div>
+    <div class="o hl"><b>IL-15 a agregar</b><div class="v" id="oIl15">—</div><div class="u" id="oIl15U">µL</div></div>
+    <div class="o"><b>Masa total de IL-7</b><div class="v" id="oIl7ng">—</div><div class="u">ng en el cultivo</div></div>
+    <div class="o"><b>Masa total de IL-15</b><div class="v" id="oIl15ng">—</div><div class="u">ng en el cultivo</div></div>
+  </div>
+  <div class="formula" id="fIl"></div>
+  <div id="nIl"></div>
+  <div class="note"><b>Cada vez que agregas medio, agregas citocinas.</b> Las interleucinas se dosifican sobre el volumen nuevo de medio, no sobre el volumen total: el medio ya presente conserva las suyas, aunque su actividad cae con los días. Si el medio ya venía suplementado de fábrica o por el laboratorio, verifica la etiqueta antes de volver a dosificar para no duplicar la concentración.</div>
+  <div class="note warn">Un exceso sostenido de IL-15 o el uso de IL-2 a dosis altas empuja la diferenciación hacia efector terminal y reduce la fracción de memoria, que es la que sostiene la expansión y la persistencia. Si vas a comparar contra un lote CAR-T, mantén idénticas las concentraciones en ambos brazos.</div>
+</section>
+
+<!-- 04 CALENDARIO -->
+<section class="mod off" id="calendario">
+  <div class="mod-head"><span class="mod-n">04</span><h2>Calendario de alimentación y escalado</h2></div>
+  <p class="mod-sub">Proyección del cultivo desde el día 0 hasta la cosecha, manteniendo la densidad dentro de la ventana de trabajo. Ajusta el tiempo de duplicación con tu dato real en cuanto tengas dos conteos.</p>
+  <div class="grid">
+    <div class="f"><label for="kN0">Células vivas el día 0 (×10⁶)</label><input id="kN0" type="number" step="0.1" min="0.1" value="10"><small>Se llena con el módulo 01.</small></div>
+    <div class="f"><label for="kDens">Densidad de trabajo (×10⁶/mL)</label><input id="kDens" type="number" step="0.1" min="0.1" value="1"><small>Ventana habitual: 0.5-2 ×10⁶/mL.</small></div>
+    <div class="f"><label for="kTd">Tiempo de duplicación (h)</label><input id="kTd" type="number" step="2" min="10" value="36"><small>Tras la activación suele ir de 24 a 48 h.</small></div>
+    <div class="f"><label for="kLag">Latencia tras la activación (días)</label><input id="kLag" type="number" step="1" min="0" value="3"><small>Días sin división neta mientras se activan.</small></div>
+    <div class="f"><label for="kEnd">Día de cosecha</label><input id="kEnd" type="number" step="1" min="4" value="12"></div>
+    <div class="f"><label for="kVol0">Volumen inicial (mL)</label><input id="kVol0" type="number" step="0.5" min="0.1" value="10"></div>
+  </div>
+  <div class="out">
+    <div class="o hl"><b>Células estimadas a la cosecha</b><div class="v" id="kOutN">—</div><div class="u" id="kOutNU">células vivas</div></div>
+    <div class="o"><b>Expansión</b><div class="v" id="kOutF">—</div><div class="u">veces respecto al día 0</div></div>
+    <div class="o"><b>Volumen final</b><div class="v" id="kOutV">—</div><div class="u">mL de cultivo</div></div>
+    <div class="o"><b>Medio total</b><div class="v" id="kOutM">—</div><div class="u">mL a preparar en todo el proceso</div></div>
+  </div>
+  <div class="tbl-wrap"><table>
+    <thead><tr><th>Día</th><th>Acción</th><th>Células estimadas</th><th>Volumen antes</th><th>Medio a agregar</th><th>IL-7</th><th>IL-15</th><th>Recipiente</th></tr></thead>
+    <tbody id="kTable"><tr><td colspan="8" style="color:var(--yct-muted)">Escribe las células del día 0.</td></tr></tbody>
+  </table></div>
+  <div id="nCal"></div>
+  <div class="note">La proyección es orientativa: lo que manda es el conteo. En cada día de alimentación cuenta una alícuota, recalcula el volumen con la densidad de trabajo y revisa la viabilidad. Si la viabilidad cae por debajo de 70 % o el medio se acidifica antes de lo previsto, alimenta antes.</div>
+</section>
+
+<!-- 05 REPORTE -->
+<section class="mod off" id="reporte">
+  <div class="mod-head"><span class="mod-n">05</span><h2>Reporte imprimible</h2></div>
+  <p class="mod-sub">Resumen de la siembra, la activación, la dosificación de citocinas y el calendario, para archivar en la bitácora del cultivo.</p>
+  <div class="grid">
+    <div class="f"><label for="rExec">Ejecutó</label><input id="rExec" type="text" style="font-size:16px" placeholder="Escribe tu nombre"></div>
+    <div class="f"><label for="rRev">Revisó</label><input id="rRev" type="text" style="font-size:16px" placeholder="Escribe el nombre"></div>
+    <div class="f"><label for="rLot">Donador / lote</label><input id="rLot" type="text" style="font-size:16px" placeholder="p. ej. Donador 04, vial 2"></div>
+    <div class="f"><label for="rBrazo">Brazo del experimento</label><input id="rBrazo" type="text" style="font-size:16px" value="Control no transducido"></div>
+  </div>
+  <div class="f" style="margin-bottom:16px"><label for="rObs">Observaciones</label><textarea id="rObs" placeholder="Aspecto del cultivo, agregados, color del medio, desviaciones"></textarea></div>
+  <div class="btn-row"><button type="button" class="btn-p" id="doPrint">Imprimir el reporte</button></div>
+</section>
+
+<!-- BIOSEGURIDAD Y REFERENCIAS -->
+<section class="mod" style="margin-bottom:0">
+  <div class="mod-head"><span class="mod-n">··</span><h2>Bioseguridad y referencias</h2></div>
+  <div class="note warn" style="margin-top:14px">Las células mononucleares de sangre periférica y los productos derivados de donador humano se manejan en nivel de bioseguridad 2: campana de seguridad biológica, puntas con filtro y precauciones universales, con independencia del tamizaje serológico del donador. Si el cultivo paralelo incluye transducción con vector lentiviral, el área, los residuos y la bitácora siguen las reglas del material de riesgo biológico correspondiente.</div>
+  <div class="refs">
+    <strong>Referencias</strong>
+    <ol>
+      <li>Miltenyi Biotec. <i>TexMACS GMP Medium</i>, hoja técnica y protocolo de expansión de células T. <a href="https://www.miltenyibiotec.com/">miltenyibiotec.com</a></li>
+      <li>Miltenyi Biotec. <i>T Cell TransAct, human</i>: relación de uso y protocolo de activación.</li>
+      <li>Miltenyi Biotec. <i>MACS GMP Recombinant Human IL-7 e IL-15</i>: reconstitución y almacenamiento de los viales.</li>
+      <li>Thermo Fisher Scientific. <i>Dynabeads Human T-Activator CD3/CD28</i>: relación partícula:célula y retiro magnético.</li>
+      <li>Corning. <i>Cell Culture Product Selection Guide</i> (CLS-CC-010): volúmenes recomendados por frasco y placa. <a href="https://www.corning.com/catalog/cls/documents/selection-guides/CLS-CC-010.pdf">corning.com</a></li>
+    </ol>
+    <p class="disclaimer">Herramienta de apoyo para investigación en cultivo celular. Los valores de referencia se verifican siempre contra la ficha técnica del lote en uso y los resultados son estimaciones teóricas que no sustituyen los procedimientos normalizados de operación de cada laboratorio.</p>
+  </div>
+</section>
+</div>
+</main>
+<div class="page"><!-- yct:footer -->
+<div class="yct-foot"><div class="yct-foot-in">
+<div><a class="yct-brand" href="/"><img src="yct-favicon.svg" alt="" width="34" height="34"><span>Yo<b>Cell</b>Therapy</span></a><p>Consultoría científica en terapia celular, manufactura cGMP e inteligencia artificial aplicada a la salud. Monterrey, México.</p></div>
+<div><h4>Sitio</h4><ul><li><a href="/#plataforma">Plataforma</a></li><li><a href="cart-vector.html">CAR-T</a></li><li><a href="ia-salud.html">Herramientas</a></li><li><a href="/#publicaciones">Publicaciones</a></li><li><a href="contacto.html">Contacto</a></li></ul></div>
+<div><h4>Perfil</h4><ul><li><a href="https://www.linkedin.com/in/yair-chaveze/">LinkedIn</a></li><li><a href="https://orcid.org/0000-0002-8418-7655">ORCID</a></li><li><a href="https://scholar.google.com/citations?user=MBKYLVsAAAAJ&amp;hl=es">Google Académico</a></li><li><a href="https://www.instagram.com/yairchaveze/">Instagram</a></li><li><a href="/laboratorio/">YoCellTherapy Laboratorio</a></li><li><a href="la-celula-mexicana.html">La Célula Mexicana</a></li></ul></div>
+</div><div class="yct-foot-bot"><span>© 2026 YoCellTherapy · Yair Omar Chávez-Estrada</span><span>Cell Therapy · AI · R&amp;D</span></div></div>
+<script src="yct-site.js" defer></script>
+<!-- /yct:footer -->
+</div>
+
+<section class="report" id="report" aria-hidden="true"></section>
+<script>
+(function(){
+const $=id=>document.getElementById(id);
+const VESSELS=[
+  {id:'P48',name:'Placa 48 pozos',unit:'pozo',min:0.19,max:0.285},
+  {id:'P24',name:'Placa 24 pozos',unit:'pozo',min:0.38,max:0.57},
+  {id:'P12',name:'Placa 12 pozos',unit:'pozo',min:0.76,max:1.14},
+  {id:'P6',name:'Placa 6 pozos',unit:'pozo',min:1.9,max:2.9},
+  {id:'T25',name:'T25',unit:'frasco',min:5,max:7.5},
+  {id:'T75',name:'T75',unit:'frasco',min:15,max:22.5},
+  {id:'T150',name:'T150',unit:'frasco',min:30,max:45},
+  {id:'T175',name:'T175',unit:'frasco',min:35,max:52.5},
+  {id:'T225',name:'T225',unit:'frasco',min:45,max:67.5}
+];
+const num=id=>{const v=parseFloat($(id).value);return isFinite(v)?v:0;};
+const fmt=(n,d=2)=>n.toLocaleString('es-MX',{minimumFractionDigits:d,maximumFractionDigits:d});
+const fmtD=n=>{if(!isFinite(n)||n<=0)return '—';const e=Math.floor(Math.log10(n));if(e<3)return fmt(n,0);const m=n/Math.pow(10,e);return fmt(m,2)+' ×10'+String(e).split('').map(c=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[+c]).join('');};
+const note=(id,arr)=>{$(id).innerHTML=arr.map(a=>'<div class="note'+(a[0]?' '+a[0]:'')+'">'+a[1]+'</div>').join('');};
+
+/* ---- índice de módulos ---- */
+const sel=new Set();
+function applyPicks(){
+  document.querySelectorAll('.pick').forEach(b=>{const on=sel.has(b.dataset.t);b.setAttribute('aria-pressed',on?'true':'false');$(b.dataset.t).classList.toggle('off',!on);});
+  $('emptyHint').style.display=sel.size?'none':'block';
+}
+document.querySelectorAll('.pick').forEach(b=>b.addEventListener('click',()=>{const t=b.dataset.t;sel.has(t)?sel.delete(t):sel.add(t);applyPicks();if(sel.has(t))$(t).scrollIntoView({behavior:'smooth',block:'start'});}));
+
+/* ---- datos del medio ---- */
+function renderFacts(){
+  const tex=$('medio').value==='texmacs';
+  const f=[
+    ['Medio base',tex?'TexMACS GMP, sin suero':'Medio sin suero para células T'],
+    ['Suplementos',tex?'IL-7 + IL-15 (y albúmina humana si la ficha lo indica)':'Según la ficha del medio'],
+    ['Densidad de trabajo','0.5 - 2 ×10⁶ células vivas/mL'],
+    ['Incubación','37 °C · 5 % CO₂ · sin agitación'],
+    ['Alimentación','cada 2-3 días, con citocinas en el medio nuevo']
+  ];
+  $('lineFacts').innerHTML=f.map(x=>'<div class="fact"><b>'+x[0]+'</b><span>'+x[1]+'</span></div>').join('');
+}
+
+/* ---- 01 siembra ---- */
+let pickedV=null,totalCells=0;
+function calcSiembra(){
+  const live=num('live')*Math.pow(10,num('liveExp')),vres=num('vres'),viab=num('viab');
+  const dens=num('seedTarget')*1e6;
+  totalCells=live*vres;
+  $('oTot').textContent=totalCells>0?fmtD(totalCells):'—';
+  if(totalCells<=0||dens<=0){$('vpick').innerHTML='';['oVol','oTake','oAdd','oLeft'].forEach(i=>$(i).textContent='—');$('fSiembra').textContent='Escribe el conteo para calcular.';note('nSiembra',[]);return;}
+  const volNeed=totalCells/dens;
+  $('vpick').innerHTML=VESSELS.map(v=>{
+    const n=Math.max(1,Math.ceil(volNeed/v.max));
+    const per=volNeed/n;
+    const ok=per>=v.min&&per<=v.max;
+    const st=ok?'<span class="st ok">entra en '+n+' '+v.unit+(n>1?'s':'')+'</span>':(per<v.min?'<span class="st low">queda por debajo del mínimo</span>':'<span class="st more">requiere '+n+' '+v.unit+'s</span>');
+    return '<button type="button" class="vopt" role="radio" aria-checked="'+(pickedV===v.id?'true':'false')+'" data-v="'+v.id+'"><b>'+v.name+'</b><small>'+fmt(v.min,2)+' - '+fmt(v.max,2)+' mL por '+v.unit+'</small>'+st+'</button>';
+  }).join('');
+  document.querySelectorAll('.vopt').forEach(b=>b.addEventListener('click',()=>{pickedV=b.dataset.v;calcSiembra();syncDown();}));
+  const v=VESSELS.find(x=>x.id===pickedV);
+  const vol=volNeed;
+  $('oVol').textContent=fmt(vol,2);
+  $('oVolU').textContent=v?('mL repartidos en '+Math.max(1,Math.ceil(vol/v.max))+' '+v.name):'mL totales el día 0';
+  $('oTake').textContent=fmt(vres,2);
+  $('oAdd').textContent=fmt(Math.max(0,vol-vres),2);
+  $('oLeft').textContent=fmt(totalCells/vol/1e6,2);
+  $('fSiembra').textContent='Células vivas totales = '+fmtD(live)+' vivas/mL × '+fmt(vres,2)+' mL = '+fmtD(totalCells)+'\nVolumen de cultivo = '+fmtD(totalCells)+' ÷ '+fmtD(dens)+' vivas/mL = '+fmt(vol,2)+' mL';
+  const n=[];
+  if(viab>0&&viab<70)n.push(['warn','Viabilidad de '+fmt(viab,1)+' % tras descongelar. Por debajo de 70 % conviene dejar reposar las células unas horas en medio con citocinas antes de activar, y repetir el conteo: los restos celulares inflan la cuenta.']);
+  else if(viab>=70)n.push(['','Viabilidad adecuada para activar el mismo día.']);
+  if(vol<1)n.push(['','El volumen es pequeño: una placa de 24 o 48 pozos da mejor relación superficie-volumen que un frasco.']);
+  note('nSiembra',n);
+  syncDown();
+}
+function syncDown(){
+  const vol=parseFloat($('oVol').textContent.replace(/[^\d.]/g,''));
+  if(isFinite(vol)&&vol>0){
+    if(!$('actVol').dataset.touched)$('actVol').value=fmt(vol,2);
+    if(!$('ilVol').dataset.touched)$('ilVol').value=fmt(vol,2);
+    if(!$('kVol0').dataset.touched)$('kVol0').value=fmt(vol,2);
+  }
+  if(totalCells>0){
+    if(!$('actCells').dataset.touched)$('actCells').value=fmt(totalCells/1e6,2);
+    if(!$('kN0').dataset.touched)$('kN0').value=fmt(totalCells/1e6,2);
+  }
+  calcAct();calcIl();calcCal();
+}
+
+/* ---- 02 activación ---- */
+function calcAct(){
+  const t=$('actType').value,vol=num('actVol');
+  $('actRatioBox').style.display=(t==='transact')?'':'none';
+  $('actStockBox').style.display=(t==='macsibead'||t==='dynabead')?'':'none';
+  $('actCellsBox').style.display=(t==='macsibead'||t==='dynabead')?'':'none';
+  const n=[];let out='—',per='—',unit='µL',perU='µL/mL',lbl='Activador a agregar',f='';
+  if(t==='transact'){
+    const r=num('actRatio');
+    if(vol>0&&r>0){const uL=vol*1000/r;out=fmt(uL,1);per=fmt(1000/r,1);
+      f='Volumen = '+fmt(vol,2)+' mL × 1000 µL/mL ÷ '+fmt(r,1)+' = '+fmt(uL,1)+' µL';}
+    n.push(['','Se agrega directo al medio el día 0 y no se retira: se diluye con los cambios de medio. Verifica la relación de uso en la ficha del lote antes de calcular.']);
+    n.push(['warn','No lo premezcles en el medio con días de anticipación. Si el medio que vas a usar ya venía suplementado con el activador, revisa la fecha de preparación: la actividad disminuye con el tiempo.']);
+  } else if(t==='macsibead'||t==='dynabead'){
+    const ratio=num('actRatio'),cells=num('actCells')*1e6,stock=num('actStock')*Math.pow(10,num('actStockExp'));
+    const parts=cells*ratio;
+    if(stock>0&&parts>0){const uL=parts/stock*1000;out=fmt(uL,1);per=vol>0?fmt(uL/vol,1):'—';
+      f='Partículas = '+fmtD(cells)+' células × '+fmt(ratio,2)+' = '+fmtD(parts)+'\nVolumen = '+fmtD(parts)+' ÷ '+fmtD(stock)+' partículas/mL = '+fmt(uL,1)+' µL';}
+    lbl='Suspensión de partículas a agregar';
+    n.push(['','Lava las partículas antes de usarlas según la ficha del fabricante y retíralas con el separador magnético antes de la cosecha; si quedan partículas en el producto, interfieren con la citometría y con el ensayo de citotoxicidad.']);
+    n.push(['','La relación partícula:célula de referencia es 1:2 para MACSiBead y 1:1 para Dynabeads; confírmala en la ficha del lote.']);
+  } else {
+    lbl='Anti-CD3 para recubrir';unit='µg';perU='µg/mL de solución de recubrimiento';
+    const conc=num('actRatio');
+    if(vol>0&&conc>0){out=fmt(conc*vol,2);per=fmt(conc,2);
+      f='Masa = '+fmt(conc,2)+' µg/mL × '+fmt(vol,2)+' mL de solución de recubrimiento = '+fmt(conc*vol,2)+' µg';}
+    n.push(['','Recubre el pozo con anti-CD3 en solución salina estéril, incuba y lava antes de sembrar; el anti-CD28 va soluble en el medio. Este formato no escala bien a frasco y la activación es menos homogénea que con el reactivo soluble o las partículas.']);
+  }
+  $('actOutLbl').textContent=lbl;$('actOut').textContent=out;$('actOutU').textContent=unit;
+  $('actPer').textContent=per;$('actPerU').textContent=perU;
+  $('fAct').textContent=f||'Escribe el volumen de cultivo.';
+  note('nAct',n);
+}
+$('actType').addEventListener('change',()=>{
+  const t=$('actType').value;
+  if(t==='transact'){$('actRatioLbl').textContent='Dilución (1:n)';$('actRatio').value=17.5;}
+  else if(t==='macsibead'){$('actRatioLbl').textContent='Partículas por célula';$('actRatio').value=1;$('actRatioBox').style.display='';}
+  else if(t==='dynabead'){$('actRatioLbl').textContent='Partículas por célula';$('actRatio').value=1;$('actRatioBox').style.display='';}
+  else {$('actRatioLbl').textContent='Anti-CD3 para recubrir (µg/mL)';$('actRatio').value=2;$('actRatioBox').style.display='';}
+  calcAct();
+});
+
+/* ---- 03 citocinas ---- */
+let il7uL=0,il15uL=0;
+function calcIl(){
+  const vol=num('ilVol'),dil=num('ilDil');
+  const s7=num('il7Stock')/dil,f7=num('il7Final'),s15=num('il15Stock')/dil,f15=num('il15Final');
+  il7uL=(s7>0)?f7*vol/s7:0;il15uL=(s15>0)?f15*vol/s15:0;
+  $('oIl7').textContent=il7uL>0?fmt(il7uL,2):'—';
+  $('oIl15').textContent=il15uL>0?fmt(il15uL,2):'—';
+  $('oIl7ng').textContent=f7*vol>0?fmt(f7*vol,1):'—';
+  $('oIl15ng').textContent=f15*vol>0?fmt(f15*vol,1):'—';
+  $('fIl')
+    .textContent='µL = (concentración final × volumen) ÷ concentración del stock\nIL-7  = ('+fmt(f7,1)+' ng/mL × '+fmt(vol,2)+' mL) ÷ '+fmt(s7,1)+' ng/µL = '+fmt(il7uL,2)+' µL\nIL-15 = ('+fmt(f15,1)+' ng/mL × '+fmt(vol,2)+' mL) ÷ '+fmt(s15,1)+' ng/µL = '+fmt(il15uL,2)+' µL';
+  const n=[];
+  const small=Math.min(il7uL||99,il15uL||99);
+  if(small<2&&small>0)n.push(['warn','El volumen a pipetear queda por debajo de 2 µL: el error de la micropipeta pesa demasiado. Prepara una dilución intermedia (opción 1:10) en el mismo medio y recalcula.']);
+  if(dil>1)n.push(['','La dilución intermedia se prepara en el momento, en medio de cultivo, y no se guarda: las citocinas diluidas pierden actividad y se adsorben al plástico.']);
+  n.push(['','Alicuota el vial reconstituido en volúmenes de un solo uso y consérvalo según la ficha. Los ciclos repetidos de congelación y descongelación son la causa más frecuente de una expansión que se queda corta sin explicación aparente.']);
+  note('nIl',n);
+}
+[['ilVol'],['il7Stock'],['il7Final'],['il15Stock'],['il15Final']].forEach(x=>$(x[0]).addEventListener('input',()=>{if(x[0]==='ilVol')$('ilVol').dataset.touched='1';}));
+
+/* ---- 04 calendario ---- */
+function calcCal(){
+  const N0=num('kN0')*1e6,dens=num('kDens')*1e6,td=num('kTd'),lag=num('kLag'),end=Math.round(num('kEnd')),vol0=num('kVol0');
+  if(N0<=0||dens<=0||td<=0||end<4){$('kTable').innerHTML='<tr><td colspan="8" style="color:var(--yct-muted)">Escribe las células del día 0.</td></tr>';['kOutN','kOutF','kOutV','kOutM'].forEach(i=>$(i).textContent='—');return;}
+  const days=[0];for(let d=3;d<end;d+=2)days.push(d);if(days[days.length-1]!==end)days.push(end);
+  const N=d=>d<=lag?N0:N0*Math.pow(2,(d-lag)*24/td);
+  let vol=vol0,medTotal=vol0,rows='';
+  const s7=num('il7Stock')/num('ilDil'),f7=num('il7Final'),s15=num('il15Stock')/num('ilDil'),f15=num('il15Final');
+  days.forEach((d,i)=>{
+    const n=N(d);
+    const need=n/dens;
+    const last=(d===end);
+    let add=0,volBefore=vol,action;
+    if(d===0){action='Siembra y activación';}
+    else if(last){action='Cosecha para el ensayo';}
+    else {add=Math.max(0,need-vol);vol=volBefore+add;action=add>0?'Conteo y alimentación':'Conteo, sin alimentar';}
+    medTotal+=add;
+    const v=VESSELS.find(x=>x.max>=vol)||VESSELS[VESSELS.length-1];
+    const nf=Math.max(1,Math.ceil(vol/v.max));
+    const u7=(s7>0&&add>0)?fmt(f7*add/s7,2)+' µL':(d===0?fmt(f7*vol0/(s7||1),2)+' µL':'—');
+    const u15=(s15>0&&add>0)?fmt(f15*add/s15,2)+' µL':(d===0?fmt(f15*vol0/(s15||1),2)+' µL':'—');
+    rows+='<tr'+(last?' class="final"':'')+'><td>Día '+d+'</td><td>'+action+'</td><td>'+fmtD(n)+'</td><td>'+fmt(volBefore,1)+' mL</td><td>'+(add>0?fmt(add,1)+' mL':'—')+'</td><td>'+u7+'</td><td>'+u15+'</td><td>'+(last?'—':nf+' × '+v.name)+'</td></tr>';
+  });
+  $('kTable').innerHTML=rows;
+  const nEnd=N(end);
+  $('kOutN').textContent=fmtD(nEnd);
+  $('kOutF').textContent=fmt(nEnd/N0,1)+' ×';
+  $('kOutV').textContent=fmt(vol,1);
+  $('kOutM').textContent=fmt(medTotal,1);
+  const n=[];
+  if(nEnd/N0>200)n.push(['warn','La proyección supera 200 veces de expansión en '+end+' días. Un tiempo de duplicación de '+fmt(td,0)+' h sostenido es optimista para un cultivo manual: recalcula con tu dato real en cuanto tengas dos conteos consecutivos.']);
+  if(vol>200)n.push(['','El volumen final supera 200 mL: considera repartir en varios frascos desde el día 5 o pasar a una bolsa de cultivo.']);
+  note('nCal',n);
+}
+
+/* ---- reporte ---- */
+$('doPrint').addEventListener('click',()=>{
+  const row=(a,b)=>'<tr><td style="padding:6px 10px;color:#5b6b68">'+a+'</td><td style="padding:6px 10px;font-weight:600">'+b+'</td></tr>';
+  const h='<div style="font-family:Hanken Grotesk,sans-serif;padding:24px;color:#10211E">'
+    +'<h1 style="font-family:Bricolage Grotesque,sans-serif;font-weight:300;font-size:26px;margin:0 0 4px">Cultivo de células T primarias</h1>'
+    +'<p style="color:#5b6b68;margin:0 0 18px;font-size:13px">YoCellTherapy · '+new Date().toLocaleDateString('es-MX')+'</p>'
+    +'<table style="width:100%;border-collapse:collapse;font-size:14px">'
+    +row('Donador / lote',$('rLot').value||'—')+row('Brazo',$('rBrazo').value||'—')
+    +row('Medio',$('medio').selectedOptions[0].textContent)
+    +row('Células vivas el día 0',$('oTot').textContent)
+    +row('Volumen de siembra',$('oVol').textContent+' mL')
+    +row('Activador',$('actType').selectedOptions[0].textContent+' · '+$('actOut').textContent+' '+$('actOutU').textContent)
+    +row('IL-7',$('oIl7').textContent+' µL · '+$('il7Final').value+' ng/mL final')
+    +row('IL-15',$('oIl15').textContent+' µL · '+$('il15Final').value+' ng/mL final')
+    +row('Cosecha prevista','Día '+$('kEnd').value+' · '+$('kOutN').textContent+' células')
+    +row('Ejecutó',$('rExec').value||'—')+row('Revisó',$('rRev').value||'—')
+    +'</table>'
+    +'<p style="font-size:13px;margin-top:16px"><b>Observaciones</b><br>'+($('rObs').value||'—').replace(/\n/g,'<br>')+'</p>'
+    +'<p style="font-size:11px;color:#8a9794;margin-top:20px">Estimaciones teóricas de apoyo. Los valores se verifican contra la ficha técnica del lote y el procedimiento normalizado del laboratorio.</p></div>';
+  $('report').innerHTML=h;window.print();
+});
+
+function all(){renderFacts();calcSiembra();calcAct();calcIl();calcCal();}
+document.querySelectorAll('input,select').forEach(el=>{el.addEventListener('input',()=>{if(['actVol','ilVol','kVol0','kN0','actCells'].includes(el.id))el.dataset.touched='1';all();});});
+$('medio').addEventListener('change',all);
+applyPicks();all();
+})();
+</script>
+</body>
+</html>
