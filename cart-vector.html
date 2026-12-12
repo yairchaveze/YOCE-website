@@ -50,97 +50,6 @@
   </dl>
 </section>
 
-<section aria-labelledby="t-arq">
-  <h2 id="t-arq">Arquitectura del constructo CAR anti-CD19</h2>
-  <p class="cv-note">Fase: RUO, preclínico · Indicación: LLA-B r/r · Monterrey, México · cGMP, ISO 7</p>
-  <figure class="cv-fig"><svg role="img" aria-label="Arquitectura lineal del constructo CAR anti-CD19: señal líder, scFv FMC63, bisagra CD8, transmembrana CD8, 4-1BB y CD3ζ" viewBox="0 0 900 150" xmlns="http://www.w3.org/2000/svg" class="cv-svg" font-family="Bricolage Grotesque, Helvetica Neue, Arial, sans-serif">
-    <defs>
-      <linearGradient id="gSig" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#00c49a" stop-opacity="0.9"/><stop offset="100%" stop-color="#006b52" stop-opacity="0.95"/></linearGradient>
-      <linearGradient id="gScfv" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#00d4a8" stop-opacity="0.9"/><stop offset="100%" stop-color="#009970" stop-opacity="0.95"/></linearGradient>
-      <linearGradient id="gHinge" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#42a5f5" stop-opacity="0.85"/><stop offset="100%" stop-color="#0355a0" stop-opacity="0.95"/></linearGradient>
-      <linearGradient id="gTM" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#1e88e5" stop-opacity="0.95"/><stop offset="100%" stop-color="#003c8f" stop-opacity="1"/></linearGradient>
-      <linearGradient id="gBB" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#ab47bc" stop-opacity="0.85"/><stop offset="100%" stop-color="#6d28d9" stop-opacity="0.95"/></linearGradient>
-      <linearGradient id="gCD3" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#9333ea" stop-opacity="0.85"/><stop offset="100%" stop-color="#4c1d95" stop-opacity="0.95"/></linearGradient>
-      <linearGradient id="gMemFill" x1="0%" y1="0%" x2="0%" y2="100%">
-        <stop offset="0%" stop-color="#f0fdf9"/>
-        <stop offset="100%" stop-color="#e0f2fe"/>
-      </linearGradient>
-    </defs>
-
-    <!-- MEMBRANE BAND sin texto -->
-    <rect x="0" y="64" width="900" height="22" rx="3" fill="url(#gMemFill)" opacity="0.55"/>
-    <!-- subtle border lines -->
-    <line x1="0" y1="64" x2="900" y2="64" stroke="#a7f3d0" stroke-width="0.8" stroke-dasharray="4,3" opacity="0.6"/>
-    <line x1="0" y1="86" x2="900" y2="86" stroke="#bae6fd" stroke-width="0.8" stroke-dasharray="4,3" opacity="0.6"/>
-
-    <!-- BACKBONE -->
-    <line x1="20" y1="75" x2="870" y2="75" stroke="#cbd5e1" stroke-width="1.5"/>
-    <polygon points="870,71 880,75 870,79" fill="#cbd5e1"/>
-
-    <!-- 1. Señal líder -->
-    <text x="62" y="16" text-anchor="middle" font-size="9" font-weight="600" fill="#006b52">CD8 Leader Signal</text>
-    <text x="62" y="27" text-anchor="middle" font-size="7.5" fill="#536880">(60 bp)</text>
-    <line x1="62" y1="30" x2="62" y2="48" stroke="#00c49a" stroke-width="1" stroke-dasharray="2,2"/>
-    <rect x="18" y="48" width="88" height="27" rx="5" fill="url(#gSig)"/>
-    <text x="62" y="66" text-anchor="middle" font-size="8.5" font-weight="600" fill="white">Señal líder</text>
-    <line x1="62" y1="75" x2="62" y2="96" stroke="#00c49a" stroke-width="1" stroke-dasharray="2,2"/>
-    <text x="62" y="107" text-anchor="middle" font-size="7.5" fill="#006b52" font-weight="500">Extracelular</text>
-
-    <!-- 2. scFv -->
-    <text x="255" y="16" text-anchor="middle" font-size="9" font-weight="600" fill="#006b52">Anti-CD19 scFv · FMC63</text>
-    <text x="255" y="27" text-anchor="middle" font-size="7.5" fill="#536880">(744 bp · VL-VH)</text>
-    <line x1="255" y1="30" x2="255" y2="48" stroke="#00c49a" stroke-width="1" stroke-dasharray="2,2"/>
-    <rect x="112" y="48" width="286" height="27" rx="5" fill="url(#gScfv)"/>
-    <text x="255" y="66" text-anchor="middle" font-size="8.5" font-weight="600" fill="white">Anti-CD19 scFv (744 bp)</text>
-    <line x1="255" y1="75" x2="255" y2="96" stroke="#00c49a" stroke-width="1" stroke-dasharray="2,2"/>
-    <text x="255" y="107" text-anchor="middle" font-size="7.5" fill="#006b52" font-weight="500">Reconocimiento antigénico</text>
-
-    <!-- 3. Bisagra -->
-    <text x="440" y="16" text-anchor="middle" font-size="9" font-weight="600" fill="#0355a0">CD8 Hinge Domain</text>
-    <text x="440" y="27" text-anchor="middle" font-size="7.5" fill="#536880">(144 bp)</text>
-    <line x1="440" y1="30" x2="440" y2="48" stroke="#2196f3" stroke-width="1" stroke-dasharray="2,2"/>
-    <rect x="402" y="48" width="76" height="27" rx="5" fill="url(#gHinge)"/>
-    <text x="440" y="63" text-anchor="middle" font-size="8" font-weight="600" fill="white">Dominio</text>
-    <text x="440" y="73" text-anchor="middle" font-size="8" font-weight="600" fill="white">bisagra</text>
-    <line x1="440" y1="75" x2="440" y2="96" stroke="#2196f3" stroke-width="1" stroke-dasharray="2,2"/>
-    <text x="440" y="107" text-anchor="middle" font-size="7.5" fill="#0355a0" font-weight="500">Flexibilidad</text>
-
-    <!-- 4. Transmembrana -->
-    <text x="536" y="16" text-anchor="middle" font-size="9" font-weight="600" fill="#1565c0">CD8 Transmembrane</text>
-    <text x="536" y="27" text-anchor="middle" font-size="7.5" fill="#536880">(72 bp)</text>
-    <line x1="536" y1="30" x2="536" y2="43" stroke="#1e88e5" stroke-width="1" stroke-dasharray="2,2"/>
-    <rect x="482" y="43" width="108" height="39" rx="5" fill="url(#gTM)"/>
-    <text x="536" y="62" text-anchor="middle" font-size="8" font-weight="600" fill="white">Membrana</text>
-    <text x="536" y="73" text-anchor="middle" font-size="8" font-weight="600" fill="white">transmembranal</text>
-    <line x1="536" y1="82" x2="536" y2="96" stroke="#1e88e5" stroke-width="1" stroke-dasharray="2,2"/>
-    <text x="536" y="107" text-anchor="middle" font-size="7.5" fill="#1565c0" font-weight="500">Anclaje</text>
-
-    <!-- 5. 4-1BB -->
-    <text x="672" y="16" text-anchor="middle" font-size="9" font-weight="600" fill="#6d28d9">4-1BB Costimulatory</text>
-    <text x="672" y="27" text-anchor="middle" font-size="7.5" fill="#536880">(126 bp)</text>
-    <line x1="672" y1="30" x2="672" y2="48" stroke="#7c3aed" stroke-width="1" stroke-dasharray="2,2"/>
-    <rect x="594" y="48" width="156" height="27" rx="5" fill="url(#gBB)"/>
-    <text x="672" y="66" text-anchor="middle" font-size="8.5" font-weight="600" fill="white">Co-estimulador 4-1BB</text>
-    <line x1="672" y1="75" x2="672" y2="96" stroke="#7c3aed" stroke-width="1" stroke-dasharray="2,2"/>
-    <text x="672" y="107" text-anchor="middle" font-size="7.5" fill="#6d28d9" font-weight="500">Supervivencia · Memoria</text>
-
-    <!-- 6. CD3ζ -->
-    <text x="822" y="16" text-anchor="middle" font-size="9" font-weight="600" fill="#6d28d9">CD3ζ Signaling</text>
-    <text x="822" y="27" text-anchor="middle" font-size="7.5" fill="#536880">(336 bp)</text>
-    <line x1="822" y1="30" x2="822" y2="48" stroke="#9333ea" stroke-width="1" stroke-dasharray="2,2"/>
-    <rect x="754" y="48" width="136" height="27" rx="5" fill="url(#gCD3)"/>
-    <text x="822" y="63" text-anchor="middle" font-size="8.5" font-weight="600" fill="white">Dominio</text>
-    <text x="822" y="73" text-anchor="middle" font-size="8.5" font-weight="600" fill="white">señalización CD3ζ</text>
-    <line x1="822" y1="75" x2="822" y2="96" stroke="#9333ea" stroke-width="1" stroke-dasharray="2,2"/>
-    <text x="822" y="107" text-anchor="middle" font-size="7.5" fill="#6d28d9" font-weight="500">Activación · 3 ITAMs</text>
-
-    <!-- REGION LABELS -->
-    <text x="220" y="125" text-anchor="middle" font-size="7.5" fill="#006b52" font-weight="600" letter-spacing="1">◄ REGIÓN EXTRACELULAR ►</text>
-    <text x="440" y="125" text-anchor="middle" font-size="7.5" fill="#0355a0" font-weight="600" letter-spacing="1">◄ BISAGRA ►</text>
-    <text x="536" y="125" text-anchor="middle" font-size="7.5" fill="#1565c0" font-weight="600" letter-spacing="1">◄ TM ►</text>
-    <text x="740" y="125" text-anchor="middle" font-size="7.5" fill="#6d28d9" font-weight="600" letter-spacing="1">◄ REGIÓN INTRACELULAR ►</text>
-  </svg></figure>
-</section>
 
 <section class="lock" id="lock" aria-labelledby="t-lock">
   <div>
@@ -181,6 +90,7 @@
     return call('/cart/content',null,token).then(function(r){
       if(r.status!==200||!r.body.html)return false;
       box.innerHTML=r.body.html;lock.hidden=true;box.hidden=false;
+      if(r.body.js){var sc=document.createElement('script');sc.textContent=r.body.js;document.body.appendChild(sc);}
       var h=location.hash&&document.getElementById(location.hash.slice(1));if(h){if(h.tagName==='DETAILS')h.open=true;h.scrollIntoView();}
       return true;});
   }
@@ -200,6 +110,7 @@
   });
   window.addEventListener('hashchange',function(){var h=location.hash&&document.getElementById(location.hash.slice(1));if(h&&h.tagName==='DETAILS'&&!box.hidden){h.open=true;h.scrollIntoView();}});
 })();
+
 </script>
 </body>
 </html>
