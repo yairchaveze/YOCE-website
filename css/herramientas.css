@@ -54,3 +54,5 @@
   .report table.rp-tab { break-inside: auto; }
   .report .rp-int { white-space: pre-wrap; }
 }
+
+.fields.one { grid-template-columns: minmax(0, 1fr); }
