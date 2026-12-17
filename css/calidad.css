@@ -655,3 +655,7 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid 
 .prow { display: grid; grid-template-columns: 3fr 1fr 1.4fr auto; gap: var(--space-xs); align-items: end; margin-bottom: var(--space-xs); }
 .psin { margin-top: var(--space-lg); } .psin h3 { font-size: var(--text-md); } .psin ul { padding-left: 1.1em; font-size: var(--text-sm); }
 @media (max-width: 700px) { .tri { grid-template-columns: 1fr; } .prow { grid-template-columns: 1fr 1fr; } }
+
+.xsum { margin: var(--space-sm) 0; } .xchk, .xpills { display: flex; flex-wrap: wrap; gap: var(--space-2xs); }
+.dlist .lnk { font-size: var(--text-sm); padding: var(--space-3xs) var(--space-xs); }
+.dlist .cob { display: inline-flex; gap: 6px; align-items: center; font-size: var(--text-sm); }

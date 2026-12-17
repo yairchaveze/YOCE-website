@@ -45,6 +45,7 @@
 <button type="button" class="tile" data-mod="asesorias" hidden><span class="t-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h9l5 5v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><path d="M14 3v5h5M8 13h8M8 17h5"/></svg></span><span class="t-tx"><span class="t-name">Asesorías</span><span class="t-desc">Protocolos de referencia y guía para nuevas implementaciones</span></span><span class="t-state" data-state="asesorias">Biblioteca</span></button>
 <button type="button" class="tile" data-mod="cultivo" hidden><span class="t-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3v6L4 18a2 2 0 0 0 2 3h12a2 2 0 0 0 2-3l-5-9V3"/><path d="M8 3h8M7 15h10"/></svg></span><span class="t-tx"><span class="t-name">Cultivo celular</span><span class="t-desc">Seguimiento de cultivos y bancos celulares</span></span><span class="t-state" data-state="cultivo">En construcción</span></button>
 <button type="button" class="tile" data-mod="qc" hidden><span class="t-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></span><span class="t-tx"><span class="t-name">QC CAR-T y terapia celular</span><span class="t-desc">Control de calidad y liberación de lotes</span></span><span class="t-state" data-state="qc">Documentos</span></button>
+<button type="button" class="tile" data-mod="expediente" hidden><span class="t-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="2.2"/><path d="M8.5 17.5a3.5 3.5 0 0 1 7 0"/></svg></span><span class="t-tx"><span class="t-name">Expediente</span><span class="t-desc">Datos generales, CV, título, cédula, constancias y artículos</span></span><span class="t-state" data-state="expediente">Personal</span></button>
 <button type="button" class="tile" data-mod="usuarios" hidden><span class="t-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M17 11h5M19.5 8.5v5"/></svg></span><span class="t-tx"><span class="t-name">Administrar portal</span><span class="t-desc">Usuarios, contraseñas y qué puede ver cada quien</span></span><span class="t-state ok" data-state="usuarios">Admin</span></button>
       </div>
     </section>
@@ -204,6 +205,48 @@
       </div>
     </section>
 
+<section class="mod" id="m-expediente" hidden>
+      <div class="m-top"><button type="button" class="back" data-home>Portal</button><h2 id="xTitle">Mi expediente</h2></div>
+      <div class="toolbar" id="xWho" hidden><label class="f-inline">Persona <select id="xPerson"></select></label></div>
+      <div id="xSum" class="xsum"></div>
+      <details class="inbox" open><summary>Datos generales</summary>
+        <form class="nf" id="xPerfil" novalidate>
+          <fieldset><legend>Datos generales</legend>
+            <label class="wide">Nombre completo<input name="nombre" autocomplete="off"></label>
+            <label>Puesto o área<input name="puesto" autocomplete="off"></label>
+            <label>Correo<input name="correo" type="email" autocomplete="off"></label>
+            <label>Teléfono<input name="telefono" type="tel" autocomplete="off"></label>
+            <label>Fecha de ingreso<input name="ingreso" type="date"></label>
+            <label>CURP<input name="curp" maxlength="18" autocapitalize="characters"></label>
+            <label>RFC<input name="rfc" maxlength="13" autocapitalize="characters"></label>
+            <label>Contacto de emergencia<input name="emergenciaNombre" autocomplete="off"></label>
+            <label>Teléfono de emergencia<input name="emergenciaTel" type="tel" autocomplete="off"></label>
+          </fieldset>
+          <div class="nf-act"><button class="btn" type="submit">Guardar datos</button><span class="msg" id="xPMsg" role="status" aria-live="polite"></span></div>
+        </form>
+      </details>
+      <div class="toolbar">
+        <button type="button" class="btn" id="xNew">Agregar documento</button>
+        <label class="f-inline">Ver <select id="xFilt"></select></label>
+        <span class="msg" id="xMsg" role="status" aria-live="polite"></span>
+      </div>
+      <form class="nf dform" id="xForm" hidden novalidate>
+        <input type="hidden" name="id">
+        <fieldset><legend id="xLeg">Nuevo documento</legend>
+          <label>Tipo<select name="categoria" id="xCat"></select></label>
+          <label class="wide">Nombre<input name="titulo" placeholder="INE Yair, Título de QFB, Constancia de curso…" required maxlength="120"></label>
+          <label>Institución o emisor <small>opcional</small><input name="institucion" maxlength="120"></label>
+          <label>Fecha <small>expedición o publicación</small><input name="fecha" type="date"></label>
+          <label>Vigente hasta <small>opcional</small><input name="vigencia" type="date"></label>
+          <label class="wide">Enlace o DOI <small>opcional, para artículos</small><input name="enlace" maxlength="300" placeholder="https://doi.org/10…"></label>
+          <label class="full">Notas <small>opcional</small><textarea name="notas" rows="2" maxlength="500"></textarea></label>
+          <label class="wide">Archivo <small id="xFileHint"></small><input name="file" type="file" accept="application/pdf,image/*"></label>
+        </fieldset>
+        <div class="nf-act"><button class="btn" type="submit">Guardar</button><button class="btn btn--quiet" type="button" id="xCancel">Cancelar</button></div>
+      </form>
+      <ul class="dlist" id="xList"></ul>
+      <p class="empty" id="xEmpty" hidden>Aún no hay documentos. Empieza con tu currículum, identificación, título y cédula.</p>
+    </section>
 <section class="mod" id="m-administracion" hidden>
       <div class="m-top"><button type="button" class="back" data-home>Portal</button><h2>Administración</h2></div>
       <div class="tabs" role="tablist" aria-label="Administración">
@@ -350,11 +393,12 @@
           <section aria-labelledby="t-docs">
             <div class="toolbar"><h3 id="t-docs">Documentos guardados</h3><button type="button" class="btn btn--quiet" id="dNew">Subir documento</button><span class="msg" id="dMsg" role="status" aria-live="polite"></span></div>
             <form class="nf dform" id="dForm" hidden novalidate>
-              <fieldset><legend>Nuevo documento</legend>
+              <fieldset><legend id="dLeg">Nuevo documento</legend>
+                <input type="hidden" name="id">
                 <label class="wide">Nombre<input name="titulo" placeholder="Constancia de situación fiscal" required></label>
                 <label>Tipo<select name="categoria"><option>Fiscal</option><option>Legal</option><option>Identificación</option><option>Bancario</option><option>Contratos</option><option>Otro</option></select></label>
                 <label>Vigente hasta <small>opcional</small><input name="vigencia" type="date"></label>
-                <label class="wide">Archivo (PDF o foto, máx. 6 MB)<input name="file" type="file" accept="application/pdf,image/*" required></label>
+                <label class="wide">Archivo (PDF o foto, máx. 6 MB) <small id="dFileHint"></small><input name="file" type="file" accept="application/pdf,image/*"></label>
               </fieldset>
               <div class="nf-act"><button class="btn" type="submit">Guardar</button><button class="btn btn--quiet" type="button" id="dCancel">Cancelar</button></div>
             </form>
@@ -402,7 +446,7 @@
           <label class="wide">Nombre completo<input name="name" autocomplete="off" required></label>
           <label>Puesto<input name="role" placeholder="Recepción, químico..." autocomplete="off"></label>
           <label class="wide">Contraseña <small id="uPwHint">mínimo 8 caracteres</small><input name="password" type="text" autocomplete="new-password" spellcheck="false"></label>
-          <div class="full"><p class="f-lbl">Qué puede ver</p><div class="mod-grid"><label class="est"><input type="checkbox" name="mod" value="calidad"><span><b>Calidad</b></span></label><label class="est"><input type="checkbox" name="mod" value="laboratorio"><span><b>Laboratorio</b></span></label><label class="est"><input type="checkbox" name="mod" value="yoce"><span><b>Predictor YOCE</b></span></label><label class="est"><input type="checkbox" name="mod" value="administracion"><span><b>Administración</b></span></label><label class="est"><input type="checkbox" name="mod" value="asesorias"><span><b>Asesorías</b></span></label><label class="est"><input type="checkbox" name="mod" value="cultivo"><span><b>Cultivo celular</b></span></label><label class="est"><input type="checkbox" name="mod" value="qc"><span><b>QC CAR-T y terapia celular</b></span></label><label class="est"><input type="checkbox" name="mod" value="cart"><span><b>CAR-T vector</b></span></label></div></div>
+          <div class="full"><p class="f-lbl">Qué puede ver</p><div class="mod-grid"><label class="est"><input type="checkbox" name="mod" value="calidad"><span><b>Calidad</b></span></label><label class="est"><input type="checkbox" name="mod" value="laboratorio"><span><b>Laboratorio</b></span></label><label class="est"><input type="checkbox" name="mod" value="yoce"><span><b>Predictor YOCE</b></span></label><label class="est"><input type="checkbox" name="mod" value="administracion"><span><b>Administración</b></span></label><label class="est"><input type="checkbox" name="mod" value="asesorias"><span><b>Asesorías</b></span></label><label class="est"><input type="checkbox" name="mod" value="cultivo"><span><b>Cultivo celular</b></span></label><label class="est"><input type="checkbox" name="mod" value="qc"><span><b>QC CAR-T y terapia celular</b></span></label><label class="est"><input type="checkbox" name="mod" value="cart"><span><b>CAR-T vector</b></span></label><label class="est"><input type="checkbox" name="mod" value="expediente"><span><b>Expediente</b></span></label></div></div>
           <label id="uLabRole" hidden>Rol en el laboratorio<select name="labRole"><option value="recepcion">Recepción</option><option value="quimico">Químico analista</option><option value="responsable">Responsable sanitario</option></select></label>
           <label class="chk"><input type="checkbox" name="admin"> Administrador del portal <small>(puede crear usuarios y dar accesos)</small></label>
           <label class="chk"><input type="checkbox" name="active" checked> Activo</label>
@@ -547,8 +591,9 @@
 <script src="js/qrcode.js?v=1" defer></script>
 <script src="js/lab-report.js?v=4" defer></script>
 <script src="js/portal.js?v=20261204b" defer></script>
-<script src="js/admin.js?v=20261217a" defer></script>
+<script src="js/admin.js?v=20261217b" defer></script>
 <script src="js/pedidos.js?v=20261217a" defer></script>
+<script src="js/expediente.js?v=20261217a" defer></script>
 <script src="js/portal-lab.js?v=2" defer></script>
 <script src="js/portal-users.js?v=2" defer></script>
 <script src="js/asesorias.js?v=20261130b" defer></script>

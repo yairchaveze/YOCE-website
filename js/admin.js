@@ -396,7 +396,7 @@
     var today = localIso().slice(0, 10);
     $('dList').innerHTML = docs.slice().sort(function (a, b) { return (b.fecha || '').localeCompare(a.fecha || ''); }).map(function (d) {
       var venc = d.vigencia ? (d.vigencia < today ? '<span class="pill warn">Vencido ' + esc(dmy(d.vigencia)) + '</span>' : '<span class="pill ok">Vigente hasta ' + esc(dmy(d.vigencia)) + '</span>') : '';
-      return '<li><div><b>' + esc(d.titulo) + '</b><small>' + esc(d.categoria) + ' · subido ' + esc(dmy(d.fecha)) + '</small>' + venc + '</div><div class="acts"><button type="button" data-dview="' + esc(d.id) + '">Ver</button><button type="button" data-ddl="' + esc(d.id) + '">Descargar</button><button type="button" data-ddel="' + esc(d.id) + '">Eliminar</button></div></li>';
+      return '<li><div><b>' + esc(d.titulo) + '</b><small>' + esc(d.categoria) + ' · subido ' + esc(dmy(d.fecha)) + '</small>' + venc + '</div><div class="acts"><button type="button" data-dview="' + esc(d.id) + '">Ver</button><button type="button" data-ddl="' + esc(d.id) + '">Descargar</button><button type="button" data-ded="' + esc(d.id) + '">Editar</button><button type="button" data-ddel="' + esc(d.id) + '">Eliminar</button></div></li>';
     }).join('');
   }
   function fileBlob(r) { var bin = atob(r.data), arr = new Uint8Array(bin.length); for (var i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i); return new Blob([arr], { type: r.type }); }
@@ -410,13 +410,17 @@
         var blob = fileBlob(r.body);
         if (win) win.location.href = URL.createObjectURL(blob); else download(r.body.name, blob);
       }).catch(function () { b.textContent = old; if (win) win.close(); });
+    } else if (b.dataset.ded) {
+      var dd = docs.find(function (x) { return x.id === b.dataset.ded; }); if (!dd) return;
+      df.reset(); df.id.value = dd.id; df.titulo.value = dd.titulo; df.categoria.value = dd.categoria; df.vigencia.value = dd.vigencia || '';
+      $('dLeg').textContent = 'Editar documento'; $('dFileHint').textContent = 'Déjalo vacío para conservar el archivo actual.'; df.hidden = false; df.titulo.focus();
     } else if (b.dataset.ddel) {
       if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = '¿Seguro?'; b.classList.add('warn'); return; }
       call('/adm/doc/delete', { id: b.dataset.ddel }).then(function () { docs = docs.filter(function (x) { return x.id !== b.dataset.ddel; }); renderDocs(); });
     }
   });
   var df = $('dForm');
-  $('dNew').addEventListener('click', function () { df.reset(); df.hidden = false; df.titulo.focus(); });
+  $('dNew').addEventListener('click', function () { df.reset(); df.id.value = ''; $('dLeg').textContent = 'Nuevo documento'; $('dFileHint').textContent = ''; df.hidden = false; df.titulo.focus(); });
   $('dCancel').addEventListener('click', function () { df.hidden = true; });
   df.file.addEventListener('change', function () {
     var f = df.file.files[0]; if (f && !df.titulo.value) df.titulo.value = /constancia|csf|cif/i.test(f.name) ? 'Constancia de situación fiscal' : f.name.replace(/\.[^.]+$/, '');
@@ -425,15 +429,19 @@
   df.addEventListener('submit', function (e) {
     e.preventDefault();
     var f = df.file.files[0], msg = $('dMsg');
-    if (!df.titulo.value.trim() || !f) { msg.textContent = 'Pon un nombre y elige el archivo.'; return; }
-    if (f.type === 'application/pdf' && f.size > 6 * 1024 * 1024) { msg.textContent = 'El archivo pesa más de 6 MB.'; return; }
-    msg.textContent = 'Subiendo...';
-    (f.type === 'application/pdf' ? new Promise(function (res, rej) { var rd = new FileReader(); rd.onload = function () { res({ name: f.name, type: f.type, data: rd.result.split(',')[1] }); }; rd.onerror = rej; rd.readAsDataURL(f); }) : shrink(f))
+    var editId = df.id.value;
+    if (!df.titulo.value.trim() || (!f && !editId)) { msg.textContent = 'Pon un nombre y elige el archivo.'; return; }
+    if (f && f.type === 'application/pdf' && f.size > 6 * 1024 * 1024) { msg.textContent = 'El archivo pesa más de 6 MB.'; return; }
+    msg.textContent = editId && !f ? 'Guardando...' : 'Subiendo...';
+    (!f ? Promise.resolve(null) : f.type === 'application/pdf' ? new Promise(function (res, rej) { var rd = new FileReader(); rd.onload = function () { res({ name: f.name, type: f.type, data: rd.result.split(',')[1] }); }; rd.onerror = rej; rd.readAsDataURL(f); }) : shrink(f))
       .then(function (file) {
-        return call('/adm/doc/save', { item: { titulo: df.titulo.value.trim(), categoria: df.categoria.value, vigencia: df.vigencia.value, fecha: localIso().slice(0, 10) }, file: file });
+        var item = { titulo: df.titulo.value.trim(), categoria: df.categoria.value, vigencia: df.vigencia.value };
+        if (editId) item.id = editId; else item.fecha = localIso().slice(0, 10);
+        return call('/adm/doc/save', { item: item, file: file });
       }).then(function (r) {
         if (r.status !== 200) throw new Error();
-        docs.push(r.body.item); renderDocs(); df.hidden = true; msg.textContent = 'Documento guardado.';
+        var di = docs.findIndex(function (x) { return x.id === r.body.item.id; }); if (di >= 0) docs[di] = r.body.item; else docs.push(r.body.item);
+        renderDocs(); df.hidden = true; msg.textContent = 'Documento guardado.';
       }).catch(function () { msg.textContent = 'No se pudo subir. Revisa el tamaño del archivo.'; });
   });
 
