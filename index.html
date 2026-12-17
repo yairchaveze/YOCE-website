@@ -140,7 +140,7 @@
 </script>
 <link rel="preload" href="fonts/bricolage-grotesque-latin-300-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/hanken-grotesk-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/home.css?v=20261127">
+<link rel="stylesheet" href="css/home.css?v=20261217">
 <script>document.documentElement.classList.add('js');</script>
 </head>
 <body>
@@ -204,11 +204,11 @@
   <div class="hero">
     <div class="container">
       <div class="hero-text">
-        <h1 class="h1-long" data-en="Advanced cell therapies, <em>artificial intelligence applied to health, and innovation and development.</em>">Terapias celulares avanzadas, <em>inteligencia artificial aplicada a la salud, e innovación y desarrollo.</em></h1>
-        <p class="answer lead" data-en="Scientific advice for hospitals, research groups and investors, from protocol design to batch release.">Asesoría científica para hospitales, grupos de investigación e inversionistas, del diseño del protocolo a la liberación del lote.</p>
+        <h1 data-en="Clinical-grade cell therapy, <em>from protocol to batch release.</em>">Terapia celular de grado clínico, <em>del protocolo a la liberación del lote.</em></h1>
+        <p class="answer lead" data-en="Scientific advice and tools for hospitals, research groups and investors: cGMP manufacturing of advanced therapies, quality control and clinical artificial intelligence.">Asesoría científica y herramientas para hospitales, grupos de investigación e inversionistas: manufactura de terapias avanzadas bajo cGMP, control de calidad e inteligencia artificial aplicada a la clínica.</p>
         <div class="ctas">
           <a class="btn" href="#contacto" data-en="Book a consultation">Agendar consultoría</a>
-          <a class="btn btn--quiet" href="#pipeline" data-en="View pipeline">Ver pipeline</a>
+          <a class="btn btn--quiet" href="#herramientas" data-en="Explore the tools">Ver herramientas</a>
         </div>
       </div>
       <figure class="reel" aria-label="Animación de marca de YoCellTherapy">
@@ -302,7 +302,8 @@
   <section id="herramientas" class="tools-sec">
     <div class="container grid12">
       <div class="sec-head split-head">
-        <h2 data-en="Open clinical tools">Herramientas clínicas abiertas</h2>
+        <h2 data-en="The platform">La plataforma</h2>
+        <p class="intro" data-en="Clinical tools built in our own unit and used there every day. The calculators are open to anyone; the part that keeps your center's data needs an account.">Herramientas clínicas construidas en nuestra propia unidad y usadas ahí todos los días. Las calculadoras están abiertas para quien las necesite; la parte que guarda los datos de tu centro requiere una cuenta.</p>
       </div>
       <div class="tool">
         <div class="txt">
@@ -313,6 +314,7 @@
         </div>
         <figure class="viz"><canvas data-scene="centrifuge" aria-hidden="true"></canvas><figcaption class="viz-cap" data-en="Density separation in apheresis">Separación por densidad en aféresis</figcaption></figure>
       </div>
+      <h3 class="tier" data-en="Open, no account needed">Abiertas, sin cuenta</h3>
       <ul class="tools">
         <li><a href="hppc-cryopreservation-calculator.html"><span class="k" data-en="Cryopreservation">Criopreservación</span><h3 data-en="HPC Cryopreservation">Criopreservación CPH</h3><p data-en="WBC and CD34+ calculation with fractionation recommendations for hematopoietic progenitor cells.">Cálculo de WBC y CD34+ con recomendaciones de fraccionamiento para células progenitoras hematopoyéticas.</p></a></li>
         <li><a href="fraccionamiento-cd34-calculator.html"><span class="k" data-en="Processing">Procesamiento</span><h3 data-en="CD34+ Fractionation">Fraccionamiento CD34+</h3><p data-en="Splitting of CD34+ units with albumin distribution.">Fraccionamiento de unidades de CD34+ con distribución de albúmina.</p></a></li>
@@ -322,6 +324,15 @@
         <li><a href="predictor.html"><span class="k" data-en="Machine learning, access code">Machine learning, con código</span><h3 data-en="Blood Volume Predictor">Predictor de Volemia</h3><p data-en="Predictive model of blood volume to process in HPC apheresis.">Modelo predictivo del volumen sanguíneo a procesar en aféresis de CPH.</p></a></li>
         <li><a href="propagacion-celular.html"><span class="k" data-en="Cell culture">Cultivo celular</span><h3 data-en="Cell Propagation">Propagación Celular</h3><p data-en="From cell count to cell bank: seeding volume, expansion projection, culture and freezing media for Raji (ATCC CCL-86).">Del conteo al banco celular: volumen de siembra, proyección de expansión, medio de cultivo y de congelación para Raji (ATCC CCL-86).</p></a></li>
       </ul>
+      <h3 class="tier tier--sub" data-en="With an account">Con cuenta</h3>
+      <p class="tier-note" data-en="An open calculator gives you a number. The platform tells you how your center is doing, because your cases stay in it.">Una calculadora abierta te da un número. La plataforma te dice cómo va tu centro, porque tus casos se quedan en ella.</p>
+      <ul class="tools tools--sub">
+        <li><span class="k" data-en="Predictor">Predictor</span><h3 data-en="Your cases, your model">Tus casos, tu modelo</h3><p data-en="Register each procedure with its real result and the predictor retrains with your center's data, not someone else's.">Registra cada procedimiento con su resultado real y el predictor se reentrena con los datos de tu centro, no con los de otro.</p></li>
+        <li><span class="k" data-en="Collection efficiency">Eficiencia de colecta</span><h3 data-en="Your own percentiles">Tus propios percentiles</h3><p data-en="Compare each collection against your center's own distribution instead of a reference one.">Compara cada colecta contra la distribución de tu propio centro en lugar de una de referencia.</p></li>
+        <li><span class="k">CAR-T</span><h3 data-en="Batch manufacturing records">Hojas de manufactura por lote</h3><p data-en="Stage-by-stage record with initials, signatures and audit trail; printable for the batch file.">Registro etapa por etapa con iniciales, firmas y trazabilidad; imprimible para el expediente del lote.</p></li>
+        <li><span class="k" data-en="Quality">Calidad</span><h3 data-en="Your formats and documents">Tus formatos y documentos</h3><p data-en="Checklists, procedures and reference guides for your unit, in one place.">Listas de verificación, procedimientos y guías de referencia de tu unidad, en un solo lugar.</p></li>
+      </ul>
+      <div class="tier-cta"><a class="btn" href="#contacto" data-en="Request access">Solicitar acceso</a></div>
     </div>
   </section>
 
