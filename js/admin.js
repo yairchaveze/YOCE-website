@@ -16,6 +16,7 @@
   function call(p, b) {
     return window.YCT.call(p, b).then(function (r) { if (r.status === 401) { window.YCT.expired(); throw new Error('sesion'); } return r; });
   }
+  window.YCT_ADM = { gastos: function () { return gastos; } };
   function load() {
     return Promise.all([call('/adm/fact/list'), call('/adm/gasto/list'), call('/adm/doc/list'), call('/adm/config')]).then(function (rs) {
       facturas = rs[0].body.items || []; gastos = rs[1].body.items || []; docs = rs[2].body.items || []; emisor = rs[3].body.emisor || {};
@@ -25,10 +26,11 @@
   document.addEventListener('yct:open', function (e) { if (e.detail === 'administracion' && !loaded) load().catch(function () {}); });
 
   // Pestañas
-  var tabs = ['fact', 'new', 'gas', 'sum', 'doc'];
+  var tabs = ['fact', 'new', 'ped', 'gas', 'sum', 'doc'];
   tabs.forEach(function (t) {
     $('tb-' + t).addEventListener('click', function () {
       tabs.forEach(function (o) { $('tb-' + o).setAttribute('aria-selected', o === t); $('p-' + o).hidden = o !== t; });
+      if (t === 'ped') document.dispatchEvent(new CustomEvent('yct:ped'));
     });
   });
 
