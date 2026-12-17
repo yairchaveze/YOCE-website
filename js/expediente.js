@@ -8,27 +8,38 @@
   var items = [], target = '', cats = [], basicos = [], isAdmin = false, loaded = false, who = {};
   function call(p, b) { b = b || {}; if (target && isAdmin) b.user = target; return window.YCT.call(p, b).then(function (r) { if (r.status === 401) { window.YCT.expired(); throw new Error('sesion'); } return r; }); }
 
+  var FOLDER = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>';
+  var people = [];
+  // Administradores: primero ven una carpeta por persona; al abrirla, sus documentos. El resto ve directo su carpeta.
   function open() {
-    var msg = $('xMsg'); msg.textContent = '';
+    $('xMsg').textContent = '';
     window.YCT.call('/exp/people', {}).then(function (r) {
       isAdmin = r.status === 200;
-      $('xWho').hidden = !isAdmin;
-      if (isAdmin) {
-        var cur = $('xPerson').value || '';
-        $('xPerson').innerHTML = r.body.people.map(function (p) {
-          return '<option value="' + esc(p.user) + '">' + esc(p.name) + (p.role ? ' · ' + esc(p.role) : '') + ' — ' + p.total + ' doc.' + (p.faltan.length ? ', faltan: ' + esc(p.faltan.join(', ')) : ', básicos completos') + (p.sinRevisar ? ' · ' + p.sinRevisar + ' por revisar' : '') + '</option>';
-        }).join('');
-        if (cur) $('xPerson').value = cur;
-        target = $('xPerson').value;
-      } else target = '';
-      return loadOne();
+      if (isAdmin) { people = r.body.people || []; showPeople(); }
+      else { target = ''; showOne(); return loadOne(); }
     }).catch(function () {});
   }
+  function showPeople() {
+    target = ''; $('xForm').hidden = true;
+    $('xTitle').textContent = 'Expedientes del personal';
+    $('xPeople').hidden = false; $('xOne').hidden = true;
+    var list = people.slice().sort(function (a, b) { return String(a.name).localeCompare(String(b.name), 'es'); });
+    $('xFolders').innerHTML = list.map(function (p) {
+      var pills = (p.faltan.length ? '<span class="pill warn">' + (p.faltan.length === 1 ? 'Falta 1 básico' : 'Faltan ' + p.faltan.length + ' básicos') + '</span>' : '<span class="pill ok">Básicos completos</span>') + (p.sinRevisar ? '<span class="pill">' + p.sinRevisar + ' por revisar</span>' : '');
+      return '<button type="button" class="xfolder" data-user="' + esc(p.user) + '">' + FOLDER + '<b>' + esc(p.name) + (p.role ? ' – ' + esc(p.role) : '') + '</b><small>' + p.total + (p.total === 1 ? ' documento' : ' documentos') + '</small><span class="xpills">' + pills + '</span></button>';
+    }).join('') || '<p class="empty">Aún no hay personal registrado.</p>';
+  }
+  function showOne() { $('xPeople').hidden = true; $('xOne').hidden = false; $('xWho').hidden = !isAdmin; }
+  $('xFolders').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-user]'); if (!b) return;
+    target = b.dataset.user; showOne(); loadOne();
+  });
+  $('xBackPeople').addEventListener('click', function () { open(); });
   function loadOne() {
     return call('/exp/get').then(function (r) {
       if (r.status !== 200) { $('xMsg').textContent = 'No se pudo abrir el expediente.'; return; }
       var b = r.body; items = b.items || []; cats = b.cats; basicos = b.basicos; who = b;
-      $('xTitle').textContent = isAdmin && target ? 'Expediente de ' + b.name : 'Mi expediente';
+      $('xTitle').textContent = isAdmin && target ? b.name + (b.role ? ' – ' + b.role : '') : 'Mi expediente';
       var f = $('xPerfil'); Object.keys(b.perfil || {}).forEach(function (k) { if (f[k]) f[k].value = b.perfil[k]; });
       if (!Object.keys(b.perfil || {}).length) { f.reset(); if (f.nombre) f.nombre.value = b.name || ''; if (f.puesto) f.puesto.value = b.role || ''; }
       var opts = cats.map(function (c) { return '<option>' + esc(c) + '</option>'; }).join('');
@@ -37,27 +48,32 @@
     });
   }
   document.addEventListener('yct:open', function (e) { if (e.detail === 'expediente') open(); });
-  $('xPerson').addEventListener('change', function () { target = $('xPerson').value; $('xForm').hidden = true; loadOne(); });
 
   function enlaceHref(e) { e = (e || '').trim(); if (/^https?:\/\//i.test(e)) return e; if (/^10\.\d{4,}\//.test(e)) return 'https://doi.org/' + e; return ''; }
   function render() {
     var have = {}; items.forEach(function (d) { have[d.categoria] = 1; });
     $('xSum').innerHTML = '<p class="f-lbl">Documentos básicos</p><div class="xchk">' + basicos.map(function (c) { return '<span class="pill ' + (have[c] ? 'ok' : 'warn') + '">' + (have[c] ? '✓ ' : 'Falta: ') + esc(c) + '</span>'; }).join('') + '</div>';
     var filt = $('xFilt').value, t = today();
-    var rows = items.filter(function (d) { return !filt || d.categoria === filt; }).sort(function (a, b) { return cats.indexOf(a.categoria) - cats.indexOf(b.categoria) || (b.fecha || '').localeCompare(a.fecha || ''); });
+    var rows = items.filter(function (d) { return !filt || d.categoria === filt; });
     $('xEmpty').hidden = rows.length > 0;
-    $('xList').innerHTML = rows.map(function (d) {
+    // Una subcarpeta por tipo de documento, en el orden del catálogo.
+    $('xList').innerHTML = cats.map(function (c) {
+      var g = rows.filter(function (d) { return d.categoria === c; }).sort(function (a, b) { return (b.fecha || '').localeCompare(a.fecha || ''); });
+      if (!g.length) return '';
+      return '<details class="xcat" open><summary>' + esc(c) + ' <span class="pill">' + g.length + '</span></summary><ul class="dlist">' + g.map(function (d) { return row(d, t); }).join('') + '</ul></details>';
+    }).join('');
+  }
+  function row(d, t) {
       var venc = d.vigencia ? (d.vigencia < t ? '<span class="pill warn">Vencido ' + esc(dmy(d.vigencia)) + '</span>' : '<span class="pill ok">Vigente hasta ' + esc(dmy(d.vigencia)) + '</span>') : '';
       var rev = d.revisado ? '<span class="pill ok">Revisado</span>' : '<span class="pill">Pendiente de revisión</span>';
       var href = enlaceHref(d.enlace);
-      var sub = [d.categoria, d.institucion, d.fecha ? dmy(d.fecha) : ''].filter(Boolean).map(esc).join(' · ');
-      return '<li><div><b>' + esc(d.titulo) + '</b><small>' + sub + '</small>' + (d.notas ? '<small>' + esc(d.notas) + '</small>' : '') + '<span class="xpills">' + venc + rev + '</span></div><div class="acts">' +
+      var sub = [d.institucion, d.fecha ? dmy(d.fecha) : ''].filter(Boolean).map(esc).join(' · ');
+      return '<li><div><b>' + esc(d.titulo) + '</b>' + (sub ? '<small>' + sub + '</small>' : '') + (d.notas ? '<small>' + esc(d.notas) + '</small>' : '') + '<span class="xpills">' + venc + rev + '</span></div><div class="acts">' +
         (d.archivo ? '<button type="button" data-v="' + esc(d.id) + '">Ver</button><button type="button" data-dl="' + esc(d.id) + '">Descargar</button>' : '') +
         (href ? '<a class="lnk" href="' + esc(href) + '" target="_blank" rel="noopener noreferrer">Enlace</a>' : '') +
         '<button type="button" data-ed="' + esc(d.id) + '">Editar</button>' +
         (isAdmin ? '<label class="cob"><input type="checkbox" data-rv="' + esc(d.id) + '"' + (d.revisado ? ' checked' : '') + '> Revisado</label>' : '') +
         '<button type="button" data-del="' + esc(d.id) + '">Eliminar</button></div></li>';
-    }).join('');
   }
   $('xFilt').addEventListener('change', render);
 
@@ -88,7 +104,7 @@
         b.textContent = old; if (r.status !== 200) { if (win) win.close(); return; }
         var blob = fileBlob(r.body);
         if (win) win.location.href = URL.createObjectURL(blob);
-        else { var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = r.body.name; document.body.appendChild(a); a.click(); a.remove(); }
+        else { var a = document.createElement('a'); a.href = URL.createObjectURL(blob); var ext = (r.body.name.match(/\.[a-z0-9]+$/i) || [''])[0], dd = find(id) || {}; a.download = ((who.name || '') + ' - ' + (dd.titulo || r.body.name.replace(/\.[^.]+$/, ''))).replace(/[\\/:*?"<>|]+/g, ' ').trim() + ext; document.body.appendChild(a); a.click(); a.remove(); }
       }).catch(function () { b.textContent = old; if (win) win.close(); });
     } else if (b.dataset.ed) {
       var d = find(b.dataset.ed), f = $('xForm'); f.reset();
