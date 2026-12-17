@@ -247,6 +247,17 @@
     }).join('');
   }
   $('gMonth').addEventListener('change', renderGas);
+  function loadInbox() {
+    call('/adm/inbox/list').then(function (r) {
+      if (r.status !== 200) return;
+      $('gInboxNote').hidden = false;
+      if (!r.body.configurado) $('gInboxNote').textContent = 'El correo de facturas aún no está activado: falta configurar el remitente autorizado y el enrutamiento de correo en Cloudflare.';
+      $('gInboxList').innerHTML = (r.body.items || []).slice(0, 15).map(function (e) {
+        return '<li><b>' + esc((e.fecha || '').slice(0, 16).replace('T', ' ')) + ' UTC</b> · ' + esc(e.asunto || '(sin asunto)') + '<br><small>' + (e.resultados || []).map(esc).join('<br>') + '</small></li>';
+      }).join('') || '<li><small>Todavía no ha llegado ningún correo.</small></li>';
+    });
+  }
+  $('gInbox').addEventListener('toggle', function () { if ($('gInbox').open) loadInbox(); });
   $('gSat').addEventListener('click', function () { var m = $('gMonth').value; verifyMany('gasto', gastos.filter(function (g) { return gMonthOf(g) === m; }), $('gMsg'), renderGas); });
   $('gDup').addEventListener('click', function () {
     var gr = dupGroups(gastos);

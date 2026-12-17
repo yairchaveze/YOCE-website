@@ -278,6 +278,10 @@
           <button type="button" class="btn btn--quiet" id="gCsv">Exportar año para el contador</button>
           <span class="msg" id="gMsg" role="status" aria-live="polite"></span>
         </div>
+        <details class="inbox" id="gInbox"><summary>Correo de facturas</summary>
+          <p class="note" id="gInboxNote">Reenvía a la dirección de facturas el correo con el XML adjunto: se registra solo, se verifica con el SAT y no se duplica. Si llega solo el PDF o una foto, queda en Gastos como pendiente de capturar.</p>
+          <ul class="inbox-l" id="gInboxList"></ul>
+        </details>
         <form class="nf gform" id="gForm" hidden novalidate>
           <fieldset><legend>Datos del gasto <small id="gFileName"></small></legend>
             <label>Fecha<input name="fecha" type="date" required></label>
