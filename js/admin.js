@@ -33,6 +33,65 @@
   });
 
   // Lista
+  // --- Verificación con el SAT y duplicados ---
+  function satPill(x) {
+    if (!x.uuid) return '';
+    var e = x.satEstado, when = x.satFecha ? ' title="Verificado ' + esc(x.satFecha.slice(0, 16).replace('T', ' ')) + ' UTC"' : '';
+    if (!e) return ' <span class="pill">SAT sin verificar</span>';
+    if (e === 'Vigente') return ' <span class="pill ok"' + when + '>SAT vigente</span>';
+    if (e === 'Cancelado') return ' <span class="pill bad"' + when + '>SAT cancelado</span>';
+    return ' <span class="pill warn"' + when + '>SAT ' + esc(e.toLowerCase()) + '</span>';
+  }
+  function verifyOne(col, id) {
+    return call('/adm/sat/verify', { col: col, id: id }).then(function (r) {
+      if (r.status !== 200) return { ok: false, why: r.body && r.body.error };
+      var list = col === 'fact' ? facturas : gastos, i = list.findIndex(function (x) { return x.id === id; });
+      if (i >= 0) list[i] = r.body.item;
+      return { ok: true, item: r.body.item };
+    }).catch(function () { return { ok: false, why: 'red' }; });
+  }
+  function verifyMany(col, rows, msg, after) {
+    var todo = rows.filter(function (x) { return x.uuid; }), n = 0, bad = [], fail = 0;
+    if (!todo.length) { msg.textContent = 'No hay comprobantes con folio fiscal (UUID) para verificar.'; return; }
+    var step = function () {
+      if (!todo.length) {
+        msg.textContent = (n ? n + ' verificado(s) con el SAT. ' : '') + (bad.length ? 'Atención: ' + bad.join(', ') + '. ' : '') + (fail ? fail + ' no se pudieron consultar (el SAT no respondió; intenta más tarde).' : '');
+        after(); return;
+      }
+      var x = todo.shift(); msg.textContent = 'Consultando al SAT… faltan ' + (todo.length + 1);
+      verifyOne(col, x.id).then(function (r) {
+        if (!r.ok) fail++; else { n++; if (r.item.satEstado !== 'Vigente') bad.push((r.item.folio || r.item.uuid.slice(0, 8)) + ' (' + r.item.satEstado.toLowerCase() + ')'); }
+        step();
+      });
+    };
+    step();
+  }
+  var norm = function (t) { return String(t || '').toLowerCase().replace(/[^a-z0-9]/g, ''); };
+  // Duplicado exacto: mismo UUID. Probable: mismo emisor con mismo folio, o mismo emisor, fecha y total.
+  function softDup(list, f, selfId) {
+    return list.find(function (x) {
+      if (x.id === selfId || (x.uuid && f.uuid && x.uuid === f.uuid)) return false;
+      var emi = f.emisorRfc ? x.emisorRfc === f.emisorRfc : (f.emisorNombre && norm(x.emisorNombre) === norm(f.emisorNombre));
+      if (!emi) return false;
+      var sameTotal = Math.abs((+x.total || 0) - (+f.total || 0)) < 0.01;
+      var sameFolio = f.folio && x.folio && norm((x.serie || '') + x.folio) === norm((f.serie || '') + f.folio);
+      return sameFolio || (sameTotal && (x.fecha || '').slice(0, 10) === (f.fecha || '').slice(0, 10));
+    });
+  }
+  function dupGroups(list) {
+    var seen = {}, out = [];
+    list.forEach(function (x) {
+      var keys = [];
+      if (x.emisorRfc || x.emisorNombre) {
+        var e = x.emisorRfc || norm(x.emisorNombre);
+        keys.push('t|' + e + '|' + (x.fecha || '').slice(0, 10) + '|' + (+x.total || 0).toFixed(2));
+        if (x.folio) keys.push('f|' + e + '|' + norm((x.serie || '') + x.folio));
+      }
+      keys.forEach(function (k) { (seen[k] = seen[k] || []).push(x); });
+    });
+    Object.keys(seen).forEach(function (k) { if (seen[k].length > 1) out.push(seen[k]); });
+    return out;
+  }
   function monthOf(f) { return (f.fecha || '').slice(0, 7); }
   function renderList() {
     var m = $('fMonth').value;
@@ -40,13 +99,17 @@
     $('fEmpty').hidden = rows.length > 0;
     $('fRows').innerHTML = rows.map(function (f) {
       var st = f.estado === 'timbrada' ? '<span class="pill ok">Timbrada</span>' : '<span class="pill">Por timbrar</span>';
+      st += satPill(f);
       var cob = '<label class="cob"><input type="checkbox" data-cob="' + esc(f.id) + '"' + (f.cobrada ? ' checked' : '') + '> ' + (f.cobrada ? 'Cobrada' + (f.fechaCobro ? ' ' + esc(f.fechaCobro.split('-').reverse().join('/')) : '') : 'Por cobrar') + '</label>';
-      var acts = (f.tieneXml ? '<button type="button" data-xml="' + esc(f.id) + '">XML</button>' : '') + '<button type="button" data-copy="' + esc(f.id) + '">Repetir</button>' + '<button type="button" data-del="' + esc(f.id) + '">Eliminar</button>';
+      var acts = (f.uuid ? '<button type="button" data-sat="' + esc(f.id) + '">SAT</button>' : '') + (f.tieneXml ? '<button type="button" data-xml="' + esc(f.id) + '">XML</button>' : '') + '<button type="button" data-copy="' + esc(f.id) + '">Repetir</button>' + '<button type="button" data-del="' + esc(f.id) + '">Eliminar</button>';
       return '<tr><td>' + esc((f.fecha || '').slice(0, 10).split('-').reverse().join('/')) + '</td><td>' + esc((f.serie || '') + (f.folio || '—')) + '</td><td><b>' + esc(f.receptorNombre) + '</b><small>' + esc(f.descripcion || '') + '</small></td><td class="num">' + money(f.total) + '</td><td>' + st + '</td><td>' + cob + '</td><td class="acts">' + acts + '</td></tr>';
     }).join('');
   }
   $('fMonth').addEventListener('change', renderList);
+  $('fSat').addEventListener('click', function () { var m = $('fMonth').value; verifyMany('fact', facturas.filter(function (f) { return monthOf(f) === m; }), $('fMsg'), renderList); });
   $('fRows').addEventListener('click', function (e) {
+    var sb = e.target.closest('button[data-sat]');
+    if (sb) { sb.disabled = true; verifyOne('fact', sb.dataset.sat).then(function (r) { $('fMsg').textContent = r.ok ? 'SAT: ' + r.item.satEstado + '.' : 'El SAT no respondió; intenta más tarde.'; renderList(); }); return; }
     var b = e.target.closest('button'); if (!b) return;
     if (b.dataset.xml) {
       call('/adm/fact/xml', { id: b.dataset.xml }).then(function (r) {
@@ -108,7 +171,9 @@
           var saved = r.body.item, i = facturas.findIndex(function (x) { return x.id === saved.id; });
           if (i >= 0) facturas[i] = saved; else facturas.push(saved);
           if (monthOf(saved) !== $('fMonth').value) $('fMonth').value = monthOf(saved);
-          done++; next();
+          done++;
+          if (same && same.uuid === f.uuid) errs.push(file.name + ': ya estaba registrada (se actualizó, no se duplicó).');
+          verifyOne('fact', saved.id).then(function (v) { if (v.ok && v.item.satEstado !== 'Vigente') errs.push(file.name + ': el SAT la marca ' + v.item.satEstado.toLowerCase() + '.'); renderList(); next(); });
         }).catch(function () { errs.push(file.name + ': no se pudo guardar.'); next(); });
       });
     };
@@ -176,12 +241,17 @@
     var cats = ['Equipo de laboratorio', 'Material y reactivos', 'Servicios profesionales', 'Software y suscripciones', 'Otro'];
     $('gRows').innerHTML = rows.map(function (g) {
       var sel = '<select data-cat="' + esc(g.id) + '" aria-label="Categoría">' + cats.map(function (c) { return '<option' + (c === g.categoria ? ' selected' : '') + '>' + c + '</option>'; }).join('') + '</select>';
-      var comp = (g.tieneXml ? '<span class="pill ok">XML</span>' : '<span class="pill warn">Sin factura</span>') + (g.archivo ? ' <span class="pill">Foto/PDF</span>' : '');
-      var acts = (g.tieneXml ? '<button type="button" data-gxml="' + esc(g.id) + '">XML</button>' : '') + (g.archivo ? '<button type="button" data-gfile="' + esc(g.id) + '">Ver</button>' : '') + '<button type="button" data-gdel="' + esc(g.id) + '">Eliminar</button>';
+      var comp = (g.tieneXml ? '<span class="pill ok">XML</span>' : '<span class="pill warn">Sin factura</span>') + (g.archivo ? ' <span class="pill">Foto/PDF</span>' : '') + satPill(g);
+      var acts = (g.uuid ? '<button type="button" data-gsat="' + esc(g.id) + '">SAT</button>' : '') + (g.tieneXml ? '<button type="button" data-gxml="' + esc(g.id) + '">XML</button>' : '') + (g.archivo ? '<button type="button" data-gfile="' + esc(g.id) + '">Ver</button>' : '') + '<button type="button" data-gdel="' + esc(g.id) + '">Eliminar</button>';
       return '<tr><td>' + esc(dmy(g.fecha)) + '</td><td><b>' + esc(g.emisorNombre || '—') + '</b><small>' + esc(g.concepto || '') + '</small></td><td>' + sel + '</td><td class="num">' + money(g.iva) + '</td><td class="num">' + money(g.total) + '</td><td>' + comp + '</td><td class="acts">' + acts + '</td></tr>';
     }).join('');
   }
   $('gMonth').addEventListener('change', renderGas);
+  $('gSat').addEventListener('click', function () { var m = $('gMonth').value; verifyMany('gasto', gastos.filter(function (g) { return gMonthOf(g) === m; }), $('gMsg'), renderGas); });
+  $('gDup').addEventListener('click', function () {
+    var gr = dupGroups(gastos);
+    $('gMsg').textContent = gr.length ? 'Posibles duplicados: ' + gr.map(function (g) { return (g[0].emisorNombre || g[0].emisorRfc) + ' ' + dmy(g[0].fecha) + ' ' + money(g[0].total) + ' (' + g.length + ' veces)'; }).join('; ') + '.' : 'No encontré gastos duplicados.';
+  });
   function saveGasto(item, extra) {
     return call('/adm/gasto/save', Object.assign({ item: item }, extra || {})).then(function (r) {
       if (r.status !== 200) throw new Error('save');
@@ -201,6 +271,7 @@
   }
   $('gRows').addEventListener('click', function (e) {
     var b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.gsat) { b.disabled = true; verifyOne('gasto', b.dataset.gsat).then(function (r) { $('gMsg').textContent = r.ok ? 'SAT: ' + r.item.satEstado + '.' : 'El SAT no respondió; intenta más tarde.'; renderGas(); }); return; }
     if (b.dataset.gxml) call('/adm/gasto/xml', { id: b.dataset.gxml }).then(function (r) { if (r.status === 200) download(b.dataset.gxml + '.xml', new Blob([r.body.xml], { type: 'text/xml' })); });
     else if (b.dataset.gfile) call('/adm/gasto/file', { id: b.dataset.gfile }).then(function (r) {
       if (r.status !== 200) return;
@@ -224,8 +295,11 @@
         if (f.receptorRfc && f.receptorRfc !== MI_RFC) errs.push(file.name + ': está a nombre de otro RFC (' + f.receptorRfc + '), no cuenta como tu gasto.');
         if (f.tipo && f.tipo !== 'I') { errs.push(file.name + ': no es factura de compra.'); return next(); }
         var dup = gastos.find(function (x) { return x.uuid && x.uuid === f.uuid; });
-        var g = { id: dup ? dup.id : undefined, fecha: f.fecha.slice(0, 10), uuid: f.uuid, emisorRfc: f.emisorRfc, emisorNombre: f.emisorNombre, concepto: f.descripcion, categoria: dup ? dup.categoria : 'Otro', subtotal: f.subtotal, iva: f.iva, total: f.total, formaPago: f.formaPago, metodoPago: f.metodoPago };
-        saveGasto(g, { xml: t }).then(function (saved) { if (gMonthOf(saved) !== $('gMonth').value) $('gMonth').value = gMonthOf(saved); done++; next(); })
+        var soft = !dup && softDup(gastos, f);
+        if (soft && !window.confirm('Posible duplicado de un gasto ya registrado (' + (soft.emisorNombre || soft.emisorRfc) + ', ' + dmy(soft.fecha) + ', ' + money(soft.total) + ').\n\nEl folio fiscal es distinto. ¿Registrarlo de todos modos?')) { errs.push(file.name + ': omitida por posible duplicado.'); return next(); }
+        if (dup) errs.push(file.name + ': ya estaba registrada (se actualizó, no se duplicó).');
+        var g = { id: dup ? dup.id : undefined, fecha: f.fecha.slice(0, 10), serie: f.serie, folio: f.folio, uuid: f.uuid, emisorRfc: f.emisorRfc, emisorNombre: f.emisorNombre, concepto: f.descripcion, categoria: dup ? dup.categoria : 'Otro', subtotal: f.subtotal, iva: f.iva, total: f.total, formaPago: f.formaPago, metodoPago: f.metodoPago };
+        saveGasto(g, { xml: t }).then(function (saved) { if (gMonthOf(saved) !== $('gMonth').value) $('gMonth').value = gMonthOf(saved); done++; return verifyOne('gasto', saved.id).then(function (v) { if (v.ok && v.item.satEstado !== 'Vigente') errs.push(file.name + ': el SAT la marca ' + v.item.satEstado.toLowerCase() + '.'); renderGas(); next(); }); })
           .catch(function () { errs.push(file.name + ': no se pudo guardar.'); next(); });
       });
     };
@@ -267,6 +341,8 @@
     if (!gf.fecha.value || !gf.emisorNombre.value.trim() || !gf.concepto.value.trim() || !(+gf.total.value > 0)) { $('gMsg').textContent = 'Completa fecha, proveedor, concepto y total.'; return; }
     var total = r2(+gf.total.value), iva = r2(+gf.iva.value || 0);
     var g = { fecha: gf.fecha.value, emisorNombre: gf.emisorNombre.value.trim(), emisorRfc: gf.emisorRfc.value.trim().toUpperCase(), concepto: gf.concepto.value.trim(), categoria: gf.categoria.value, total: total, iva: iva, subtotal: r2(total - iva) };
+    var soft = softDup(gastos, g);
+    if (soft && !window.confirm('Ya hay un gasto parecido: ' + (soft.emisorNombre || soft.emisorRfc) + ', ' + dmy(soft.fecha) + ', ' + money(soft.total) + '.\n\n¿Guardarlo de todos modos?')) { $('gMsg').textContent = 'No se guardó: posible duplicado.'; return; }
     $('gMsg').textContent = 'Guardando...';
     saveGasto(g, pendingFile ? { file: pendingFile } : {}).then(function (saved) {
       gf.hidden = true; pendingFile = null; $('gMonth').value = gMonthOf(saved); renderGas(); renderSum();
