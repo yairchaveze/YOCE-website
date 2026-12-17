@@ -10,7 +10,7 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preload" href="fonts/bricolage-grotesque-latin-300-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/lab-report.css?v=2">
-<link rel="stylesheet" href="css/calidad.css?v=20261217x">
+<link rel="stylesheet" href="css/calidad.css?v=20261217y">
 </head>
 <body data-api="https://yocelltherapy-calidad.yairchaveze.workers.dev">
 <div class="app">
@@ -209,8 +209,10 @@
       <div class="m-top"><button type="button" class="back" data-home>Portal</button><h2 id="xTitle">Mi expediente</h2></div>
       <div id="xPeople" hidden>
         <p class="f-lbl">Cada persona tiene su carpeta. Ábrela para ver sus documentos.</p>
+        <div class="toolbar"><button type="button" class="btn btn--quiet" id="xBackup">Descargar respaldo (ZIP)</button></div>
         <div class="xfolders" id="xFolders"></div>
       </div>
+      <p class="f-lbl xaviso">Tus documentos se usan solo para integrar tu expediente en YoCellTherapy y los ve únicamente quien administra el portal. Consulta el <a href="aviso-privacidad.html#personal" target="_blank" rel="noopener">aviso de privacidad</a>.</p>
       <div id="xOne" hidden>
       <div class="toolbar" id="xWho" hidden><button type="button" class="btn btn--quiet" id="xBackPeople">← Todo el personal</button></div>
       <div id="xSum" class="xsum"></div>
@@ -397,7 +399,7 @@
             </ul>
           </section>
           <section aria-labelledby="t-docs">
-            <div class="toolbar"><h3 id="t-docs">Documentos guardados</h3><button type="button" class="btn btn--quiet" id="dNew">Subir documento</button><span class="msg" id="dMsg" role="status" aria-live="polite"></span></div>
+            <div class="toolbar"><h3 id="t-docs">Documentos guardados</h3><button type="button" class="btn btn--quiet" id="dNew">Subir documento</button><button type="button" class="btn btn--quiet" id="dBackup">Respaldo (ZIP)</button><span class="msg" id="dMsg" role="status" aria-live="polite"></span></div>
             <form class="nf dform" id="dForm" hidden novalidate>
               <fieldset><legend id="dLeg">Nuevo documento</legend>
                 <input type="hidden" name="id">
@@ -600,6 +602,7 @@
 <script src="js/admin.js?v=20261217b" defer></script>
 <script src="js/pedidos.js?v=20261217a" defer></script>
 <script src="js/expediente.js?v=20261217b" defer></script>
+<script src="js/respaldo.js?v=20261217a" defer></script>
 <script src="js/portal-lab.js?v=2" defer></script>
 <script src="js/portal-users.js?v=2" defer></script>
 <script src="js/asesorias.js?v=20261130b" defer></script>

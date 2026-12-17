@@ -671,3 +671,5 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid 
 .xcat > summary { display: flex; align-items: center; gap: var(--space-xs); padding: var(--space-2xs) 0; cursor: pointer; font-weight: 600; }
 .xcat > summary .pill { font-weight: 600; }
 .xcat .dlist { margin-top: var(--space-2xs); }
+
+.xaviso { font-size: var(--text-xs); color: var(--color-muted); margin: var(--space-xs) 0; } .xaviso a { color: var(--color-accent); }
