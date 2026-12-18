@@ -18,7 +18,7 @@
 <link rel="stylesheet" href="yct-theme.css">
 <link rel="stylesheet" href="css/predictor.css?v=18">
 <link rel="stylesheet" href="css/herramientas.css?v=12">
-<link rel="stylesheet" href="css/linealidad.css?v=3">
+<link rel="stylesheet" href="css/linealidad.css?v=4">
 <script>document.documentElement.classList.add('js');</script>
 </head>
 <body>
@@ -81,6 +81,17 @@
         <div class="f"><label for="inTe">Error total objetivo, TE (%)</label><input id="inTe" type="number" step="0.1" min="0" placeholder="25"></div>
       </div>
       <p class="note">Del error permitido se aplica el porcentaje o el absoluto, el que resulte mayor. El error total objetivo define los límites ±TE y ±TE/4 de la gráfica de desviaciones.</p>
+      <div class="f lv-src">
+        <label for="inFuente">Fuente del criterio</label>
+        <select id="inFuente">
+          <option value="manual">Capturado a mano</option>
+          <option value="cap">Verificación de calibración, criterio del envío</option>
+          <option value="clia25">CLIA, límites vigentes desde el 1 de enero de 2025</option>
+          <option value="clia24">CLIA, límites anteriores a esa fecha</option>
+          <option value="fab">Especificación del fabricante del analizador</option>
+        </select>
+        <p class="note" id="fuenteNote"></p>
+      </div>
     </fieldset>
 
     <fieldset>
@@ -208,6 +219,6 @@
 <script src="yct-site.js" defer></script>
 <!-- /yct:footer -->
 <script src="yct-site.js" defer></script>
-<script src="js/linealidad.js?v=2" defer></script>
+<script src="js/linealidad.js?v=3" defer></script>
 </body>
 </html>

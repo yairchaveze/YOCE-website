@@ -25,9 +25,47 @@
     }
   };
 
+
+  // ---- Fuentes del criterio ----------------------------------------------
+  // El error permitido de la verificación de calibración se toma como la mitad del
+  // error total permitido, que es como viene armado el criterio del envío.
+  var LIM = {
+    clia25: { ref: 'CLIA, 42 CFR 493 subparte I; límites aplicados por los programas de evaluación externa desde el 1 de enero de 2025',
+      v: { WBC: 10, RBC: 4, HGB: 4, HCT: 4, PLT: 25 } },
+    clia24: { ref: 'CLIA, 42 CFR 493 subparte I; límites anteriores al 1 de enero de 2025',
+      v: { WBC: 15, RBC: 6, HGB: 7, HCT: 6, PLT: 25 } },
+    cap: { ref: 'Criterio del envío de verificación de calibración y linealidad',
+      v: { WBC: 15, RBC: 6, HGB: 7, HCT: 6, PLT: 25 },
+      abs: { WBC: 0.12, RBC: 0.2, HGB: 0.67, PLT: 4.5 },
+      pct: { WBC: 7.5, RBC: 3, HGB: 3.5, HCT: 3, PLT: 12.5 } },
+    fab: { ref: 'Especificación de linealidad del fabricante del analizador (anótala en el expediente)', v: {} },
+    manual: { ref: '', v: {} }
+  };
+  var FUENTE_NOTA = {
+    manual: 'Captura el error permitido y el error total objetivo a mano. La hoja no dirá de dónde salieron.',
+    cap: 'Precarga el criterio tal como viene en el envío: error permitido igual a la mitad del error total permitido, con su componente absoluto.',
+    clia25: 'Precarga los límites vigentes de CLIA como error total objetivo, y la mitad como error permitido. Hemoglobina, eritrocitos y hematocrito quedan en 4 %, y leucocitos en 10 %.',
+    clia24: 'Precarga los límites de CLIA anteriores a 2025. Úsalos solo si tu procedimiento sigue vigente con esos valores.',
+    fab: 'No precarga nada: captura los valores del manual del analizador y anota la versión del manual en el expediente. Es la fuente que sostiene un rango reportable recortado.'
+  };
+
+  function aplicarFuente(f) {
+    var L = LIM[f] || LIM.manual, a = A(), k = st.actual;
+    var te = L.v[k];
+    if (te != null) {
+      a.te = String(te);
+      a.aePct = String(L.pct && L.pct[k] != null ? L.pct[k] : te / 2);
+      if (L.abs && L.abs[k] != null) a.aeAbs = String(L.abs[k]);
+    }
+    renderCampos();
+    $('fuenteNote').textContent = (FUENTE_NOTA[f] || '') +
+      (te == null && f !== 'manual' && f !== 'fab' ? ' Esta fuente no tiene un límite para ' + k + ': captúralo a mano.' : '');
+    guardar();
+  }
+
   // ---- Estado -------------------------------------------------------------
   var BHC = ['WBC', 'RBC', 'HGB', 'HCT', 'PLT'];
-  var st = { inst: '', equipo: '', periodo: '', comp: 'equipo', equipoRef: '', peerPer: '', actual: 'WBC', analitos: {} };
+  var st = { inst: '', equipo: '', periodo: '', comp: 'equipo', equipoRef: '', peerPer: '', fuente: 'manual', actual: 'WBC', analitos: {} };
   var last = null;
 
   function nuevoAnalito() { return { unidad: '', aePct: '', aeAbs: '', te: '', filas: [] }; }
@@ -148,7 +186,7 @@
 
     return {
       analito: st.actual, unidad: a.unidad, comp: st.comp, te: te, aePct: aePct, aeAbs: aeAbs,
-      filas: filas, inc: inc, fit: fit, mediaInc: mediaInc, completo: completo,
+      filas: filas, inc: inc, fit: fit, mediaInc: mediaInc, completo: completo, fuente: st.fuente || 'manual',
       relDerivada: relDerivada,
       lo: inc[0].media, hi: inc[inc.length - 1].media,
       when: new Date()
@@ -299,7 +337,8 @@
       ['Niveles incluidos', x.inc.length + ' (' + x.inc[0].esp + ' a ' + x.inc[x.inc.length - 1].esp + ')'],
       ['Comparador', c.titulo],
       ['Error permitido', (x.aePct != null ? x.aePct + ' %' : '') + (x.aePct != null && x.aeAbs != null ? ' o ' : '') + (x.aeAbs != null ? fm(x.aeAbs) + u : '') + (x.aePct != null && x.aeAbs != null ? ', el mayor' : '')],
-      ['Error total objetivo', x.te + ' %']
+      ['Error total objetivo', x.te + ' %'],
+      ['Fuente del criterio', LIM[x.fuente] && LIM[x.fuente].ref ? LIM[x.fuente].ref : 'capturado a mano']
     ];
     if (fuera.length) rows.push(['Fuera del rango', fuera.map(function (f) { return f.esp + ' (' + fmt(f.pct, 1) + ' %)'; }).join(', ')]);
     if (x.relDerivada) rows.push(['Concentración relativa', 'derivada del comparador, no capturada del reporte']);
@@ -366,8 +405,12 @@
     $('inInst').value = st.inst; $('inEquipo').value = st.equipo; $('inPeriodo').value = st.periodo;
     $('inEquipoRef').value = st.equipoRef; $('inPeerPer').value = st.peerPer;
     $('inUnidad').value = a.unidad; $('inAePct').value = a.aePct; $('inAeAbs').value = a.aeAbs; $('inTe').value = a.te;
+    $('inFuente').value = st.fuente || 'manual';
   }
-  function pintarTodo() { renderTabs(); renderComp(); renderCampos(); renderFilas(); }
+  function pintarTodo() {
+    renderTabs(); renderComp(); renderCampos(); renderFilas();
+    $('fuenteNote').textContent = FUENTE_NOTA[st.fuente] || '';
+  }
 
   ['inInst:inst', 'inEquipo:equipo', 'inPeriodo:periodo', 'inEquipoRef:equipoRef', 'inPeerPer:peerPer'].forEach(function (p) {
     var q = p.split(':');
@@ -392,7 +435,9 @@
   });
   $('analitoTabs').addEventListener('click', function (e) {
     var b = e.target.closest('button[data-an]'); if (!b) return;
-    st.actual = b.dataset.an; A(); pintarTodo(); guardar();
+    st.actual = b.dataset.an; A();
+    if (st.fuente && st.fuente !== 'manual') aplicarFuente(st.fuente);
+    pintarTodo(); guardar();
     $('resOut').hidden = true; $('resEmpty').hidden = false; $('graficas').hidden = true; $('detalle').hidden = true;
   });
   $('addAnalito').addEventListener('click', function () {
@@ -400,6 +445,7 @@
     if (!v) return;
     st.actual = v; A(); $('newAnalito').value = ''; pintarTodo(); guardar();
   });
+  $('inFuente').addEventListener('change', function () { st.fuente = this.value; aplicarFuente(this.value); });
   $('segComp').addEventListener('change', function (e) {
     if (!e.target.value) return;
     st.comp = e.target.value; renderComp(); guardar();
@@ -418,7 +464,7 @@
 
   // Ejemplo: un envío de verificación de calibración y linealidad de biometría hemática.
   $('btnEjemplo').addEventListener('click', function () {
-    st.comp = 'pares'; st.periodo = st.periodo || 'Envío A 2026'; st.peerPer = st.periodo;
+    st.comp = 'pares'; st.fuente = 'cap'; st.periodo = st.periodo || 'Envío A 2026'; st.peerPer = st.periodo;
     var EJ = {
       RBC: { unidad: '10E12/L', aePct: '3', aeAbs: '0.2', te: '6',
         d: [['0.31', '0.31', '0.303', '0'], ['1.84', '1.83', '1.811', '0.208'], ['3.23', '3.24', '3.255', '0.403'],
@@ -467,7 +513,8 @@
       ['Recta de mejor ajuste', 'y = ' + fmt(x.fit.m, 3) + '·x + ' + fmt(x.fit.b, 3)],
       ['Media de incluidos', fm(x.mediaInc) + u],
       ['Error permitido', (x.aePct != null ? x.aePct + ' %' : '') + (x.aePct != null && x.aeAbs != null ? ' o ' : '') + (x.aeAbs != null ? fm(x.aeAbs) + u : '') + (x.aePct != null && x.aeAbs != null ? ', el mayor' : '')],
-      ['Error total objetivo', x.te + ' %']
+      ['Error total objetivo', x.te + ' %'],
+      ['Fuente del criterio', LIM[x.fuente] && LIM[x.fuente].ref ? LIM[x.fuente].ref : 'capturado a mano']
     ].map(function (r) { return '<div><dt>' + esc(r[0]) + '</dt><dd>' + esc(r[1]) + '</dd></div>'; }).join('');
     $('rpTabla').innerHTML = '<table class="lv-t lv-t--res">' + tablaDetalle(x) + '</table>';
     var g = $('rpGraf'); g.innerHTML = '';
