@@ -396,7 +396,9 @@
     last = x;
     var c = COMP[x.comp], u = x.unidad ? ' ' + x.unidad : '';
     $('resEmpty').hidden = true; $('resOut').hidden = false;
-    $('rVer').textContent = fm(x.lo) + ' – ' + fm(x.hi);
+    var rv = fm(x.lo) + ' – ' + fm(x.hi);
+    $('rVer').textContent = rv;
+    $('rVer').className = 'r-num' + (rv.length > 15 ? ' r-num--xs' : rv.length > 11 ? ' r-num--s' : rv.length > 8 ? ' r-num--m' : '');
     $('rVerU').textContent = x.unidad || '';
     $('rBadge').className = 'badge ' + (x.completo ? 'ok' : 'warn');
     $('rBadge').textContent = x.completo
