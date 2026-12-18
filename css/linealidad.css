@@ -52,12 +52,18 @@
 .lv-pt--out { fill: #fff; stroke: #c0564a; stroke-width: 1.6 }
 
 /* Hoja imprimible */
-.rp-g3 { display: grid; grid-template-columns: 1fr 1fr; gap: 10mm 8mm }
+.rp-g3 { display: grid; grid-template-columns: 1fr 1fr; gap: 6mm 8mm }
 .rp-g3 figure { margin: 0; break-inside: avoid }
-.rp-g3 figcaption { font-size: 7.5pt; color: #506267; margin-bottom: 3px; line-height: 1.3 }
+.rp-g3 figcaption { font-size: 7pt; color: #506267; margin-bottom: 2px; line-height: 1.25 }
 .rp-note { font-size: 8pt; color: #3d4b4f; margin-top: 6mm }
 
 @media print {
+  /* la hoja es de varias paginas: el contenedor en columna con alto minimo
+     impedia que el contenido siguiera en la pagina donde cabia */
+  /* el recorte horizontal del body impedia que Chromium repartiera el
+     contenido entre paginas, y dejaba una hoja a medio llenar */
+  body.print-lv { overflow: visible !important }
+  body.print-lv .report { display: block; min-height: 0 }
   body.print-lv .lv-tablewrap { overflow: visible }
   body.print-lv .lv-t--res { font-size: 7pt; table-layout: fixed; width: 100% }
   body.print-lv .lv-t--res th, body.print-lv .lv-t--res td { white-space: normal; padding: 3px 4px; word-break: break-word }
@@ -66,7 +72,25 @@
   body.print-lv .rp-leg .lv-k { width: 7px; height: 7px }
   body.print-lv .rp-g3 svg { max-height: 62mm }
   body.print-lv #rpTabla { break-inside: avoid }
-  body.print-lv .rp-g3 { break-inside: avoid }
+  /* en impresion las graficas fluyen, para que empiecen en la misma pagina que la tabla */
+  /* rejilla: conserva el orden 1, 2, 3 de las graficas */
+  body.print-lv .rp-g3 { display: grid; grid-template-columns: 1fr 1fr; gap: 5mm 8mm; break-inside: auto }
+  body.print-lv .rp-g3 figure { margin: 0; break-inside: avoid }
+  /* bloques apilados: fluyen entre paginas, los que quepan se quedan arriba */
+  body.print-lv .rp-interp { display: block; columns: 2; column-gap: 8mm }
+  body.print-lv .rp-i { display: block; width: auto; margin: 0 0 3mm; break-inside: avoid }
+  /* el h2 no arrastra todo el bloque siguiente: asi las graficas empiezan donde quepan */
+  body.print-lv .report h2 { break-after: avoid; padding-top: 3mm; margin-top: 2mm }
+  body.print-lv .rp-h-graf { padding-top: 3mm }
+  body.print-lv .rp-g3 figure, body.print-lv .rp-i { break-inside: avoid }
+  body.print-lv .rp-foot { display: none }
+  @page {
+    size: letter; margin: 12mm 14mm 16mm;
+    @bottom-left { content: "YCT-FMT-012, versión 01, emisión 18/12/2026"; font: 7.5pt sans-serif; color: #506267 }
+    @bottom-center { content: "Página " counter(page) " de " counter(pages); font: 7.5pt sans-serif; color: #506267 }
+    @bottom-right { content: "yocelltherapy.com"; font: 7.5pt sans-serif; color: #506267 }
+  }
+  body.print-lv .rp-leg { break-before: avoid }
 }
 
 @media (max-width: 700px) {
@@ -101,7 +125,7 @@
   body.print-lv .rp-num--s { font-size: 20pt }
   body.print-lv .rp-num--xs { font-size: 16pt }
 }
-@media print { body.print-lv .rp-interp { break-inside: avoid } }
+@media print { body.print-lv .rp-i { break-inside: avoid } }
 
 /* El rango cabe en un solo renglón, se achica según su longitud */
 #rVer { white-space: nowrap }
