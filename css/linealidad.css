@@ -86,3 +86,19 @@
 .f select { width: 100%; min-height: 48px; padding: 0 var(--space-sm); border: 1px solid var(--color-muted); border-radius: var(--radius-inner); background: var(--color-paper-2); color: var(--color-ink); font: 400 var(--text-md)/1 var(--font-body) }
 .f select:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 1px; border-color: var(--color-accent) }
 #inUnidadOtra { margin-top: var(--space-2xs) }
+
+/* Interpretación */
+.lv-interp { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: var(--space-lg); margin-top: var(--space-md) }
+.lv-i h3 { font-size: 1rem; margin: 0 0 4px }
+.lv-i p { margin: 0; color: var(--color-muted, #3d4b4f); line-height: 1.55 }
+.rp-interp { display: grid; grid-template-columns: 1fr 1fr; gap: 4mm 8mm; margin-top: 3mm }
+.rp-i h3 { font-size: 8.5pt; margin: 0 0 1mm }
+.rp-i p { margin: 0; font-size: 7.5pt; line-height: 1.4; color: #3d4b4f }
+.rp-num { white-space: nowrap; overflow-wrap: normal }
+.rp-num--s { font-size: 2.1rem; line-height: 1.1 }
+.rp-num--xs { font-size: 1.65rem; line-height: 1.1 }
+@media print {
+  body.print-lv .rp-num--s { font-size: 20pt }
+  body.print-lv .rp-num--xs { font-size: 16pt }
+}
+@media print { body.print-lv .rp-interp { break-inside: avoid } }

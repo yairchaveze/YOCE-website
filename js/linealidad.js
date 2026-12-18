@@ -323,6 +323,74 @@
     return s;
   }
 
+
+  // ---- Interpretación en palabras ----------------------------------------
+  function interpretacion(x) {
+    var c = COMP[x.comp], u = x.unidad ? ' ' + x.unidad : '';
+    var fuera = x.filas.filter(function (f) { return !f.incluido; });
+    var out = [];
+
+    // 1. Verificación de calibración
+    var dentro = x.filas.filter(function (f) { return f.dentro; });
+    var peor = null;
+    dentro.forEach(function (f) { if (!peor || Math.abs(f.pct || 0) > Math.abs(peor.pct || 0)) peor = f; });
+    var t1 = 'Cada punto es un nivel: qué tanto se aparta la media de tus ensayos del comparador, en por ciento. Las dos curvas rojas son el error permitido; dentro de ellas la diferencia es aceptable. ';
+    t1 += 'De ' + x.filas.length + ' niveles, ' + dentro.length + ' quedaron dentro';
+    if (peer(peor)) t1 += ', y el que más se apartó fue ' + peor.esp + ', con ' + fmt(peor.pct, 1) + ' %';
+    t1 += '. ';
+    if (fuera.length) {
+      t1 += fuera.length === 1 ? 'Quedó fuera ' : 'Quedaron fuera ';
+      t1 += fuera.map(function (f) { return f.esp + ' (' + fmt(f.pct, 1) + ' %)'; }).join(' y ') + '. ';
+      var signo = fuera.every(function (f) { return f.dif < 0; }) ? 'por debajo'
+                : fuera.every(function (f) { return f.dif > 0; }) ? 'por encima' : null;
+      if (signo && fuera.every(function (f) { return f.rel >= 0.5; })) {
+        t1 += 'Al ser los niveles altos y estar todos ' + signo + ' del comparador, el patrón apunta a que el equipo pierde exactitud en la parte alta de la escala, no a un error aislado. ';
+      }
+      t1 += 'Antes de concluir, revisa transcripción, mezclado y dilución de esos niveles.';
+    } else {
+      t1 += 'Ningún nivel excedió el límite, así que el intervalo medido queda ' + c.veredicto.toLowerCase() + ' completo.';
+    }
+    out.push(['Verificación de calibración', t1]);
+
+    // 2. Resultados contra la recta
+    var t2 = 'Los puntos negros son los niveles que entraron al ajuste y la línea continua es la recta que mejor los describe. ';
+    if (fuera.length) {
+      t2 += 'La línea punteada la prolonga hasta los niveles excluidos: ahí se ve la distancia entre lo que el equipo midió y lo que habría medido si la respuesta siguiera siendo proporcional. ';
+      t2 += 'Los círculos huecos quedan ' + (fuera[0].desv < 0 ? 'por debajo' : 'por encima') + ' de esa prolongación.';
+    } else {
+      t2 += 'Todos los niveles caen sobre la recta, de modo que la respuesta del equipo es proporcional a la concentración en todo el intervalo medido.';
+    }
+    out.push(['Resultados contra la recta', t2]);
+
+    // 3. Desviaciones
+    var may = null;
+    x.inc.forEach(function (f) { if (!may || Math.abs(f.desv) > Math.abs(may.desv)) may = f; });
+    var pctMay = may && may.target ? Math.abs(100 * may.desv / may.target) : null;
+    var zona = pctMay == null ? '' : pctMay <= x.te / 4 ? 'dentro de ±TE/4, que es la franja estrecha'
+      : pctMay <= x.te ? 'entre ±TE/4 y ±TE' : 'por fuera de ±TE';
+    var t3 = 'Esta gráfica amplía lo anterior: en vez de los valores, muestra cuánto se separa cada nivel de la recta. Las líneas rojas marcan el error total objetivo (' + x.te + ' %) y las naranjas punteadas su cuarta parte. ';
+    if (may) {
+      t3 += 'Entre los niveles incluidos, la mayor separación fue de ' + fm(may.desv) + u + ' en ' + may.esp;
+      if (pctMay != null) t3 += ', equivalente a ' + fmt(pctMay, 1) + ' % del valor de la recta, ' + zona;
+      t3 += '. ';
+      t3 += pctMay != null && pctMay <= x.te / 4
+        ? 'Una dispersión así de pequeña habla de buena repetibilidad en el intervalo verificado.'
+        : 'Conviene vigilar ese nivel en la siguiente corrida.';
+    }
+    out.push(['Desviaciones respecto a la recta', t3]);
+
+    // Conclusión
+    var t4 = c.veredicto + ' de ' + fm(x.lo) + ' a ' + fm(x.hi) + u + '. ';
+    t4 += x.completo
+      ? 'El rango reportable puede sostenerse en todo el intervalo evaluado, dentro de la fuente de criterio elegida.'
+      : 'Fuera de ese intervalo el equipo no quedó ' + c.veredicto.toLowerCase() + ', así que el rango reportable debe limitarse a ' + fm(x.hi) + u + ' y, por encima, procesar la muestra diluida.';
+    if (x.comp !== 'pares') t4 += ' Este recálculo documenta comparabilidad interna; no sustituye la evaluación del organismo externo.';
+    out.push(['Conclusión', t4]);
+
+    return out;
+  }
+  function peer(f) { return f && f.pct != null; }
+
   // ---- Pintado ------------------------------------------------------------
   function pintar(x) {
     last = x;
@@ -357,6 +425,10 @@
 
     $('detalle').hidden = false;
     $('tblDetalle').innerHTML = tablaDetalle(x);
+    $('interp').hidden = false;
+    $('interpBody').innerHTML = interpretacion(x).map(function (r) {
+      return '<div class="lv-i"><h3>' + esc(r[0]) + '</h3><p>' + esc(r[1]) + '</p></div>';
+    }).join('');
   }
 
   function tablaDetalle(x) {
@@ -522,7 +594,9 @@
     if (x.comp === 'pares') ids.push(['Reporte de pares', st.peerPer || '—']);
     $('rpIds').innerHTML = ids.map(function (r) { return '<div><dt>' + esc(r[0]) + '</dt><dd>' + esc(r[1]) + '</dd></div>'; }).join('');
     $('rpLbl').textContent = c.veredicto + ' de';
-    $('rpNum').textContent = fm(x.lo) + ' – ' + fm(x.hi);
+    var rango = fm(x.lo) + ' – ' + fm(x.hi);
+    $('rpNum').textContent = rango;
+    $('rpNum').className = 'rp-num' + (rango.length > 14 ? ' rp-num--xs' : rango.length > 10 ? ' rp-num--s' : '');
     $('rpUnit').textContent = x.unidad || '';
     $('rpGoal').textContent = x.completo
       ? 'Todos los niveles medidos quedaron dentro del error permitido.'
@@ -546,6 +620,9 @@
     leg.className = 'rp-leg';
     leg.innerHTML = '<span class="lv-k lv-k--in"></span> Incluido en la recta <span class="lv-k lv-k--out"></span> Excluido de la recta';
     g.appendChild(leg);
+    $('rpInterp').innerHTML = interpretacion(x).map(function (r) {
+      return '<div class="rp-i"><h3>' + esc(r[0]) + '</h3><p>' + esc(r[1]) + '</p></div>';
+    }).join('');
     var notas = [];
     if (x.relDerivada) notas.push('La concentración relativa se derivó normalizando los valores del comparador; no se capturó la del reporte del envío.');
     if (x.comp !== 'pares') notas.push('Este recálculo no es una evaluación del organismo externo de evaluación de la calidad.');
