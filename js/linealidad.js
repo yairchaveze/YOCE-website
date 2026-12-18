@@ -196,6 +196,10 @@
   }
 
   // ---- Gráficas (etiquetas en inglés) -------------------------------------
+  var EJE_REF = { pares: 'Media del grupo de pares', equipo: 'Media del equipo de referencia', asignado: 'Valor asignado del material' };
+  var TIT = ['Verificación de calibración: diferencias porcentuales con los límites de error permitido',
+             'Linealidad 1: resultados contra la recta de mejor ajuste',
+             'Linealidad 2: desviaciones con los límites de imprecisión aceptable'];
   var NS = 'http://www.w3.org/2000/svg';
   function svg(w, h) {
     var s = document.createElementNS(NS, 'svg');
@@ -252,13 +256,13 @@
   // 1. Percent differences against allowable error limits
   function graf1(x) {
     var W = 460, H = 300, P = { l: 52, r: 16, t: 14, b: 40 };
-    var s = svg(W, H); s.setAttribute('aria-label', 'Percent differences with allowable error limits');
+    var s = svg(W, H); s.setAttribute('aria-label', 'Diferencias porcentuales con los límites de error permitido');
     var xs = x.filas.map(function (f) { return f.ref; });
     var lim = x.filas.map(function (f) { return f.limPct == null ? 0 : f.limPct; });
     var pcts = x.filas.map(function (f) { return f.pct == null ? 0 : f.pct; });
     var top = Math.max.apply(null, lim.concat(pcts.map(Math.abs))) * 1.25 + 1;
     var xl = 0, xh = Math.max.apply(null, xs) * 1.05;
-    var ax = marco(s, W, H, P, xl, xh, -top, top, 'Peer mean', 'Percent difference');
+    var ax = marco(s, W, H, P, xl, xh, -top, top, EJE_REF[x.comp] || 'Media del comparador', 'Diferencia porcentual');
     // límite permitido: curva continua, porque el absoluto domina en los niveles bajos
     var limEn = function (v) {
       if (v <= 0) return top;
@@ -281,11 +285,11 @@
   // 2. Reported results with best-fit line
   function graf2(x) {
     var W = 460, H = 300, P = { l: 58, r: 16, t: 14, b: 40 };
-    var s = svg(W, H); s.setAttribute('aria-label', 'Reported results with best-fit line');
+    var s = svg(W, H); s.setAttribute('aria-label', 'Resultados contra la recta de mejor ajuste');
     var ys = x.filas.map(function (f) { return f.media; }).concat(x.filas.map(function (f) { return f.target; }));
     var ylo = Math.min.apply(null, ys), yhi = Math.max.apply(null, ys);
     var pad = (yhi - ylo) * 0.08 || 1;
-    var ax = marco(s, W, H, P, 0, 1, ylo - pad, yhi + pad, 'Relative concentration', 'Assay result' + (x.unidad ? ' ' + x.unidad : ''));
+    var ax = marco(s, W, H, P, 0, 1, ylo - pad, yhi + pad, 'Concentración relativa', 'Resultado del ensayo' + (x.unidad ? ' (' + x.unidad + ')' : ''));
     var i0 = x.inc[0], i1 = x.inc[x.inc.length - 1];
     if (!x.completo) {
       s.appendChild(el('line', {
@@ -302,11 +306,11 @@
   // 3. Differences from best-fit line with ±TE and ±TE/4
   function graf3(x) {
     var W = 460, H = 300, P = { l: 62, r: 16, t: 14, b: 40 };
-    var s = svg(W, H); s.setAttribute('aria-label', 'Differences from best-fit line with limits of acceptable imprecision');
+    var s = svg(W, H); s.setAttribute('aria-label', 'Desviaciones de la recta con los límites de imprecisión aceptable');
     var dv = x.filas.map(function (f) { return f.desv; });
     var tes = x.filas.map(function (f) { return f.te; });
     var top = Math.max(Math.max.apply(null, dv.map(Math.abs)), Math.max.apply(null, tes)) * 1.2 || 1;
-    var ax = marco(s, W, H, P, 0, 1, -top, top, 'Relative concentration', 'Difference from best-fit line' + (x.unidad ? ' ' + x.unidad : ''));
+    var ax = marco(s, W, H, P, 0, 1, -top, top, 'Concentración relativa', 'Desviación de la recta' + (x.unidad ? ' (' + x.unidad + ')' : ''));
     [[1, 'lv-te'], [0.25, 'lv-te4'], [-0.25, 'lv-te4'], [-1, 'lv-te']].forEach(function (p) {
       var d = x.filas.map(function (f, i) { return (i ? 'L' : 'M') + ax.sx(f.rel) + ' ' + ax.sy(p[0] * f.te); }).join(' ');
       s.appendChild(el('path', { d: d, class: p[1] }));
@@ -533,16 +537,14 @@
     ].map(function (r) { return '<div><dt>' + esc(r[0]) + '</dt><dd>' + esc(r[1]) + '</dd></div>'; }).join('');
     $('rpTabla').innerHTML = '<table class="lv-t lv-t--res">' + tablaDetalle(x) + '</table>';
     var g = $('rpGraf'); g.innerHTML = '';
-    [[graf1, 'Calibration Verification Plot: Percent Differences with Allowable Error Limits'],
-     [graf2, 'Linearity Plot 1: Reported Results with Best-fit Line'],
-     [graf3, 'Linearity Plot 2: Differences with Limits of Acceptable Imprecision']].forEach(function (p) {
+    [[graf1, TIT[0]], [graf2, TIT[1]], [graf3, TIT[2]]].forEach(function (p) {
       var fig = document.createElement('figure');
       var cap = document.createElement('figcaption'); cap.textContent = p[1];
       fig.appendChild(cap); fig.appendChild(p[0](x)); g.appendChild(fig);
     });
     var leg = document.createElement('p');
     leg.className = 'rp-leg';
-    leg.innerHTML = '<span class="lv-k lv-k--in"></span> Included in best-fit line <span class="lv-k lv-k--out"></span> Excluded from best-fit line';
+    leg.innerHTML = '<span class="lv-k lv-k--in"></span> Incluido en la recta <span class="lv-k lv-k--out"></span> Excluido de la recta';
     g.appendChild(leg);
     var notas = [];
     if (x.relDerivada) notas.push('La concentración relativa se derivó normalizando los valores del comparador; no se capturó la del reporte del envío.');
