@@ -65,6 +65,8 @@
 
   // ---- Estado -------------------------------------------------------------
   var BHC = ['WBC', 'RBC', 'HGB', 'HCT', 'PLT'];
+  var UNID = ['10E9/L', '10E12/L', 'g/dL', 'g/L', '%', 'L/L', 'fL', 'pg'];
+  var UNID_SUGERIDA = { WBC: '10E9/L', PLT: '10E9/L', RBC: '10E12/L', HGB: 'g/dL', HCT: '%', MCV: 'fL', MCH: 'pg', MCHC: 'g/dL' };
   var st = { inst: '', equipo: '', periodo: '', comp: 'equipo', equipoRef: '', peerPer: '', fuente: 'manual', actual: 'WBC', analitos: {} };
   var last = null;
 
@@ -404,7 +406,12 @@
     var a = A();
     $('inInst').value = st.inst; $('inEquipo').value = st.equipo; $('inPeriodo').value = st.periodo;
     $('inEquipoRef').value = st.equipoRef; $('inPeerPer').value = st.peerPer;
-    $('inUnidad').value = a.unidad; $('inAePct').value = a.aePct; $('inAeAbs').value = a.aeAbs; $('inTe').value = a.te;
+    if (a.unidad && UNID.indexOf(a.unidad) < 0) {
+      $('inUnidad').value = '__otra'; $('inUnidadOtra').hidden = false; $('inUnidadOtra').value = a.unidad;
+    } else {
+      $('inUnidad').value = a.unidad || ''; $('inUnidadOtra').hidden = true; $('inUnidadOtra').value = '';
+    }
+    $('inAePct').value = a.aePct; $('inAeAbs').value = a.aeAbs; $('inTe').value = a.te;
     $('inFuente').value = st.fuente || 'manual';
   }
   function pintarTodo() {
@@ -416,7 +423,13 @@
     var q = p.split(':');
     $(q[0]).addEventListener('input', function () { st[q[1]] = this.value; renderComp(); guardar(); });
   });
-  ['inUnidad:unidad', 'inAePct:aePct', 'inAeAbs:aeAbs', 'inTe:te'].forEach(function (p) {
+  $('inUnidad').addEventListener('change', function () {
+    if (this.value === '__otra') { $('inUnidadOtra').hidden = false; $('inUnidadOtra').focus(); A().unidad = $('inUnidadOtra').value.trim(); }
+    else { $('inUnidadOtra').hidden = true; A().unidad = this.value; }
+    guardar();
+  });
+  $('inUnidadOtra').addEventListener('input', function () { A().unidad = this.value.trim(); guardar(); });
+  ['inAePct:aePct', 'inAeAbs:aeAbs', 'inTe:te'].forEach(function (p) {
     var q = p.split(':');
     $(q[0]).addEventListener('input', function () { A()[q[1]] = this.value; guardar(); });
   });
@@ -435,7 +448,9 @@
   });
   $('analitoTabs').addEventListener('click', function (e) {
     var b = e.target.closest('button[data-an]'); if (!b) return;
-    st.actual = b.dataset.an; A();
+    st.actual = b.dataset.an;
+    var aa = A();
+    if (!aa.unidad && UNID_SUGERIDA[st.actual]) aa.unidad = UNID_SUGERIDA[st.actual];
     if (st.fuente && st.fuente !== 'manual') aplicarFuente(st.fuente);
     pintarTodo(); guardar();
     $('resOut').hidden = true; $('resEmpty').hidden = false; $('graficas').hidden = true; $('detalle').hidden = true;
@@ -540,5 +555,6 @@
   });
 
   cargar();
+  if (!A().unidad && UNID_SUGERIDA[st.actual]) A().unidad = UNID_SUGERIDA[st.actual];
   pintarTodo();
 })();
