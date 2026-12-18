@@ -144,14 +144,36 @@
              actual: 'WBC', analitos: {} };
   var last = null;
 
-  function nuevo() { return { unidad: '', prec: '', cvR: '', cvWL: '', ver: '', ve: '', tol: '', bajo: '', alto: '', errMax: '', dil: [] }; }
+  function nuevo() {
+    var a = { unidad: '', precM: [], nRep: 5, verM: [], cvR: '', cvWL: '', ve: '', tol: '', bajo: '', alto: '', errMax: '', dil: [] };
+    for (var d = 0; d < 5; d++) a.precM.push(['', '', '', '', '']);
+    for (var v = 0; v < 10; v++) a.verM.push('');
+    return a;
+  }
+  // los analitos guardados antes traían el texto en una sola caja
+  function migrar(a) {
+    if (a.precM == null) {
+      a.precM = lineas(a.prec).map(function (r) { return r.map(String); });
+      a.nRep = a.precM.length ? Math.max.apply(null, a.precM.map(function (r) { return r.length; })) : 5;
+      if (!a.precM.length) { a.nRep = 5; for (var d = 0; d < 5; d++) a.precM.push(['', '', '', '', '']); }
+      a.precM.forEach(function (r) { while (r.length < a.nRep) r.push(''); });
+      delete a.prec;
+    }
+    if (a.verM == null) {
+      var v = [].concat.apply([], lineas(a.ver)).map(String);
+      while (v.length < 10) v.push('');
+      a.verM = v; delete a.ver;
+    }
+    if (!a.nRep) a.nRep = 5;
+    return a;
+  }
   function filaDil(i) { return { r1: '', r2: '', r3: '' }; }
   function A() {
     if (!st.analitos[st.actual]) {
       st.analitos[st.actual] = nuevo();
       for (var i = 0; i < 5; i++) st.analitos[st.actual].dil.push(filaDil(i));
     }
-    return st.analitos[st.actual];
+    return migrar(st.analitos[st.actual]);
   }
   function guardar() { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} }
   function cargar() { try { var v = JSON.parse(localStorage.getItem(KEY) || 'null'); if (v && v.analitos) st = v; } catch (e) {} }
@@ -172,14 +194,15 @@
     var out = { analito: st.actual, unidad: a.unidad, when: new Date() };
 
     // --- Precisión
-    var corr = lineas(a.prec);
+    var corr = a.precM.map(function (r) { return r.map(num).filter(function (x) { return x != null; }); })
+                      .filter(function (r) { return r.length; });
     if (!corr.length) { msg.textContent = 'Captura al menos una corrida de precisión.'; return null; }
     var todos = [].concat.apply([], corr);
     if (todos.length < 3) { msg.textContent = 'Se necesitan al menos tres lecturas de precisión.'; return null; }
     // diseño balanceado: todas las corridas con el mismo número de réplicas
     var n0 = corr[0].length;
     if (corr.length > 1 && corr.some(function (c) { return c.length !== n0; })) {
-      msg.textContent = 'Todas las corridas deben tener el mismo número de réplicas (' + n0 + ' en la primera).';
+      msg.textContent = 'Todas las corridas deben tener el mismo número de réplicas llenas (' + n0 + ' en la primera). Completa o vacía las que falten.';
       return null;
     }
     var p = anova(corr);
@@ -198,8 +221,8 @@
 
     // --- Veracidad
     var ve = num(a.ve), tol = num(a.tol);
-    var lect = lineas(a.ver);
-    var vals = lect.length ? [].concat.apply([], lect) : todos;
+    var lect = a.verM.map(num).filter(function (x) { return x != null; });
+    var vals = lect.length ? lect : todos;
     if (ve != null && vals.length > 1) {
       var m = media(vals), s = de(vals), N = vals.length;
       var sesgo = m - ve, pct = 100 * sesgo / ve;
@@ -302,7 +325,9 @@
   function grafPrec(x) {
     var p = x.prec, W = 460, H = 300, P = { l: 56, r: 16, t: 14, b: 40 };
     var s = svg(W, H, 'Lecturas de precisión en orden de corrida');
-    var corr = lineas(A().prec), todos = [].concat.apply([], corr);
+    var corr = A().precM.map(function (r) { return r.map(num).filter(function (x) { return x != null; }); })
+                        .filter(function (r) { return r.length; });
+    var todos = [].concat.apply([], corr);
     var lo = Math.min.apply(null, todos), hi = Math.max.apply(null, todos);
     var pad = (hi - lo) * 0.25 || Math.abs(p.media) * 0.02 || 1;
     var ax = marco(s, W, H, P, 0.5, todos.length + 0.5, lo - pad, hi + pad,
@@ -513,6 +538,27 @@
       return '<button type="button" class="an-tab' + (a === st.actual ? ' on' : '') + '" data-an="' + esc(a) + '">' + esc(a) + '</button>';
     }).join('');
   }
+  function renderPrec() {
+    var a = A();
+    var th = '<th scope="col">Corrida</th>';
+    for (var c = 0; c < a.nRep; c++) th += '<th scope="col">Réplica ' + (c + 1) + '</th>';
+    th += '<th scope="col"><span class="sr-only">Quitar</span></th>';
+    $('headPrec').innerHTML = th;
+    $('bodyPrec').innerHTML = a.precM.map(function (fila, i) {
+      var tds = '';
+      for (var c = 0; c < a.nRep; c++) {
+        tds += '<td><input data-p="' + i + '" data-c="' + c + '" type="text" inputmode="decimal" value="' + esc(fila[c] || '') + '"></td>';
+      }
+      return '<tr><th scope="row">' + (i + 1) + '</th>' + tds +
+        '<td>' + (a.precM.length > 1 ? '<button type="button" class="lv-x" data-delp="' + i + '" aria-label="Quitar corrida ' + (i + 1) + '">×</button>' : '') + '</td></tr>';
+    }).join('');
+  }
+  function renderVer() {
+    var a = A();
+    $('gridVer').innerHTML = a.verM.map(function (v, i) {
+      return '<label class="vq-c"><span>' + (i + 1) + '</span><input data-v="' + i + '" type="text" inputmode="decimal" value="' + esc(v || '') + '"></label>';
+    }).join('');
+  }
   function renderDil() {
     var a = A();
     $('bodyDil').innerHTML = a.dil.map(function (f, i) {
@@ -532,14 +578,14 @@
     } else {
       $('inUnidad').value = a.unidad || ''; $('inUnidadOtra').hidden = true; $('inUnidadOtra').value = '';
     }
-    [['inPrec','prec'],['inCvR','cvR'],['inCvWL','cvWL'],['inVer','ver'],['inVe','ve'],['inTol','tol'],
+    [['inCvR','cvR'],['inCvWL','cvWL'],['inVe','ve'],['inTol','tol'],
      ['inBajo','bajo'],['inAlto','alto'],['inErrMax','errMax']].forEach(function (q) { $(q[0]).value = a[q[1]]; });
   }
-  function pintarTodo() { renderTabs(); renderCampos(); renderDil(); }
+  function pintarTodo() { renderTabs(); renderCampos(); renderPrec(); renderVer(); renderDil(); }
 
   [['inInst','inst'],['inEquipo','equipo'],['inSerie','serie'],['inMotivo','motivo'],['inMaterial','material'],['inFecha','fecha']]
     .forEach(function (q) { $(q[0]).addEventListener('input', function () { st[q[1]] = this.value; guardar(); }); });
-  [['inPrec','prec'],['inCvR','cvR'],['inCvWL','cvWL'],['inVer','ver'],['inVe','ve'],['inTol','tol'],
+  [['inCvR','cvR'],['inCvWL','cvWL'],['inVe','ve'],['inTol','tol'],
    ['inBajo','bajo'],['inAlto','alto'],['inErrMax','errMax']]
     .forEach(function (q) { $(q[0]).addEventListener('input', function () { A()[q[1]] = this.value; guardar(); }); });
   $('inUnidad').addEventListener('change', function () {
@@ -548,6 +594,43 @@
     guardar();
   });
   $('inUnidadOtra').addEventListener('input', function () { A().unidad = this.value.trim(); guardar(); });
+  $('bodyPrec').addEventListener('input', function (e) {
+    var t = e.target; if (t.dataset.p == null) return;
+    A().precM[+t.dataset.p][+t.dataset.c] = t.value; guardar();
+  });
+  $('bodyPrec').addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-delp]'); if (!b) return;
+    A().precM.splice(+b.dataset.delp, 1); renderPrec(); guardar();
+  });
+  $('addCorrida').addEventListener('click', function () {
+    var a = A();
+    if (a.precM.length >= 12) { $('calcMsg').textContent = 'Máximo doce corridas.'; return; }
+    a.precM.push(new Array(a.nRep).fill('')); renderPrec(); guardar();
+  });
+  $('addRep').addEventListener('click', function () {
+    var a = A();
+    if (a.nRep >= 10) { $('calcMsg').textContent = 'Máximo diez réplicas por corrida.'; return; }
+    a.nRep++; a.precM.forEach(function (r) { r.push(''); }); renderPrec(); guardar();
+  });
+  $('delRep').addEventListener('click', function () {
+    var a = A();
+    if (a.nRep <= 2) { $('calcMsg').textContent = 'Se necesitan al menos dos réplicas.'; return; }
+    a.nRep--; a.precM.forEach(function (r) { r.pop(); }); renderPrec(); guardar();
+  });
+  $('gridVer').addEventListener('input', function (e) {
+    var t = e.target; if (t.dataset.v == null) return;
+    A().verM[+t.dataset.v] = t.value; guardar();
+  });
+  $('addVer').addEventListener('click', function () {
+    var a = A();
+    if (a.verM.length >= 40) { $('calcMsg').textContent = 'Máximo cuarenta lecturas.'; return; }
+    a.verM.push(''); renderVer(); guardar();
+  });
+  $('delVer').addEventListener('click', function () {
+    var a = A();
+    if (a.verM.length <= 2) { $('calcMsg').textContent = 'Se necesitan al menos dos lecturas.'; return; }
+    a.verM.pop(); renderVer(); guardar();
+  });
   $('bodyDil').addEventListener('input', function (e) {
     var t = e.target; if (!t.dataset.k) return;
     A().dil[+t.dataset.i][t.dataset.k] = t.value; guardar();
@@ -594,9 +677,12 @@
     st.actual = 'WBC';
     st.analitos.WBC = {
       unidad: '10E3/µL',
-      prec: '6.90 6.88 6.92 6.85 6.91\n6.87 6.90 6.86 6.93 6.88\n6.95 6.91 6.89 6.94 6.90\n6.84 6.88 6.86 6.90 6.87\n6.92 6.89 6.93 6.88 6.91',
+      nRep: 5,
+      precM: [['6.90','6.88','6.92','6.85','6.91'], ['6.87','6.90','6.86','6.93','6.88'],
+              ['6.95','6.91','6.89','6.94','6.90'], ['6.84','6.88','6.86','6.90','6.87'],
+              ['6.92','6.89','6.93','6.88','6.91']],
       cvR: '2.5', cvWL: '3.0',
-      ver: '6.77\n6.59\n6.84\n6.72\n6.72\n6.99\n6.83\n6.83\n6.75\n6.87',
+      verM: ['6.77','6.59','6.84','6.72','6.72','6.99','6.83','6.83','6.75','6.87'],
       ve: '6.88', tol: '3.2',
       bajo: '3.04', alto: '17.57', errMax: '5',
       dil: [{ r1: '3.03', r2: '3.02', r3: '3.08' }, { r1: '6.45', r2: '6.31', r3: '6.34' },

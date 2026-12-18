@@ -29,3 +29,16 @@
   body.print-lv #detalleBody table, body.print-lv #rpTabla table { margin-bottom: 2mm }
   body.print-lv #rpTabla tbody th { width: 34% }
 }
+
+/* Captura casilla por casilla */
+#tblPrec { table-layout: fixed; min-width: 620px }
+#tblPrec th:first-child, #tblPrec td:first-child { width: 11% }
+#tblPrec th:last-child, #tblPrec td:last-child { width: 7%; text-align: center }
+#tblPrec tbody th { font-weight: 600 }
+.vq-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: var(--space-2xs) var(--space-xs); margin: var(--space-sm) 0 }
+.vq-c { display: flex; align-items: center; gap: 6px }
+.vq-c span { font-size: .78rem; color: var(--color-muted, #506267); min-width: 2ch; text-align: right }
+.vq-c input { width: 100%; min-width: 0; padding: 6px 8px; border: 1px solid var(--color-line, #d7e0e2); border-radius: 8px; background: #fff; font: inherit; font-size: .92rem }
+.vq-c input:focus-visible { outline: 2px solid var(--color-accent, #43C6A5); outline-offset: 1px }
+.lv-rows { display: flex; flex-wrap: wrap; gap: var(--space-sm); justify-content: flex-start }
+.lv-rows .btn { flex: 0 0 auto; min-width: 0 }
