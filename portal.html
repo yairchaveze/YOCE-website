@@ -41,6 +41,7 @@
 <button type="button" class="tile" data-mod="calidad" hidden><span class="t-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6l1 2h3v16H5V5h3z"/><path d="M9 12l2 2 4-4"/></svg></span><span class="t-tx"><span class="t-name">Calidad</span><span class="t-desc">Manual, procedimientos y formatos vigentes</span></span><span class="t-state" data-state="calidad">En construcción</span></button>
 <button type="button" class="tile" data-mod="laboratorio" hidden><span class="t-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6M10 3v6.5L5.5 17a2.5 2.5 0 0 0 2.2 3.7h8.6a2.5 2.5 0 0 0 2.2-3.7L14 9.5V3"/><path d="M7.5 14h9"/></svg></span><span class="t-tx"><span class="t-name">Laboratorio</span><span class="t-desc">Recepción, muestras, captura, validación e informes</span></span><span class="t-state" data-state="laboratorio">Sistema</span></button>
 <button type="button" class="tile" data-mod="yoce" hidden><span class="t-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/><path d="M9 14.5h6M12 11.5v6"/></svg></span><span class="t-tx"><span class="t-name">Predictor YOCE v6</span><span class="t-desc">Dosis CD34+ esperada, registro de casos y validación</span></span><span class="t-state ok" data-state="yoce">Prueba</span></button>
+<button type="button" class="tile" data-mod="rangos" hidden><span class="t-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V5M4 19h16"/><path d="M8 15l3-5 3 3 4-7"/></svg></span><span class="t-tx"><span class="t-name">Rangos de referencia</span><span class="t-desc">Intervalos del laboratorio bajo CLSI EP28-A3c</span></span><span class="t-state ok" data-state="rangos">Laboratorio</span></button>
 <button type="button" class="tile" data-mod="administracion" hidden><span class="t-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h4"/></svg></span><span class="t-tx"><span class="t-name">Administración</span><span class="t-desc">Facturas, contabilidad, precios y cotizaciones</span></span><span class="t-state" data-state="administracion">Facturación</span></button>
 <button type="button" class="tile" data-mod="asesorias" hidden><span class="t-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h9l5 5v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><path d="M14 3v5h5M8 13h8M8 17h5"/></svg></span><span class="t-tx"><span class="t-name">Asesorías</span><span class="t-desc">Protocolos de referencia y guía para nuevas implementaciones</span></span><span class="t-state" data-state="asesorias">Biblioteca</span></button>
 <button type="button" class="tile" data-mod="cultivo" hidden><span class="t-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3v6L4 18a2 2 0 0 0 2 3h12a2 2 0 0 0 2-3l-5-9V3"/><path d="M8 3h8M7 15h10"/></svg></span><span class="t-tx"><span class="t-name">Cultivo celular</span><span class="t-desc">Seguimiento de cultivos y bancos celulares</span></span><span class="t-state" data-state="cultivo">En construcción</span></button>
@@ -139,6 +140,76 @@
         <details class="howto" id="ordHist"><summary>Historial de la orden</summary><ol id="ordHistList"></ol></details>
       </div>
     </section>
+
+<section class="mod" id="m-rangos" hidden>
+  <div class="m-top"><h2>Rangos de referencia</h2><p>Intervalos de referencia del laboratorio siguiendo CLSI EP28-A3c. Lo que calcules aquí se guarda y lo autoriza otra persona antes de quedar vigente.</p></div>
+  <div class="tabs" role="tablist">
+    <button type="button" role="tab" id="tb-rcalc" aria-controls="p-rcalc" aria-selected="true">Calcular</button>
+    <button type="button" role="tab" id="tb-rvig" aria-controls="p-rvig" aria-selected="false">Intervalos guardados</button>
+  </div>
+
+  <div class="panel" role="tabpanel" id="p-rcalc" aria-labelledby="tb-rcalc">
+    <form class="nf" id="rHead" novalidate>
+      <fieldset><legend>Identificación</legend>
+        <label>Institución<input name="centro" placeholder="Nombre del hospital o laboratorio"></label>
+        <label>Unidad del analito<input name="unidad" placeholder="p. ej. g/dL"></label>
+        <label>Método o equipo<input name="metodo" placeholder="p. ej. Sysmex XN-1000"></label>
+      </fieldset>
+    </form>
+<form class="calc" id="calcApp" novalidate>
+    <fieldset>
+      <legend>Parámetro</legend>
+      <div class="an-tabs" id="analitoTabs"></div>
+      <div class="fields two">
+        <div class="f"><label for="newAnalitoInput">Agregar otro analito</label><input id="newAnalitoInput" type="text" maxlength="40" placeholder="p. ej. Ferritina"></div>
+        <div class="f"><label>&nbsp;</label><button class="btn btn--quiet" type="button" id="addAnalitoBtn">Agregar</button></div>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Estratificación</legend>
+      <div class="fields two">
+        <div class="f"><label class="check" for="optSexo"><input type="checkbox" id="optSexo"> Separar por sexo</label><p class="note">Mann-Whitney U. Si p &lt; 0.05, los rangos salen separados.</p></div>
+        <div class="f"><label class="check" for="optEdad"><input type="checkbox" id="optEdad"> Separar por edad</label><p class="note">Kruskal-Wallis entre pediátrico, adulto y adulto mayor.</p></div>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Datos</legend>
+      <div class="data-grid" id="dataGrid">
+        <div class="f"><label for="inputValores">Valores</label><textarea id="inputValores" rows="10" placeholder="13.2&#10;14.5&#10;12.8"></textarea><p class="note">Uno por renglón.</p></div>
+        <div class="f" id="colSexo" hidden><label for="inputSexo">Sexo</label><textarea id="inputSexo" rows="10" placeholder="F&#10;M&#10;F"></textarea><p class="note">M o F, en el mismo orden.</p></div>
+        <div class="f" id="colEdad" hidden><label for="inputEdad">Edad</label><textarea id="inputEdad" rows="10" placeholder="25&#10;34&#10;42"></textarea><p class="note">Años, en el mismo orden.</p></div>
+      </div>
+    </fieldset>
+
+    <div class="go">
+      <div class="go-row"><button class="btn" type="submit">Calcular rangos</button><button class="btn btn--quiet" type="button" id="clearBtn">Limpiar</button></div>
+      <p class="msg" id="calcMsg" role="alert"></p>
+    </div>
+  </form>
+    <div class="rr-out" id="rOut" hidden>
+      <p class="rr-print" id="rrCentro"></p>
+      <p class="rr-print" id="rrMeta"></p>
+      <h3>Resultado</h3>
+      <p class="badge" id="rBadge"></p>
+      <p class="note" id="rGoal"></p>
+      <div id="pruebasSection"></div>
+      <div id="rangosSection"></div>
+      <div class="nf-act">
+        <button type="button" class="btn" id="rSave">Guardar intervalo</button>
+        <button type="button" class="btn btn--quiet" id="rPrint">Imprimir</button>
+        <span class="msg" id="rMsg" role="status" aria-live="polite"></span>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel" role="tabpanel" id="p-rvig" aria-labelledby="tb-rvig" hidden>
+    <p class="note">Un intervalo queda vigente cuando lo autoriza alguien distinto de quien lo calculó. Al autorizar uno nuevo, el anterior del mismo analito queda como reemplazado.</p>
+    <p class="empty" id="rvEmpty" hidden>Todavía no hay intervalos guardados.</p>
+    <ul class="rv" id="rvList"></ul>
+  </div>
+</section>
 
 <section class="mod" id="m-yoce" hidden>
       <div class="m-top"><button type="button" class="back" data-home>Portal</button><h2>Predictor YOCE</h2><span class="pill ok" id="yVer">v6</span></div>
@@ -609,6 +680,7 @@
 <script src="js/yoce-math.js?v=1" defer></script>
 <script src="js/portal-yoce.js?v=5" defer></script>
 <script src="js/portal-qc.js?v=5" defer></script>
+<script src="js/portal-rangos.js?v=1" defer></script>
 <script src="js/portal-scan.js?v=1" defer></script>
 <script src="js/portal-mfg.js?v=12" defer></script>
 <dialog id="dlgDel" class="dlg-scan">

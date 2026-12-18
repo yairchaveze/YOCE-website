@@ -72,3 +72,12 @@
 .r-rangos dd { display: grid; gap: 1px; text-align: right; }
 .r-rangos dd small { color: var(--color-band-muted); font-size: var(--text-xs); }
 @media (max-width: 48rem) { .data-grid { grid-template-columns: minmax(0, 1fr) !important; } }
+
+/* Herramienta que ya vive en el portal: una sola columna */
+.tool--solo { grid-template-columns: minmax(0, 1fr) }
+.tool--solo .tool-intro { display: block }
+.tool--solo .tool-intro p { max-width: 68ch; margin-top: var(--space-sm) }
+.tool--solo .go-row--tool { margin-top: var(--space-lg) }
+.tool--solo .specs { margin-top: var(--space-xl) }
+.tool--solo .go-row--tool { display: flex; flex-wrap: wrap; gap: var(--space-sm); justify-content: flex-start }
+.tool--solo .go-row--tool .btn { flex: 0 0 auto; min-width: 190px }
