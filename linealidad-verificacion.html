@@ -18,7 +18,7 @@
 <link rel="stylesheet" href="yct-theme.css">
 <link rel="stylesheet" href="css/predictor.css?v=18">
 <link rel="stylesheet" href="css/herramientas.css?v=12">
-<link rel="stylesheet" href="css/linealidad.css?v=1">
+<link rel="stylesheet" href="css/linealidad.css?v=3">
 <script>document.documentElement.classList.add('js');</script>
 </head>
 <body>
@@ -70,32 +70,32 @@
     <fieldset>
       <legend>Analito</legend>
       <div class="an-tabs" id="analitoTabs"></div>
-      <div class="fields two">
+      <div class="lv-add">
         <div class="f"><label for="newAnalito">Agregar otro analito</label><input id="newAnalito" type="text" maxlength="40" placeholder="p. ej. Reticulocitos"></div>
-        <div class="f"><label>&nbsp;</label><button class="btn btn--quiet" type="button" id="addAnalito">Agregar</button></div>
+        <button class="btn btn--quiet" type="button" id="addAnalito">Agregar</button>
       </div>
       <div class="fields">
         <div class="f"><label for="inUnidad">Unidad</label><input id="inUnidad" type="text" maxlength="24" placeholder="p. ej. 10E9/L"></div>
-        <div class="f"><label for="inAePct">Error permitido (%)</label><input id="inAePct" type="number" step="0.1" min="0" placeholder="12.5"><p class="note">Se aplica el porcentaje o el absoluto, el que resulte mayor.</p></div>
+        <div class="f"><label for="inAePct">Error permitido (%)</label><input id="inAePct" type="number" step="0.1" min="0" placeholder="12.5"></div>
         <div class="f"><label for="inAeAbs">Error permitido (absoluto)</label><input id="inAeAbs" type="number" step="any" min="0" placeholder="4.5"></div>
+        <div class="f"><label for="inTe">Error total objetivo, TE (%)</label><input id="inTe" type="number" step="0.1" min="0" placeholder="25"></div>
       </div>
-      <div class="fields two">
-        <div class="f"><label for="inTe">Error total objetivo, TE (%)</label><input id="inTe" type="number" step="0.1" min="0" placeholder="25"><p class="note">Define los límites ±TE y ±TE/4 de la gráfica de desviaciones.</p></div>
-      </div>
+      <p class="note">Del error permitido se aplica el porcentaje o el absoluto, el que resulte mayor. El error total objetivo define los límites ±TE y ±TE/4 de la gráfica de desviaciones.</p>
     </fieldset>
 
     <fieldset>
       <legend>Comparador</legend>
-      <div class="seg" id="segComp" role="radiogroup" aria-label="Comparador">
-        <button type="button" role="radio" aria-checked="false" data-comp="pares">Grupo de pares</button>
-        <button type="button" role="radio" aria-checked="true" data-comp="equipo">Otro equipo</button>
-        <button type="button" role="radio" aria-checked="false" data-comp="asignado">Valor asignado</button>
+      <div class="seg" id="segComp">
+        <input type="radio" name="comp" id="cmpPares" value="pares"><label for="cmpPares">Grupo de pares</label>
+        <input type="radio" name="comp" id="cmpEquipo" value="equipo" checked><label for="cmpEquipo">Otro equipo</label>
+        <input type="radio" name="comp" id="cmpAsig" value="asignado"><label for="cmpAsig">Valor asignado</label>
       </div>
       <p class="note" id="compNote"></p>
       <div class="fields two" id="wrapComp2">
         <div class="f" id="wrapEquipoRef"><label for="inEquipoRef">Equipo de referencia</label><input id="inEquipoRef" type="text" maxlength="60" placeholder="p. ej. XN-1000 nº 1"></div>
-        <div class="f" id="wrapPeerPer"><label for="inPeerPer">Periodo del reporte de pares</label><input id="inPeerPer" type="text" maxlength="40" placeholder="p. ej. LN9-A 2026"><p class="note" id="peerWarn"></p></div>
+        <div class="f" id="wrapPeerPer"><label for="inPeerPer">Periodo del reporte de pares</label><input id="inPeerPer" type="text" maxlength="40" placeholder="p. ej. LN9-A 2026"></div>
       </div>
+      <p class="note lv-warn" id="peerWarn"></p>
     </fieldset>
 
     <fieldset>
@@ -208,6 +208,6 @@
 <script src="yct-site.js" defer></script>
 <!-- /yct:footer -->
 <script src="yct-site.js" defer></script>
-<script src="js/linealidad.js?v=1" defer></script>
+<script src="js/linealidad.js?v=2" defer></script>
 </body>
 </html>

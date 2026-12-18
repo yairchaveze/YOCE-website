@@ -359,10 +359,7 @@
     $('wrapPeerPer').hidden = st.comp !== 'pares';
     $('peerWarn').textContent = st.comp === 'pares' && st.peerPer && st.periodo && st.peerPer.trim() !== st.periodo.trim()
       ? 'El periodo del reporte de pares no coincide con el envío evaluado. No es válido arrastrar los valores de otro periodo.' : '';
-    [].forEach.call($('segComp').querySelectorAll('button'), function (b) {
-      b.setAttribute('aria-checked', String(b.dataset.comp === st.comp));
-      b.classList.toggle('on', b.dataset.comp === st.comp);
-    });
+    [].forEach.call($('segComp').querySelectorAll('input'), function (b) { b.checked = b.value === st.comp; });
   }
   function renderCampos() {
     var a = A();
@@ -403,9 +400,9 @@
     if (!v) return;
     st.actual = v; A(); $('newAnalito').value = ''; pintarTodo(); guardar();
   });
-  $('segComp').addEventListener('click', function (e) {
-    var b = e.target.closest('button[data-comp]'); if (!b) return;
-    st.comp = b.dataset.comp; renderComp(); guardar();
+  $('segComp').addEventListener('change', function (e) {
+    if (!e.target.value) return;
+    st.comp = e.target.value; renderComp(); guardar();
   });
   $('btnLimpiar').addEventListener('click', function () {
     delete st.analitos[st.actual]; A(); pintarTodo(); guardar();
