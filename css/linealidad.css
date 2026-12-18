@@ -1,0 +1,67 @@
+/* Verificación de calibración y linealidad (YCT-FMT-012) */
+
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0 }
+
+.lv-tablewrap { overflow-x: auto; margin: var(--space-sm) 0 }
+.lv-t { width: 100%; border-collapse: collapse; font-size: .92rem }
+.lv-t th, .lv-t td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--color-line, #e3eaec); vertical-align: middle }
+.lv-t thead th { font-size: .78rem; text-transform: uppercase; letter-spacing: .04em; color: var(--color-muted, #506267); font-weight: 600; white-space: nowrap }
+.lv-t input { width: 100%; min-width: 7ch; padding: 6px 8px; border: 1px solid var(--color-line, #d7e0e2); border-radius: 8px; background: #fff; font: inherit; font-size: .92rem }
+.lv-t input:focus-visible { outline: 2px solid var(--color-accent, #43C6A5); outline-offset: 1px }
+.lv-t tbody th { font-weight: 600 }
+.lv-x { border: 0; background: none; color: var(--color-muted, #506267); font-size: 1.1rem; line-height: 1; cursor: pointer; padding: 4px 6px; border-radius: 6px }
+.lv-x:hover { background: #eef3f4; color: #0C1A1D }
+.lv-rows { margin-top: var(--space-sm) }
+
+.lv-t--res td, .lv-t--res th { white-space: nowrap; font-variant-numeric: tabular-nums }
+.lv-r--out { color: var(--color-muted, #506267) }
+.lv-r--out th, .lv-r--out td { background: #fdf6f3 }
+
+.lv-graphs { margin-top: var(--space-2xl) }
+.lv-g3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: var(--space-lg); margin-top: var(--space-md) }
+.lv-g3 figure { margin: 0 }
+.lv-g3 figcaption { font-size: .8rem; color: var(--color-muted, #506267); margin-bottom: 6px; line-height: 1.35 }
+.lv-tbl { margin-top: var(--space-2xl) }
+.lv-leg { font-size: .82rem; color: var(--color-muted, #506267); margin-top: var(--space-sm) }
+.lv-k { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin: 0 4px 0 14px; vertical-align: baseline }
+.lv-leg .lv-k:first-child { margin-left: 0 }
+.lv-k--in { background: #0C1A1D }
+.lv-k--out { background: #fff; border: 1.5px solid #c0564a }
+
+/* SVG */
+.lv-ax { font-size: 9px; fill: #506267; font-family: inherit }
+.lv-lab { font-size: 10px; fill: #3d4b4f; font-family: inherit }
+.lv-te-lab { font-size: 9px; fill: #8c9a9e; font-family: inherit }
+.lv-grid { stroke: #eef3f4; stroke-width: 1 }
+.lv-axis, .lv-tick { stroke: #c3cfd2; stroke-width: 1 }
+.lv-zero { stroke: #9aa9ad; stroke-width: 1; stroke-dasharray: 3 3 }
+.lv-lim { fill: none; stroke: #c0564a; stroke-width: 1.4 }
+.lv-te { fill: none; stroke: #c0564a; stroke-width: 1.2 }
+.lv-te4 { fill: none; stroke: #d8a24a; stroke-width: 1; stroke-dasharray: 4 3 }
+.lv-fit { stroke: #0C1A1D; stroke-width: 1.6 }
+.lv-ext { stroke: #9aa9ad; stroke-width: 1.2; stroke-dasharray: 5 4 }
+.lv-pt { fill: #0C1A1D }
+.lv-pt--out { fill: #fff; stroke: #c0564a; stroke-width: 1.6 }
+
+/* Hoja imprimible */
+.rp-g3 { display: grid; grid-template-columns: 1fr 1fr; gap: 10mm 8mm }
+.rp-g3 figure { margin: 0; break-inside: avoid }
+.rp-g3 figcaption { font-size: 7.5pt; color: #506267; margin-bottom: 3px; line-height: 1.3 }
+.rp-note { font-size: 8pt; color: #3d4b4f; margin-top: 6mm }
+
+@media print {
+  body.print-lv .lv-tablewrap { overflow: visible }
+  body.print-lv .lv-t--res { font-size: 7pt; table-layout: fixed; width: 100% }
+  body.print-lv .lv-t--res th, body.print-lv .lv-t--res td { white-space: normal; padding: 3px 4px; word-break: break-word }
+  body.print-lv .lv-t--res thead th { font-size: 6pt; letter-spacing: .02em }
+  body.print-lv .rp-leg { font-size: 7.5pt; color: #506267; margin-top: 3mm }
+  body.print-lv .rp-leg .lv-k { width: 7px; height: 7px }
+  body.print-lv .rp-g3 svg { max-height: 62mm }
+  body.print-lv #rpTabla { break-inside: avoid }
+  body.print-lv .rp-g3 { break-inside: avoid }
+}
+
+@media (max-width: 700px) {
+  .lv-t { font-size: .86rem }
+  .lv-t th, .lv-t td { padding: 5px 6px }
+}
