@@ -77,14 +77,16 @@
       <div class="fields">
         <div class="f"><label for="inUnidad">Unidad</label><select id="inUnidad">
           <option value="">Elige la unidad</option>
-          <option value="10E9/L">10E9/L (10E3/µL)</option>
-          <option value="10E12/L">10E12/L (10E6/µL)</option>
+          <option value="10E3/µL">10E3/µL (10E9/L)</option>
+          <option value="10E6/µL">10E6/µL (10E12/L)</option>
           <option value="g/dL">g/dL</option>
           <option value="g/L">g/L</option>
           <option value="%">%</option>
           <option value="L/L">L/L</option>
           <option value="fL">fL</option>
           <option value="pg">pg</option>
+          <option value="10E9/L">10E9/L</option>
+          <option value="10E12/L">10E12/L</option>
           <option value="__otra">Otra…</option>
         </select><input id="inUnidadOtra" type="text" maxlength="24" placeholder="Escribe la unidad" hidden></div>
         <div class="f"><label for="inAePct">Error permitido (%)</label><input id="inAePct" type="number" step="0.1" min="0" placeholder="12.5"></div>
@@ -230,6 +232,6 @@
 <script src="yct-site.js" defer></script>
 <!-- /yct:footer -->
 <script src="yct-site.js" defer></script>
-<script src="js/linealidad.js?v=4" defer></script>
+<script src="js/linealidad.js?v=5" defer></script>
 </body>
 </html>
