@@ -31,9 +31,12 @@
 }
 
 /* Captura casilla por casilla */
-#tblPrec { table-layout: fixed; min-width: 620px }
-#tblPrec th:first-child, #tblPrec td:first-child { width: 11% }
-#tblPrec th:last-child, #tblPrec td:last-child { width: 7%; text-align: center }
+#tblPrec { table-layout: auto; min-width: 100% }
+#tblPrec th, #tblPrec td { white-space: nowrap }
+#tblPrec thead th { text-align: center }
+#tblPrec td input { min-width: 72px }
+#tblPrec th:first-child, #tblPrec td:first-child { width: 1%; text-align: left }
+#tblPrec th:last-child, #tblPrec td:last-child { width: 1%; text-align: center }
 #tblPrec tbody th { font-weight: 600 }
 .vq-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: var(--space-2xs) var(--space-xs); margin: var(--space-sm) 0 }
 .vq-c { display: flex; align-items: center; gap: 6px }

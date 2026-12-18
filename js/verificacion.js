@@ -150,17 +150,46 @@
     for (var v = 0; v < 10; v++) a.verM.push('');
     return a;
   }
+  var MAX_REP = 10;
+  // reparte una tira larga de lecturas en corridas parejas
+  function repartir(vals) {
+    var n = vals.length;
+    if (n <= MAX_REP) return { filas: [vals.slice()], nRep: Math.max(n, 2) };
+    var nRep = 5, orden = [5, 4, 3, 2, 6, 7, 8, 9, 10];
+    for (var k = 0; k < orden.length; k++) { if (n % orden[k] === 0) { nRep = orden[k]; break; } }
+    var filas = [];
+    for (var i = 0; i < n; i += nRep) filas.push(vals.slice(i, i + nRep));
+    var ult = filas[filas.length - 1];
+    while (ult.length < nRep) ult.push('');
+    return { filas: filas, nRep: nRep };
+  }
   // los analitos guardados antes traían el texto en una sola caja
   function migrar(a) {
     if (a.precM == null) {
-      a.precM = lineas(a.prec).map(function (r) { return r.map(String); });
-      a.nRep = a.precM.length ? Math.max.apply(null, a.precM.map(function (r) { return r.length; })) : 5;
-      if (!a.precM.length) { a.nRep = 5; for (var d = 0; d < 5; d++) a.precM.push(['', '', '', '', '']); }
-      a.precM.forEach(function (r) { while (r.length < a.nRep) r.push(''); });
+      var fil = String(a.prec || '').split(/\n+/)
+        .map(function (l) { return l.split(/[\s,;]+/).filter(function (t) { return t !== '' && num(t) != null; }); })
+        .filter(function (r) { return r.length; });
+      if (!fil.length) {
+        a.nRep = 5; a.precM = [];
+        for (var d = 0; d < 5; d++) a.precM.push(['', '', '', '', '']);
+      } else if (fil.length === 1) {
+        var r = repartir(fil[0]);
+        a.precM = r.filas; a.nRep = r.nRep;
+      } else {
+        a.nRep = Math.min(MAX_REP, Math.max.apply(null, fil.map(function (r) { return r.length; })));
+        a.precM = fil.map(function (r) { return r.slice(0, a.nRep); });
+        a.precM.forEach(function (r) { while (r.length < a.nRep) r.push(''); });
+      }
       delete a.prec;
     }
+    // una tabla con demasiadas columnas no se puede leer: se reparte en corridas
+    if (a.nRep > MAX_REP) {
+      var todos = [].concat.apply([], a.precM).filter(function (v) { return String(v).trim() !== ''; });
+      var rr = repartir(todos);
+      a.precM = rr.filas; a.nRep = rr.nRep;
+    }
     if (a.verM == null) {
-      var v = [].concat.apply([], lineas(a.ver)).map(String);
+      var v = String(a.ver || '').split(/[\s,;\n]+/).filter(function (t) { return t !== '' && num(t) != null; });
       while (v.length < 10) v.push('');
       a.verM = v; delete a.ver;
     }
@@ -541,7 +570,7 @@
   function renderPrec() {
     var a = A();
     var th = '<th scope="col">Corrida</th>';
-    for (var c = 0; c < a.nRep; c++) th += '<th scope="col">Réplica ' + (c + 1) + '</th>';
+    for (var c = 0; c < a.nRep; c++) th += '<th scope="col">R' + (c + 1) + '</th>';
     th += '<th scope="col"><span class="sr-only">Quitar</span></th>';
     $('headPrec').innerHTML = th;
     $('bodyPrec').innerHTML = a.precM.map(function (fila, i) {
@@ -609,7 +638,7 @@
   });
   $('addRep').addEventListener('click', function () {
     var a = A();
-    if (a.nRep >= 10) { $('calcMsg').textContent = 'Máximo diez réplicas por corrida.'; return; }
+    if (a.nRep >= MAX_REP) { $('calcMsg').textContent = 'Máximo ' + MAX_REP + ' réplicas por corrida; si necesitas más lecturas, agrega corridas.'; return; }
     a.nRep++; a.precM.forEach(function (r) { r.push(''); }); renderPrec(); guardar();
   });
   $('delRep').addEventListener('click', function () {
