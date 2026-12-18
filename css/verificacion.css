@@ -1,0 +1,31 @@
+/* Verificación del desempeño de un equipo (YCT-FMT-013) */
+
+.lv-l2 { margin-top: var(--space-sm) }
+.vq-h { font-size: 1.02rem; margin: var(--space-lg) 0 var(--space-2xs) }
+.vq-h small { font-weight: 400; color: var(--color-muted, #506267); font-size: .8rem; margin-left: .5em }
+.vq-ok { color: #27705c; font-weight: 600 }
+.vq-no { color: #a8452f; font-weight: 600 }
+#detalleBody table { margin-bottom: var(--space-md) }
+#detalleBody tbody th { font-weight: 500; color: var(--color-muted, #506267); width: 34% }
+#tblDil { table-layout: fixed; min-width: 520px }
+#tblDil th:first-child, #tblDil td:first-child { width: 12% }
+#tblDil th:last-child, #tblDil td:last-child { width: 8%; text-align: center }
+#tblDil tbody th { font-weight: 600 }
+.lv-stem { stroke: #9aa9ad; stroke-width: 1 }
+
+@media print {
+  /* pie propio de este formato */
+  @page {
+    size: letter; margin: 12mm 14mm 16mm;
+    @bottom-left { content: "YCT-FMT-013, versión 01, emisión 18/12/2026"; font: 7.5pt sans-serif; color: #506267 }
+    @bottom-center { content: "Página " counter(page) " de " counter(pages); font: 7.5pt sans-serif; color: #506267 }
+    @bottom-right { content: "yocelltherapy.com"; font: 7.5pt sans-serif; color: #506267 }
+  }
+  /* las tablas pueden repartirse entre paginas, para no dejar hojas a medias */
+  body.print-lv #rpTabla { break-inside: auto }
+  body.print-lv #rpTabla table { break-inside: auto }
+  body.print-lv #rpTabla tr { break-inside: avoid }
+  body.print-lv .vq-h { font-size: 8.5pt; margin: 3mm 0 1mm; break-after: avoid }
+  body.print-lv #detalleBody table, body.print-lv #rpTabla table { margin-bottom: 2mm }
+  body.print-lv #rpTabla tbody th { width: 34% }
+}
