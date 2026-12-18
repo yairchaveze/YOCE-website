@@ -77,8 +77,8 @@
       <div class="fields">
         <div class="f"><label for="inUnidad">Unidad</label><select id="inUnidad">
           <option value="">Elige la unidad</option>
-          <option value="10E3/µL">10E3/µL (10E9/L)</option>
-          <option value="10E6/µL">10E6/µL (10E12/L)</option>
+          <option value="10E3/µL">10E3/µL</option>
+          <option value="10E6/µL">10E6/µL</option>
           <option value="g/dL">g/dL</option>
           <option value="g/L">g/L</option>
           <option value="%">%</option>
@@ -88,7 +88,7 @@
           <option value="10E9/L">10E9/L</option>
           <option value="10E12/L">10E12/L</option>
           <option value="__otra">Otra…</option>
-        </select><input id="inUnidadOtra" type="text" maxlength="24" placeholder="Escribe la unidad" hidden></div>
+        </select><input id="inUnidadOtra" type="text" maxlength="24" placeholder="Escribe la unidad" hidden><p class="note">Solo cambia cómo se imprime: 10E3/µL y 10E9/L son la misma cantidad, igual que 10E6/µL y 10E12/L. Elige la que usa tu laboratorio.</p></div>
         <div class="f"><label for="inAePct">Error permitido (%)</label><input id="inAePct" type="number" step="0.1" min="0" placeholder="12.5"></div>
         <div class="f"><label for="inAeAbs">Error permitido (absoluto)</label><input id="inAeAbs" type="number" step="any" min="0" placeholder="4.5"></div>
         <div class="f"><label for="inTe">Error total objetivo, TE (%)</label><input id="inTe" type="number" step="0.1" min="0" placeholder="25"></div>
@@ -232,6 +232,6 @@
 <script src="yct-site.js" defer></script>
 <!-- /yct:footer -->
 <script src="yct-site.js" defer></script>
-<script src="js/linealidad.js?v=5" defer></script>
+<script src="js/linealidad.js?v=6" defer></script>
 </body>
 </html>
