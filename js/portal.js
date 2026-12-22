@@ -33,9 +33,10 @@
     $('hello').textContent = 'Hola, ' + p.name.split(' ')[0] + '.';
     document.querySelectorAll('.tile').forEach(function (b) { b.hidden = b.dataset.mod === 'usuarios' ? !p.admin : p.modules.indexOf(b.dataset.mod) < 0; });
     view('home');
-    if (location.hash === '#yoce' && p.modules.indexOf('yoce') >= 0) {
-      var openY = function () { var t = document.querySelector('.tile[data-mod="yoce"]'); history.replaceState(null, '', location.pathname); if (t) t.click(); };
-      if (document.readyState === 'complete') openY(); else window.addEventListener('load', openY);
+    var pedido = (location.hash || '').slice(1);
+    if (pedido && p.modules.indexOf(pedido) >= 0) {
+      var abrir = function () { var t = document.querySelector('.tile[data-mod="' + pedido + '"]'); history.replaceState(null, '', location.pathname); if (t) t.click(); };
+      if (document.readyState === 'complete') abrir(); else window.addEventListener('load', abrir);
     }
     ['laboratorio', 'administracion', 'asesorias', 'qc'].forEach(function (k) { if (p.modules.indexOf(k) >= 0 && document.querySelector('[data-state="' + k + '"]')) document.querySelector('[data-state="' + k + '"]').classList.add('ok'); });
     if (p.modules.indexOf('calidad') >= 0) {

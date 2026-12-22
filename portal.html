@@ -11,6 +11,7 @@
 <link rel="preload" href="fonts/bricolage-grotesque-latin-300-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/lab-report.css?v=2">
 <link rel="stylesheet" href="css/calidad.css?v=20261217y">
+<link rel="stylesheet" href="css/protocolo.css?v=1">
 </head>
 <body data-api="https://yocelltherapy-calidad.yairchaveze.workers.dev">
 <div class="app">
@@ -42,6 +43,7 @@
 <button type="button" class="tile" data-mod="laboratorio" hidden><span class="t-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6M10 3v6.5L5.5 17a2.5 2.5 0 0 0 2.2 3.7h8.6a2.5 2.5 0 0 0 2.2-3.7L14 9.5V3"/><path d="M7.5 14h9"/></svg></span><span class="t-tx"><span class="t-name">Laboratorio</span><span class="t-desc">Recepción, muestras, captura, validación e informes</span></span><span class="t-state" data-state="laboratorio">Sistema</span></button>
 <button type="button" class="tile" data-mod="yoce" hidden><span class="t-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/><path d="M9 14.5h6M12 11.5v6"/></svg></span><span class="t-tx"><span class="t-name">Predictor YOCE v6</span><span class="t-desc">Dosis CD34+ esperada, registro de casos y validación</span></span><span class="t-state ok" data-state="yoce">Prueba</span></button>
 <button type="button" class="tile" data-mod="rangos" hidden><span class="t-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V5M4 19h16"/><path d="M8 15l3-5 3 3 4-7"/></svg></span><span class="t-tx"><span class="t-name">Rangos de referencia</span><span class="t-desc">Intervalos del laboratorio bajo CLSI EP28-A3c</span></span><span class="t-state ok" data-state="rangos">Laboratorio</span></button>
+<button type="button" class="tile" data-mod="protocolo" hidden><span class="t-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V4M4 20h16"/><path d="M7 17c2-7 4-9 6-9s3 3 7 3"/><circle cx="13" cy="8" r="1.4"/></svg></span><span class="t-tx"><span class="t-name">Protocolo PD-1</span><span class="t-desc">Resultados, inmunorreconstitución y seguimiento HE25-00023</span></span><span class="t-state ok" data-state="protocolo">Investigación</span></button>
 <button type="button" class="tile" data-mod="administracion" hidden><span class="t-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h4"/></svg></span><span class="t-tx"><span class="t-name">Administración</span><span class="t-desc">Facturas, contabilidad, precios y cotizaciones</span></span><span class="t-state" data-state="administracion">Facturación</span></button>
 <button type="button" class="tile" data-mod="asesorias" hidden><span class="t-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h9l5 5v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><path d="M14 3v5h5M8 13h8M8 17h5"/></svg></span><span class="t-tx"><span class="t-name">Asesorías</span><span class="t-desc">Protocolos de referencia y guía para nuevas implementaciones</span></span><span class="t-state" data-state="asesorias">Biblioteca</span></button>
 <button type="button" class="tile" data-mod="cultivo" hidden><span class="t-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3v6L4 18a2 2 0 0 0 2 3h12a2 2 0 0 0 2-3l-5-9V3"/><path d="M8 3h8M7 15h10"/></svg></span><span class="t-tx"><span class="t-name">Cultivo celular</span><span class="t-desc">Seguimiento de cultivos y bancos celulares</span></span><span class="t-state" data-state="cultivo">En construcción</span></button>
@@ -208,6 +210,262 @@
     <p class="note">Un intervalo queda vigente cuando lo autoriza alguien distinto de quien lo calculó. Al autorizar uno nuevo, el anterior del mismo analito queda como reemplazado.</p>
     <p class="empty" id="rvEmpty" hidden>Todavía no hay intervalos guardados.</p>
     <ul class="rv" id="rvList"></ul>
+  </div>
+</section>
+
+<section class="mod" id="m-protocolo" hidden>
+  <div class="m-top"><button type="button" class="back" data-home>Portal</button><h2>Protocolo PD-1 post-TCPH</h2><span class="pill ok" id="ptReclut">—</span></div>
+  <p class="pt-sub">Expresión de PD-1 en subpoblaciones de linfocitos T en la inmunorreconstitución post-trasplante alogénico de células progenitoras hematopoyéticas en pacientes mexicanos con leucemia aguda. Registro HE25-00023.</p>
+  <div class="tabs" role="tablist" aria-label="Protocolo PD-1">
+    <button type="button" role="tab" id="tb-ptres" aria-controls="p-ptres" aria-selected="true">Resultados</button>
+    <button type="button" role="tab" id="tb-ptpac" aria-controls="p-ptpac" aria-selected="false">Pacientes</button>
+    <button type="button" role="tab" id="tb-ptcap" aria-controls="p-ptcap" aria-selected="false">Captura</button>
+    <button type="button" role="tab" id="tb-ptcfg" aria-controls="p-ptcfg" aria-selected="false">Ajustes</button>
+  </div>
+
+  <!-- RESULTADOS -->
+  <div class="panel" role="tabpanel" id="p-ptres" aria-labelledby="tb-ptres">
+    <div class="pt-kpi" id="ptKpi"></div>
+
+    <div class="pt-card">
+      <h3>Avance del reclutamiento</h3>
+      <div class="pt-bars" id="ptAvance"></div>
+      <p class="note" id="ptAvanceNota"></p>
+    </div>
+
+    <div class="pt-card">
+      <h3>Reconstitución de linfocitos T</h3>
+      <div class="pt-ctl">
+        <div class="seg seg--sm" role="group" aria-label="Población">
+          <input type="radio" name="ptPob" id="ptPobCd3" value="cd3" checked><label for="ptPobCd3">CD3</label>
+          <input type="radio" name="ptPob" id="ptPobCd4" value="cd4"><label for="ptPobCd4">CD4</label>
+          <input type="radio" name="ptPob" id="ptPobCd8" value="cd8"><label for="ptPobCd8">CD8</label>
+          <input type="radio" name="ptPob" id="ptPobAll" value="all"><label for="ptPobAll">Las tres</label>
+        </div>
+        <label class="check" for="ptLog"><input type="checkbox" id="ptLog" checked> Escala logarítmica</label>
+        <label class="check" for="ptIndiv"><input type="checkbox" id="ptIndiv" checked> Mostrar cada paciente</label>
+      </div>
+      <div class="pt-plot" id="ptRecon"></div>
+      <p class="note">Mediana por visita con el rango intercuartílico. Cada línea delgada es un paciente. El eje es el día post-trasplante; la cosecha se grafica antes del día 0.</p>
+    </div>
+
+    <div class="pt-card">
+      <h3>Cociente CD4:CD8</h3>
+      <div class="pt-plot" id="ptRatio"></div>
+      <p class="note">La línea punteada marca el cociente de 1.0. Por debajo, el compartimento CD8 predomina.</p>
+    </div>
+
+    <div class="pt-card">
+      <h3>Subpoblaciones de memoria</h3>
+      <div class="pt-ctl">
+        <div class="seg seg--sm" role="group" aria-label="Linaje">
+          <input type="radio" name="ptLin" id="ptLin4" value="4" checked><label for="ptLin4">CD4</label>
+          <input type="radio" name="ptLin" id="ptLin8" value="8"><label for="ptLin8">CD8</label>
+        </div>
+      </div>
+      <div class="pt-plot" id="ptSub"></div>
+      <p class="note">Distribución de Tn, Tscm, Tcm, Tem y Temra por visita, como mediana del porcentaje dentro del linaje.</p>
+    </div>
+
+    <div class="pt-card">
+      <h3>Expresión de PD-1</h3>
+      <div class="pt-ctl">
+        <div class="seg seg--sm" role="group" aria-label="Linaje PD-1">
+          <input type="radio" name="ptPd" id="ptPd4" value="4" checked><label for="ptPd4">CD4</label>
+          <input type="radio" name="ptPd" id="ptPd8" value="8"><label for="ptPd8">CD8</label>
+        </div>
+      </div>
+      <div class="pt-plot" id="ptPd1"></div>
+      <p class="note" id="ptPdNota"></p>
+    </div>
+
+    <div class="pt-card">
+      <h3>Recuperación hematológica</h3>
+      <div class="pt-ctl">
+        <div class="seg seg--sm" role="group" aria-label="Parámetro">
+          <input type="radio" name="ptBh" id="ptBhNeu" value="neu" checked><label for="ptBhNeu">Neutrophils</label>
+          <input type="radio" name="ptBh" id="ptBhLin" value="lin"><label for="ptBhLin">Lymphocytes</label>
+          <input type="radio" name="ptBh" id="ptBhMono" value="mono"><label for="ptBhMono">Monocytes</label>
+          <input type="radio" name="ptBh" id="ptBhPlaq" value="plaq"><label for="ptBhPlaq">Platelets</label>
+          <input type="radio" name="ptBh" id="ptBhHb" value="hb"><label for="ptBhHb">Hemoglobin</label>
+        </div>
+      </div>
+      <div class="pt-plot" id="ptBh"></div>
+      <p class="note">Mediana por visita con el rango intercuartílico.</p>
+    </div>
+
+    <div class="pt-card">
+      <h3>Seguimiento por paciente</h3>
+      <div class="pt-grid" id="ptMatriz"></div>
+      <p class="note">Cada celda es una visita: verde si ya tiene citometría, hueca si falta. La ventana es de ±7 días.</p>
+    </div>
+
+    <div class="nf-act">
+      <button type="button" class="btn btn--quiet" id="ptRefresh">Actualizar</button>
+      <button type="button" class="btn btn--quiet" id="ptExport">Descargar datos (CSV)</button>
+      <span class="msg" id="ptResMsg" role="status" aria-live="polite"></span>
+    </div>
+  </div>
+
+  <!-- PACIENTES -->
+  <div class="panel" role="tabpanel" id="p-ptpac" aria-labelledby="tb-ptpac" hidden>
+    <form class="nf" id="ptPacForm" novalidate>
+      <fieldset><legend>Paciente</legend>
+        <input type="hidden" name="id">
+        <div class="fields three">
+          <div class="f"><label for="ptCodigo">Código</label><input id="ptCodigo" name="codigo" maxlength="20" placeholder="P01"></div>
+          <div class="f"><label for="ptDx">Diagnóstico</label><select id="ptDx" name="dx"><option value="">—</option><option>LLA-B</option><option>LLA-T</option><option>LMA</option><option>LMC</option><option>Otro</option></select></div>
+          <div class="f"><label for="ptD0">Fecha del trasplante (día 0)</label><input id="ptD0" name="d0" type="date"></div>
+        </div>
+        <div class="fields three">
+          <div class="f"><label for="ptSexo">Sexo</label><select id="ptSexo" name="sexo"><option value="">—</option><option value="F">F</option><option value="M">M</option></select></div>
+          <div class="f"><label for="ptEdad">Edad (años)</label><input id="ptEdad" name="edad" type="number" min="0" max="120" step="1"></div>
+          <div class="f"><label for="ptDonador">Donador</label><select id="ptDonador" name="donador"><option value="">—</option><option>HLA-idéntico</option><option>Haploidéntico</option><option>No emparentado</option><option>Donador sano (control)</option></select></div>
+        </div>
+        <div class="fields three">
+          <div class="f"><label for="ptCd34">CD34+ infundidas (×10⁶/kg)</label><input id="ptCd34" name="cd34" type="number" step="0.01" min="0"></div>
+          <div class="f"><label for="ptInjerto">Día de injerto de neutrófilos</label><input id="ptInjerto" name="injerto" type="number" step="1" min="0"></div>
+          <div class="f"><label for="ptEstado">Estado</label><select id="ptEstado" name="estado"><option value="activo">En seguimiento</option><option value="salida">Salida del estudio</option><option value="control">Control de referencia</option></select></div>
+        </div>
+        <div class="fields one">
+          <div class="f"><label for="ptProfilaxis">Profilaxis de enfermedad de injerto contra hospedero</label><input id="ptProfilaxis" name="profilaxis" maxlength="60" placeholder="PTCy + tacrolimus + micofenolato"></div>
+        </div>
+        <div class="fields one">
+          <div class="f"><label for="ptNota">Nota</label><input id="ptNota" name="nota" maxlength="300"></div>
+        </div>
+      </fieldset>
+      <div class="nf-act">
+        <button type="submit" class="btn" id="ptPacSave">Guardar paciente</button>
+        <button type="button" class="btn btn--quiet" id="ptPacNew">Nuevo</button>
+        <span class="msg" id="ptPacMsg" role="status" aria-live="polite"></span>
+      </div>
+    </form>
+    <p class="empty" id="ptPacEmpty" hidden>Todavía no hay pacientes registrados.</p>
+    <ul class="rv" id="ptPacList"></ul>
+  </div>
+
+  <!-- CAPTURA -->
+  <div class="panel" role="tabpanel" id="p-ptcap" aria-labelledby="tb-ptcap" hidden>
+    <form class="nf" id="ptVisForm" novalidate>
+      <input type="hidden" name="id">
+      <fieldset><legend>Visita</legend>
+        <div class="fields three">
+          <div class="f"><label for="ptVPac">Paciente</label><select id="ptVPac" name="paciente"></select></div>
+          <div class="f"><label for="ptVVis">Visita</label><select id="ptVVis" name="visita">
+            <option value="cosecha">Cosecha (injerto)</option>
+            <option value="d0">Día 0, previo a la infusión</option>
+            <option value="d30" selected>Día +30</option>
+            <option value="d60">Día +60</option>
+            <option value="d100">Día +100</option>
+            <option value="d180">Día +180</option>
+            <option value="d365">Día +365</option>
+          </select></div>
+          <div class="f"><label for="ptVFecha">Fecha de la toma</label><input id="ptVFecha" name="fecha" type="date"></div>
+        </div>
+        <p class="note" id="ptVVentana"></p>
+      </fieldset>
+
+      <fieldset><legend>Biometría hemática</legend>
+        <div class="fields three">
+          <div class="f"><label for="ptLeu">Leucocitos (10E3/µL)</label><input id="ptLeu" name="leu" type="number" step="0.01" min="0"></div>
+          <div class="f"><label for="ptNeu">Neutrófilos (células/µL)</label><input id="ptNeu" name="neu" type="number" step="1" min="0"></div>
+          <div class="f"><label for="ptLin">Linfocitos (células/µL)</label><input id="ptLin" name="lin" type="number" step="1" min="0"></div>
+        </div>
+        <div class="fields three">
+          <div class="f"><label for="ptMono">Monocitos (células/µL)</label><input id="ptMono" name="mono" type="number" step="1" min="0"></div>
+          <div class="f"><label for="ptPlaq">Plaquetas (10E3/µL)</label><input id="ptPlaq" name="plaq" type="number" step="1" min="0"></div>
+          <div class="f"><label for="ptHb">Hemoglobina (g/dL)</label><input id="ptHb" name="hb" type="number" step="0.1" min="0"></div>
+        </div>
+      </fieldset>
+
+      <fieldset><legend>Citometría de flujo</legend>
+        <div class="fields three">
+          <div class="f"><label for="ptEv3">Eventos CD3+ adquiridos</label><input id="ptEv3" name="eventos3" type="number" step="1" min="0"></div>
+          <div class="f"><label for="ptFactor">Factor de dilución</label><input id="ptFactor" name="factor" type="number" step="0.01" min="0" value="1"></div>
+          <div class="f"><label for="ptCd3">CD3+ (células/µL)</label><input id="ptCd3" name="cd3" type="number" step="0.1" min="0"></div>
+        </div>
+        <p class="note" id="ptCitoNota">Si capturas los eventos y el factor, el absoluto se calcula con células/µL = (eventos ÷ 450 µL) × factor de dilución. Las muestras con menos de 100 eventos CD3+ se marcan como excluidas.</p>
+        <div class="fields three">
+          <div class="f"><label for="ptPcd4">CD4+ dentro de CD3+ (%)</label><input id="ptPcd4" name="pcd4" type="number" step="0.1" min="0" max="100"></div>
+          <div class="f"><label for="ptCd4">CD4+ (células/µL)</label><input id="ptCd4" name="cd4" type="number" step="0.1" min="0"></div>
+          <div class="f"><label for="ptPcd8">CD8+ dentro de CD3+ (%)</label><input id="ptPcd8" name="pcd8" type="number" step="0.1" min="0" max="100"></div>
+        </div>
+        <div class="fields three">
+          <div class="f"><label for="ptCd8">CD8+ (células/µL)</label><input id="ptCd8" name="cd8" type="number" step="0.1" min="0"></div>
+          <div class="f"><label class="check" for="ptExcl"><input type="checkbox" id="ptExcl" name="excluida"> Muestra excluida del análisis</label></div>
+          <div class="f"></div>
+        </div>
+      </fieldset>
+
+      <fieldset><legend>Subpoblaciones dentro de CD4+ (%)</legend>
+        <div class="fields five">
+          <div class="f"><label for="pts4tn">Tn</label><input id="pts4tn" data-sub="sub4" data-k="tn" type="number" step="0.01" min="0" max="100"></div>
+          <div class="f"><label for="pts4tscm">Tscm</label><input id="pts4tscm" data-sub="sub4" data-k="tscm" type="number" step="0.01" min="0" max="100"></div>
+          <div class="f"><label for="pts4tcm">Tcm</label><input id="pts4tcm" data-sub="sub4" data-k="tcm" type="number" step="0.01" min="0" max="100"></div>
+          <div class="f"><label for="pts4tem">Tem</label><input id="pts4tem" data-sub="sub4" data-k="tem" type="number" step="0.01" min="0" max="100"></div>
+          <div class="f"><label for="pts4temra">Temra</label><input id="pts4temra" data-sub="sub4" data-k="temra" type="number" step="0.01" min="0" max="100"></div>
+        </div>
+        <p class="note" id="pts4Sum"></p>
+      </fieldset>
+
+      <fieldset><legend>Subpoblaciones dentro de CD8+ (%)</legend>
+        <div class="fields five">
+          <div class="f"><label for="pts8tn">Tn</label><input id="pts8tn" data-sub="sub8" data-k="tn" type="number" step="0.01" min="0" max="100"></div>
+          <div class="f"><label for="pts8tscm">Tscm</label><input id="pts8tscm" data-sub="sub8" data-k="tscm" type="number" step="0.01" min="0" max="100"></div>
+          <div class="f"><label for="pts8tcm">Tcm</label><input id="pts8tcm" data-sub="sub8" data-k="tcm" type="number" step="0.01" min="0" max="100"></div>
+          <div class="f"><label for="pts8tem">Tem</label><input id="pts8tem" data-sub="sub8" data-k="tem" type="number" step="0.01" min="0" max="100"></div>
+          <div class="f"><label for="pts8temra">Temra</label><input id="pts8temra" data-sub="sub8" data-k="temra" type="number" step="0.01" min="0" max="100"></div>
+        </div>
+        <p class="note" id="pts8Sum"></p>
+      </fieldset>
+
+      <fieldset><legend>PD-1+ dentro de cada subpoblación CD4+ (%)</legend>
+        <div class="fields five">
+          <div class="f"><label for="ptp4tn">Tn</label><input id="ptp4tn" data-sub="pd4" data-k="tn" type="number" step="0.01" min="0" max="100"></div>
+          <div class="f"><label for="ptp4tscm">Tscm</label><input id="ptp4tscm" data-sub="pd4" data-k="tscm" type="number" step="0.01" min="0" max="100"></div>
+          <div class="f"><label for="ptp4tcm">Tcm</label><input id="ptp4tcm" data-sub="pd4" data-k="tcm" type="number" step="0.01" min="0" max="100"></div>
+          <div class="f"><label for="ptp4tem">Tem</label><input id="ptp4tem" data-sub="pd4" data-k="tem" type="number" step="0.01" min="0" max="100"></div>
+          <div class="f"><label for="ptp4temra">Temra</label><input id="ptp4temra" data-sub="pd4" data-k="temra" type="number" step="0.01" min="0" max="100"></div>
+        </div>
+      </fieldset>
+
+      <fieldset><legend>PD-1+ dentro de cada subpoblación CD8+ (%)</legend>
+        <div class="fields five">
+          <div class="f"><label for="ptp8tn">Tn</label><input id="ptp8tn" data-sub="pd8" data-k="tn" type="number" step="0.01" min="0" max="100"></div>
+          <div class="f"><label for="ptp8tscm">Tscm</label><input id="ptp8tscm" data-sub="pd8" data-k="tscm" type="number" step="0.01" min="0" max="100"></div>
+          <div class="f"><label for="ptp8tcm">Tcm</label><input id="ptp8tcm" data-sub="pd8" data-k="tcm" type="number" step="0.01" min="0" max="100"></div>
+          <div class="f"><label for="ptp8tem">Tem</label><input id="ptp8tem" data-sub="pd8" data-k="tem" type="number" step="0.01" min="0" max="100"></div>
+          <div class="f"><label for="ptp8temra">Temra</label><input id="ptp8temra" data-sub="pd8" data-k="temra" type="number" step="0.01" min="0" max="100"></div>
+        </div>
+      </fieldset>
+
+      <fieldset><legend>Observaciones</legend>
+        <div class="fields one"><div class="f"><label for="ptVNota">Nota de la visita</label><input id="ptVNota" name="nota" maxlength="300" placeholder="p. ej. toma fuera de ventana, reactivación viral"></div></div>
+      </fieldset>
+
+      <div class="nf-act">
+        <button type="submit" class="btn">Guardar visita</button>
+        <button type="button" class="btn btn--quiet" id="ptVisClear">Limpiar</button>
+        <span class="msg" id="ptVisMsg" role="status" aria-live="polite"></span>
+      </div>
+    </form>
+    <p class="empty" id="ptVisEmpty" hidden>Este paciente todavía no tiene visitas capturadas.</p>
+    <ul class="rv" id="ptVisList"></ul>
+  </div>
+
+  <!-- AJUSTES -->
+  <div class="panel" role="tabpanel" id="p-ptcfg" aria-labelledby="tb-ptcfg" hidden>
+    <form class="nf" id="ptCfgForm" novalidate>
+      <fieldset><legend>Parámetros del protocolo</legend>
+        <div class="fields three">
+          <div class="f"><label for="ptMeta">Tamaño de muestra planeado</label><input id="ptMeta" name="meta" type="number" step="1" min="1" value="36"></div>
+          <div class="f"><label for="ptCorte">Corte de PD-1+ del donador sano (%)</label><input id="ptCorte" name="cortePd1" type="number" step="0.01" min="0" max="100"></div>
+          <div class="f"></div>
+        </div>
+        <div class="fields one"><div class="f"><label for="ptCorteNota">Cómo se fijó el corte</label><input id="ptCorteNota" name="corteNota" maxlength="200" placeholder="p. ej. Tn CD4+ del donador sano, análisis en OMIQ"></div></div>
+      </fieldset>
+      <div class="nf-act"><button type="submit" class="btn">Guardar ajustes</button><span class="msg" id="ptCfgMsg" role="status" aria-live="polite"></span></div>
+    </form>
   </div>
 </section>
 
@@ -669,7 +927,7 @@
 <style id="pageBoxes"></style>
 <script src="js/qrcode.js?v=1" defer></script>
 <script src="js/lab-report.js?v=4" defer></script>
-<script src="js/portal.js?v=20261204b" defer></script>
+<script src="js/portal.js?v=20261222a" defer></script>
 <script src="js/admin.js?v=20261217b" defer></script>
 <script src="js/pedidos.js?v=20261217a" defer></script>
 <script src="js/expediente.js?v=20261217b" defer></script>
@@ -681,6 +939,7 @@
 <script src="js/portal-yoce.js?v=5" defer></script>
 <script src="js/portal-qc.js?v=5" defer></script>
 <script src="js/portal-rangos.js?v=1" defer></script>
+<script src="js/portal-proto.js?v=1" defer></script>
 <script src="js/portal-scan.js?v=1" defer></script>
 <script src="js/portal-mfg.js?v=12" defer></script>
 <dialog id="dlgDel" class="dlg-scan">
