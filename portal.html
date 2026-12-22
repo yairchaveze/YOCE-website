@@ -11,7 +11,7 @@
 <link rel="preload" href="fonts/bricolage-grotesque-latin-300-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/lab-report.css?v=2">
 <link rel="stylesheet" href="css/calidad.css?v=20261217y">
-<link rel="stylesheet" href="css/protocolo.css?v=1">
+<link rel="stylesheet" href="css/protocolo.css?v=2">
 </head>
 <body data-api="https://yocelltherapy-calidad.yairchaveze.workers.dev">
 <div class="app">
@@ -220,6 +220,7 @@
     <button type="button" role="tab" id="tb-ptres" aria-controls="p-ptres" aria-selected="true">Resultados</button>
     <button type="button" role="tab" id="tb-ptpac" aria-controls="p-ptpac" aria-selected="false">Pacientes</button>
     <button type="button" role="tab" id="tb-ptcap" aria-controls="p-ptcap" aria-selected="false">Captura</button>
+    <button type="button" role="tab" id="tb-ptimp" aria-controls="p-ptimp" aria-selected="false">Importar</button>
     <button type="button" role="tab" id="tb-ptcfg" aria-controls="p-ptcfg" aria-selected="false">Ajustes</button>
   </div>
 
@@ -291,7 +292,7 @@
         </div>
       </div>
       <div class="pt-plot" id="ptBh"></div>
-      <p class="note">Mediana por visita con el rango intercuartílico.</p>
+      <p class="note">Mediana por visita con el rango intercuartílico. La cosecha no entra aquí: es el producto de aféresis, no sangre del paciente.</p>
     </div>
 
     <div class="pt-card">
@@ -451,6 +452,29 @@
     </form>
     <p class="empty" id="ptVisEmpty" hidden>Este paciente todavía no tiene visitas capturadas.</p>
     <ul class="rv" id="ptVisList"></ul>
+  </div>
+
+  <div class="panel" role="tabpanel" id="p-ptimp" aria-labelledby="tb-ptimp" hidden>
+    <p class="note">Trae los datos desde tu hoja <b>Datos demograficos</b> sin recapturar. En Google Sheets: Archivo → Descargar → Valores separados por comas, o pega aquí el contenido. Se leen las hojas <b>Datos clínicos</b>, <b>Citometría MACSQuant</b>, <b>Citometría OMIQ</b> y <b>BH</b>; las demás se ignoran.</p>
+    <form class="nf" id="ptImpForm" novalidate>
+      <fieldset><legend>Archivo</legend>
+        <div class="fields two">
+          <div class="f"><label for="ptFile">Exportación de la hoja</label><input id="ptFile" type="file" accept=".csv,.txt,.tsv,text/csv,text/plain"></div>
+          <div class="f"><label for="ptFuente">Panel de citometría</label><select id="ptFuente">
+            <option value="macs">Citometría MACSQuant (Tn, Tscm, Tcm, Tem, Temra)</option>
+            <option value="omiq">Citometría OMIQ, esquema CD62L</option>
+          </select></div>
+        </div>
+        <div class="fields one"><div class="f"><label for="ptPega">O pega aquí el contenido</label><textarea id="ptPega" rows="5" placeholder="## Sheet name: Datos clínicos&#10;#,Paciente,Sexo,..."></textarea></div></div>
+        <p class="note">Los nombres de los pacientes no se guardan en el portal: cada uno entra con su código (P01, P02…). La hoja sigue siendo el expediente.</p>
+      </fieldset>
+      <div class="nf-act">
+        <button type="button" class="btn btn--quiet" id="ptLeer">Leer archivo</button>
+        <button type="submit" class="btn" id="ptImpGo" disabled>Importar al portal</button>
+        <span class="msg" id="ptImpMsg" role="status" aria-live="polite"></span>
+      </div>
+    </form>
+    <div id="ptImpPrev"></div>
   </div>
 
   <!-- AJUSTES -->
@@ -939,7 +963,7 @@
 <script src="js/portal-yoce.js?v=5" defer></script>
 <script src="js/portal-qc.js?v=5" defer></script>
 <script src="js/portal-rangos.js?v=1" defer></script>
-<script src="js/portal-proto.js?v=1" defer></script>
+<script src="js/portal-proto.js?v=3" defer></script>
 <script src="js/portal-scan.js?v=1" defer></script>
 <script src="js/portal-mfg.js?v=12" defer></script>
 <dialog id="dlgDel" class="dlg-scan">

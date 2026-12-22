@@ -3,7 +3,7 @@
 (function () {
   var $ = function (id) { return document.getElementById(id); };
   var esc = function (t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
-  var num = function (v) { var n = Number(v); return Number.isFinite(n) ? n : null; };
+  var num = function (v) { if (v == null || v === '') return null; var n = Number(v); return Number.isFinite(n) ? n : null; };
   var fmt = function (n, d) { return n == null ? '—' : (+n).toLocaleString('es-MX', { minimumFractionDigits: d || 0, maximumFractionDigits: d === undefined ? 1 : d }); };
 
   var VIS = ['cosecha', 'd0', 'd30', 'd60', 'd100', 'd180', 'd365'];
@@ -280,11 +280,12 @@
   // ---------- gráfica 5: biometría ----------
   function gBh() {
     var k = (document.querySelector('input[name="ptBh"]:checked') || {}).value || 'neu';
-    var meta = BHE[k], s = serie('bh.' + k), todos = [];
+    // La cosecha es el producto de aféresis, no sangre del paciente: fuera de esta gráfica.
+    var meta = BHE[k], s = serie('bh.' + k).filter(function (x) { return x.visita !== 'cosecha'; }), todos = [];
     s.forEach(function (x) { if (x.r) todos.push(x.r.q3, x.r.q1, x.r.med); });
     if (!todos.length) return vacio('Todavía no hay biometría capturada.');
     var hi = Math.max.apply(null, todos) * 1.1;
-    var P = new Plot(760, 250, { l: 62, r: 16, t: 14, b: 42 }).cat(VIS).lin(0, hi, false);
+    var P = new Plot(760, 250, { l: 62, r: 16, t: 14, b: 42 }).cat(VIS.filter(function (x) { return x !== 'cosecha'; })).lin(0, hi, false);
     P.ejes(escalaTicks(0, hi, false), meta[0] + ' (' + meta[1] + ')', 'Visit (days post-transplant)');
     var up = [], dn = [];
     s.forEach(function (x) { if (x.r) { up.push([P.X(x.visita), P.Y(x.r.q3)]); dn.unshift([P.X(x.visita), P.Y(x.r.q1)]); } });
@@ -386,7 +387,7 @@
   document.addEventListener('yct:open', function (e) { if (e.detail === 'protocolo' && !cargado) { cargado = true; cargar(); } });
 
   // ---------- pestañas ----------
-  var TABS = ['ptres', 'ptpac', 'ptcap', 'ptcfg'];
+  var TABS = ['ptres', 'ptpac', 'ptcap', 'ptimp', 'ptcfg'];
   TABS.forEach(function (id) {
     $('tb-' + id).addEventListener('click', function () {
       TABS.forEach(function (o) { $('tb-' + o).setAttribute('aria-selected', String(o === id)); $('p-' + o).hidden = o !== id; });
@@ -550,6 +551,297 @@
       $('ptVisMsg').textContent = 'Guardado.';
       return cargar().then(cargarVisita);
     }).catch(function () { $('ptVisMsg').textContent = 'No se pudo conectar.'; });
+  });
+
+
+  // ---------- lectura de la hoja de cálculo ----------
+  function csvFilas(txt) {
+    var out = [], f = [], c = '', q = false, i = 0;
+    txt = txt.replace(/\r\n?/g, '\n');
+    for (; i < txt.length; i++) {
+      var ch = txt[i];
+      if (q) {
+        if (ch === '"') { if (txt[i + 1] === '"') { c += '"'; i++; } else q = false; }
+        else c += ch;
+      } else if (ch === '"') q = true;
+      else if (ch === ',') { f.push(c); c = ''; }
+      else if (ch === '\n') { f.push(c); out.push(f); f = []; c = ''; }
+      else c += ch;
+    }
+    if (c !== '' || f.length) { f.push(c); out.push(f); }
+    return out;
+  }
+  // divide la exportación en hojas por los encabezados "## Sheet name:"
+  function hojas(txt) {
+    var h = {}, actual = 'única', buf = [];
+    txt.replace(/\r\n?/g, '\n').split('\n').forEach(function (l) {
+      var m = l.match(/^##\s*Sheet name:\s*(.+?)\s*$/);
+      if (m) { if (buf.length) h[actual] = buf.join('\n'); actual = m[1]; buf = []; }
+      else buf.push(l);
+    });
+    if (buf.length) h[actual] = buf.join('\n');
+    return h;
+  }
+  function tabla(txt, filaEnc) {
+    var f = csvFilas(txt).filter(function (r) { return r.join('').trim() !== ''; });
+    if (!f.length) return [];
+    var enc = f[filaEnc || 0].map(function (x) { return x.trim(); });
+    return f.slice((filaEnc || 0) + 1).map(function (r) {
+      var o = {};
+      enc.forEach(function (k, i) { if (k) o[k] = (r[i] == null ? '' : String(r[i]).trim()); });
+      return o;
+    });
+  }
+  // busca una columna por nombre aproximado
+  function col(o, nombre) {
+    if (o[nombre] !== undefined) return o[nombre];
+    var n = nombre.toLowerCase().replace(/\s+/g, ' ');
+    var k = Object.keys(o).filter(function (x) { return x.toLowerCase().replace(/\s+/g, ' ') === n; })[0];
+    return k ? o[k] : undefined;
+  }
+  function nd(v) {
+    if (v == null) return null;
+    var s = String(v).replace(/\s/g, '').replace(/,/g, '.');
+    if (!s || /^(nd|n\/d|na|-|—|se\s*desconoce)/i.test(String(v).trim())) return null;
+    var n = Number(s); return Number.isFinite(n) ? n : null;
+  }
+  function fIso(v) {
+    var s = String(v || '').trim();
+    var m = s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})$/);
+    if (m) return m[3] + '-' + ('0' + m[2]).slice(-2) + '-' + ('0' + m[1]).slice(-2);
+    m = s.match(/^(\d{4})-(\d{2})-(\d{2})/);
+    return m ? m[0] : null;
+  }
+  function codigoDe(v) {
+    var s = String(v || '').trim();
+    if (/^ctrl/i.test(s)) return 'CTRL';
+    var m = s.match(/^P?0*(\d+)$/i);
+    return m ? 'P' + ('0' + m[1]).slice(-2) : null;
+  }
+  var TIEMPO = { 'cosecha': 'cosecha', 'd+0': 'd0', 'd0': 'd0', 'pre-trasplante': 'd0', 'pretrasplante': 'd0', 'd+30': 'd30', 'd+60': 'd60', 'd+100': 'd100', 'd+180': 'd180', 'd+365': 'd365' };
+  function visitaDe(v) {
+    var s = String(v || '').trim().toLowerCase().replace(/\s+/g, '');
+    return TIEMPO[s] || null;
+  }
+  function visitaPorDia(d) {
+    if (d == null) return null;
+    var mejor = null, dif = 1e9;
+    VIS.forEach(function (k) { if (DIA[k] == null) return; var x = Math.abs(d - DIA[k]); if (x < dif) { dif = x; mejor = k; } });
+    return dif <= 20 ? mejor : null;
+  }
+  function dxDe(v) {
+    var s = String(v || '').toUpperCase();
+    if (/LLA[\s-]*B/.test(s)) return 'LLA-B';
+    if (/LLA[\s-]*T/.test(s)) return 'LLA-T';
+    if (/LLA/.test(s)) return 'LLA-B';
+    if (/LMC/.test(s)) return 'LMC';
+    if (/LMA/.test(s)) return 'LMA';
+    return s.trim() ? 'Otro' : '';
+  }
+  function donadorDe(v) {
+    var s = String(v || '').toLowerCase();
+    if (/haplo/.test(s)) return 'Haploidéntico';
+    if (/id[eé]ntico/.test(s)) return 'HLA-idéntico';
+    if (/no\s*emparentad/.test(s)) return 'No emparentado';
+    return '';
+  }
+
+  // arma pacientes y visitas a partir del texto de la hoja
+  function leerHoja(txt, fuente) {
+    var H = hojas(txt), pacs = {}, visitas = [], avisos = [], ctrlN = 0;
+    function px(cod) { if (!pacs[cod]) pacs[cod] = { codigo: cod, estado: /^CTRL/.test(cod) ? 'control' : 'activo' }; return pacs[cod]; }
+    function vis_(cod, k) {
+      var v = visitas.filter(function (x) { return x.codigo === cod && x.visita === k; })[0];
+      if (!v) { v = { codigo: cod, visita: k }; visitas.push(v); }
+      return v;
+    }
+
+    // 1. datos clínicos
+    var clin = H['Datos clínicos'] || H['Datos clinicos'];
+    if (clin) {
+      tabla(clin).forEach(function (r) {
+        var cod = codigoDe(col(r, '#') || col(r, 'Paciente'));
+        if (!cod || cod === 'CTRL') return;
+        var p = px(cod);
+        p.sexo = /^(f|m)$/i.test(String(col(r, 'Sexo') || '').trim()) ? String(col(r, 'Sexo')).trim().toUpperCase() : '';
+        p.edad = nd(col(r, 'Edad al TCPH (años)'));
+        p.dx = dxDe(col(r, 'Diagnóstico'));
+        p.donador = donadorDe(col(r, 'Tipo de TCPH'));
+        p.cd34 = nd(col(r, 'Dosis CD34+ (x10^6/kg)'));
+        p.d0 = fIso(col(r, 'Fecha TCPH'));
+        p.profilaxis = String(col(r, 'Profilaxis EICH') || '').slice(0, 60);
+        p.injerto = nd(col(r, 'Injerto neutrófilos (D+)'));
+      });
+    } else avisos.push('No encontré la hoja Datos clínicos; los pacientes se crean solo con su código.');
+
+    // 2. base de datos (respaldo de fecha de trasplante y CD34+)
+    var base = H['Base de Datos'];
+    if (base) {
+      tabla(base).forEach(function (r) {
+        var cod = codigoDe(col(r, 'Paciente')); if (!cod) return;
+        var p = px(cod);
+        if (!p.d0) p.d0 = fIso(col(r, 'fecha de trasplante'));
+        if (p.cd34 == null) p.cd34 = nd(col(r, 'CD34+/kg'));
+        if (p.edad == null) p.edad = nd(col(r, 'Edad'));
+      });
+    }
+
+    // 3. citometría
+    if (fuente === 'omiq' && H['Citometría OMIQ']) {
+      tabla(H['Citometría OMIQ']).forEach(function (r) {
+        var cod = codigoDe(col(r, 'Código')); if (!cod) return;
+        var k = visitaDe(col(r, 'Tiempo'));
+        if (cod === 'CTRL' || /control/i.test(String(col(r, 'Tiempo') || ''))) { cod = 'CTRL' + ('0' + (++ctrlN)).slice(-2); k = 'cosecha'; }
+        if (!k) return;
+        var p = px(cod), v = vis_(cod, k);
+        v.factor = nd(col(r, 'Factor total'));
+        v.eventos3 = nd(col(r, 'Eventos CD3+'));
+        v.cd3 = nd(col(r, 'CD3+ (cél/µL)'));
+        v.cd4 = nd(col(r, 'CD4+ (cél/µL)'));
+        v.cd8 = nd(col(r, 'CD8+ (cél/µL)'));
+        v.pcd4 = nd(col(r, '% CD4+ de CD3+'));
+        v.pcd8 = nd(col(r, '% CD8+ de CD3+'));
+        var s4 = {}, s8 = {}, p4 = {}, p8 = {};
+        SUB.forEach(function (sk) {
+          var E = SUBE[sk];
+          var a = nd(col(r, '% CD4+ ' + E + ' (de CD4+) [esq. CD62L]')); if (a != null) s4[sk] = a;
+          var b = nd(col(r, '% CD8+ ' + E + ' (de CD8+) [esq. CD62L]')); if (b != null) s8[sk] = b;
+          var c = nd(col(r, '% PD-1+ en CD4+ ' + E + ' [esq. CD62L]')); if (c != null) p4[sk] = c;
+          var d = nd(col(r, '% PD-1+ en CD8+ ' + E + ' [esq. CD62L]')); if (d != null) p8[sk] = d;
+        });
+        if (Object.keys(s4).length) v.sub4 = s4;
+        if (Object.keys(s8).length) v.sub8 = s8;
+        if (Object.keys(p4).length) v.pd4 = p4;
+        if (Object.keys(p8).length) v.pd8 = p8;
+        if (p.estado === 'control') v.fecha = v.fecha || null;
+      });
+    } else if (H['Citometría MACSQuant']) {
+      tabla(H['Citometría MACSQuant']).forEach(function (r) {
+        var crudo = col(r, '# Paciente');
+        var tiempo = String(col(r, 'Tiempo') || '');
+        var cod = codigoDe(crudo), k = visitaDe(tiempo);
+        if (/control/i.test(tiempo) || cod === 'CTRL') { cod = 'CTRL' + ('0' + (++ctrlN)).slice(-2); k = 'cosecha'; }
+        if (!cod || !k) return;
+        var p = px(cod), v = vis_(cod, k);
+        v.fecha = fIso(col(r, 'Fecha muestra'));
+        var dia = nd(col(r, 'Día real')); if (dia != null) v.dias = dia;
+        v.factor = nd(col(r, 'Factor'));
+        v.cd3 = nd(col(r, 'CD3+ cel/µL'));
+        v.cd4 = nd(col(r, 'CD4+ cel/µL'));
+        v.cd8 = nd(col(r, 'CD8+ cel/µL'));
+        v.pcd4 = nd(col(r, 'CD4+ %'));
+        v.pcd8 = nd(col(r, 'CD8+ %'));
+        var lin = nd(col(r, 'Lymphocytes cel/µL')); if (lin != null) v.lin = lin;
+        // Las columnas 'CD4 Tn %' y 'CD4 Tscm %' de esta hoja son porcentaje dentro de
+        // CD45RO−, no de CD4+; los absolutos sí particionan el linaje, así que de ahí
+        // se derivan los cinco porcentajes.
+        var s4 = {}, s8 = {}, p4 = {}, p8 = {};
+        SUB.forEach(function (sk) {
+          var E = SUBE[sk];
+          var a4 = nd(col(r, 'CD4 ' + E + ' cel/µL')), a8 = nd(col(r, 'CD8 ' + E + ' cel/µL'));
+          if (a4 != null && v.cd4) s4[sk] = Math.round(a4 / v.cd4 * 1e4) / 100;
+          else { var x = nd(col(r, 'CD4 ' + E + ' %')); if (x != null && sk !== 'tn' && sk !== 'tscm') s4[sk] = x; }
+          if (a8 != null && v.cd8) s8[sk] = Math.round(a8 / v.cd8 * 1e4) / 100;
+          else { var y = nd(col(r, 'CD8 ' + E + ' %')); if (y != null && sk !== 'tn' && sk !== 'tscm') s8[sk] = y; }
+          var c = nd(col(r, 'CD4 ' + E + ' PD-1+ %')); if (c != null) p4[sk] = c;
+          var d = nd(col(r, 'CD8 ' + E + ' PD-1+ %')); if (d != null) p8[sk] = d;
+        });
+        if (Object.keys(s4).length) v.sub4 = s4;
+        if (Object.keys(s8).length) v.sub8 = s8;
+        if (Object.keys(p4).length) v.pd4 = p4;
+        if (Object.keys(p8).length) v.pd8 = p8;
+        if (p.estado === 'control' && !p.nota) p.nota = 'Donador sano, ' + (v.fecha || 'sin fecha');
+      });
+    } else avisos.push('No encontré hoja de citometría; las gráficas de reconstitución y PD-1 quedarán vacías.');
+
+    // 4. biometría hemática, en ×10³/µL
+    var bh = H['BH'];
+    if (bh) {
+      tabla(bh).forEach(function (r) {
+        var cod = codigoDe(col(r, 'Px')); if (!cod || cod === 'CTRL') return;
+        var etapa = String(col(r, 'Etapa') || '').trim().toLowerCase();
+        var dia = nd(col(r, 'Dia'));
+        var k = visitaDe(etapa);
+        if (!k && /post/.test(etapa)) k = visitaPorDia(dia);
+        if (!k) return;
+        if (!pacs[cod]) px(cod);
+        var v = vis_(cod, k);
+        if (!v.fecha) v.fecha = fIso(col(r, 'fecha de segumiento') || col(r, 'fecha de seguimiento'));
+        if (v.dias == null && dia != null) v.dias = dia;
+        var mil = function (x) { var n = nd(x); return n == null ? null : Math.round(n * 1000); };
+        var leu = nd(col(r, 'WBC (x10´3/µL)')); if (leu != null) v.leu = leu;
+        var neu = mil(col(r, 'Neutro (x10´3/µL)')); if (neu != null) v.neu = neu;
+        var li = mil(col(r, 'Linfocitos (x10´3/µL)')); if (li != null) v.lin = li;
+        var mo = mil(col(r, 'Monos (x10´3/µL)')); if (mo != null) v.mono = mo;
+      });
+    } else avisos.push('No encontré la hoja BH; la gráfica de recuperación hematológica quedará vacía.');
+
+    var listaP = Object.keys(pacs).sort().map(function (c) { return pacs[c]; });
+    return { pacientes: listaP, visitas: visitas, avisos: avisos };
+  }
+
+  var leido = null;
+  function previa(res) {
+    var porVis = {};
+    res.visitas.forEach(function (v) { porVis[v.visita] = (porVis[v.visita] || 0) + 1; });
+    var conCito = res.visitas.filter(function (v) { return v.cd3 != null || v.cd4 != null || v.cd8 != null; }).length;
+    var conSub = res.visitas.filter(function (v) { return v.sub4 || v.sub8; }).length;
+    var conPd = res.visitas.filter(function (v) { return v.pd4 || v.pd8; }).length;
+    var conBh = res.visitas.filter(function (v) { return v.neu != null || v.lin != null; }).length;
+    var ctrl = res.pacientes.filter(function (p) { return p.estado === 'control'; }).length;
+    var h = '<div class="pt-kpi">' +
+      '<div class="pt-k"><b>' + (res.pacientes.length - ctrl) + '</b><span>Pacientes</span><span>' + ctrl + ' control' + (ctrl === 1 ? '' : 'es') + ' sano' + (ctrl === 1 ? '' : 's') + '</span></div>' +
+      '<div class="pt-k"><b>' + res.visitas.length + '</b><span>Visitas</span><span>' + conCito + ' con citometría</span></div>' +
+      '<div class="pt-k"><b>' + conSub + '</b><span>Con subpoblaciones</span><span>' + conPd + ' con PD-1</span></div>' +
+      '<div class="pt-k"><b>' + conBh + '</b><span>Con biometría</span><span>de la hoja BH</span></div></div>';
+    h += '<div class="pt-card"><h3>Lo que se va a cargar</h3><div class="pt-grid"><table><thead><tr><th>Paciente</th><th>Día 0</th><th>Dx</th><th>Donador</th>' + VIS.map(function (k) { return '<th>' + esc(ETQ[k]) + '</th>'; }).join('') + '</tr></thead><tbody>';
+    res.pacientes.forEach(function (p) {
+      h += '<tr><th>' + esc(p.codigo) + '</th><td class="rv-m">' + esc(p.d0 || '—') + '</td><td class="rv-m">' + esc(p.dx || '—') + '</td><td class="rv-m">' + esc(p.donador || (p.estado === 'control' ? 'control' : '—')) + '</td>';
+      VIS.forEach(function (k) {
+        var v = res.visitas.filter(function (x) { return x.codigo === p.codigo && x.visita === k; })[0];
+        var cls = !v ? 'pt-c' : (v.cd3 != null || v.cd4 != null ? 'pt-c full' : 'pt-c half');
+        h += '<td><span class="' + cls + '" title="' + esc(v ? (NOM[k] + ': ' + (v.fecha || 'sin fecha')) : 'sin dato') + '"></span></td>';
+      });
+      h += '</tr>';
+    });
+    h += '</tbody></table></div>' + (res.avisos.length ? '<p class="note">' + res.avisos.map(esc).join(' ') + '</p>' : '') + '</div>';
+    $('ptImpPrev').innerHTML = h;
+  }
+  function procesar(txt) {
+    if (!txt || txt.trim().length < 40) { $('ptImpMsg').textContent = 'No hay contenido que leer.'; return; }
+    try {
+      leido = leerHoja(txt, $('ptFuente').value);
+    } catch (err) { $('ptImpMsg').textContent = 'No pude leer el archivo.'; leido = null; $('ptImpGo').disabled = true; return; }
+    if (!leido.pacientes.length) { $('ptImpMsg').textContent = 'No encontré pacientes en el archivo.'; $('ptImpGo').disabled = true; return; }
+    previa(leido);
+    $('ptImpGo').disabled = false;
+    $('ptImpMsg').textContent = 'Revisa la tabla y confirma.';
+  }
+  $('ptFile').addEventListener('change', function () {
+    var f = this.files && this.files[0]; if (!f) return;
+    var fr = new FileReader();
+    fr.onload = function () { $('ptPega').value = ''; procesar(String(fr.result)); };
+    fr.onerror = function () { $('ptImpMsg').textContent = 'No se pudo abrir el archivo.'; };
+    fr.readAsText(f, 'utf-8');
+  });
+  $('ptLeer').addEventListener('click', function () {
+    var f = $('ptFile').files && $('ptFile').files[0];
+    if ($('ptPega').value.trim()) procesar($('ptPega').value);
+    else if (f) $('ptFile').dispatchEvent(new Event('change'));
+    else $('ptImpMsg').textContent = 'Elige el archivo o pega el contenido.';
+  });
+  $('ptFuente').addEventListener('change', function () { if ($('ptPega').value.trim() || ($('ptFile').files && $('ptFile').files[0])) $('ptLeer').click(); });
+  $('ptImpForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    if (!leido) return;
+    $('ptImpMsg').textContent = 'Importando...';
+    $('ptImpGo').disabled = true;
+    call('/protocolo/importar', { pacientes: leido.pacientes, visitas: leido.visitas }).then(function (r) {
+      if (r.status !== 200) { $('ptImpMsg').textContent = 'No se pudo importar.'; $('ptImpGo').disabled = false; return; }
+      var d = r.data;
+      $('ptImpMsg').textContent = d.nuevosP + ' pacientes nuevos, ' + d.actP + ' actualizados; ' + d.nuevasV + ' visitas nuevas, ' + d.actV + ' actualizadas.';
+      return cargar();
+    }).catch(function () { $('ptImpMsg').textContent = 'No se pudo conectar.'; $('ptImpGo').disabled = false; });
   });
 
   // ---------- ajustes ----------
