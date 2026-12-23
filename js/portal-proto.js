@@ -580,6 +580,16 @@
       else buf.push(l);
     });
     if (buf.length) h[actual] = buf.join('\n');
+    // Un CSV de una sola pestaña no trae encabezados de hoja: se reconoce por sus columnas.
+    if (Object.keys(h).length === 1 && h['única'] !== undefined) {
+      var t = h['única'], primera = (t.split('\n')[0] || '') + '|' + (t.split('\n')[1] || '');
+      var cual = /Fecha TCPH|Dosis CD34\+ \(x10/.test(primera) ? 'Datos clínicos'
+        : /CD4 Tn cel|CD4 Tn %/.test(primera) ? 'Citometría MACSQuant'
+        : /esq\. CD62L|Eventos CD3\+/.test(primera) ? 'Citometría OMIQ'
+        : /WBC \(x10|Neutro \(x10/.test(primera) ? 'BH'
+        : /CD34\+\/kg/.test(primera) ? 'Base de Datos' : null;
+      if (cual) { h = {}; h[cual] = t; }
+    }
     return h;
   }
   function tabla(txt, filaEnc) {
@@ -752,7 +762,7 @@
         if (Object.keys(p8).length) v.pd8 = p8;
         if (p.estado === 'control' && !p.nota) p.nota = 'Donador sano, ' + (v.fecha || 'sin fecha');
       });
-    } else avisos.push('No encontré hoja de citometría; las gráficas de reconstitución y PD-1 quedarán vacías.');
+    } else avisos.push('No encontré hoja de citometría; las gráficas de reconstitución y PD-1 quedarán vacías. Si bajaste una sola pestaña, impórtalas una por una.');
 
     // 4. biometría hemática, en ×10³/µL
     var bh = H['BH'];
@@ -787,7 +797,7 @@
     var conCito = res.visitas.filter(function (v) { return v.cd3 != null || v.cd4 != null || v.cd8 != null; }).length;
     var conSub = res.visitas.filter(function (v) { return v.sub4 || v.sub8; }).length;
     var conPd = res.visitas.filter(function (v) { return v.pd4 || v.pd8; }).length;
-    var conBh = res.visitas.filter(function (v) { return v.neu != null || v.lin != null; }).length;
+    var conBh = res.visitas.filter(function (v) { return v.neu != null; }).length;
     var ctrl = res.pacientes.filter(function (p) { return p.estado === 'control'; }).length;
     var h = '<div class="pt-kpi">' +
       '<div class="pt-k"><b>' + (res.pacientes.length - ctrl) + '</b><span>Pacientes</span><span>' + ctrl + ' control' + (ctrl === 1 ? '' : 'es') + ' sano' + (ctrl === 1 ? '' : 's') + '</span></div>' +
