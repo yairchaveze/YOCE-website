@@ -286,9 +286,9 @@ function gira(i,segs,k){return new Promise(ok=>{
 
 /* Estado: fase = regalos | cambio | robo | fin ; paso = cuantos | quien | listo */
 const J=()=>S.j[S.i], col=k=>COL[(S.j[k].c==null?k:S.j[k].c)%COL.length], cara=(k,m)=>duende(S.j[k].f==null?k:S.j[k].f,col(k),m);
-const victimas=()=>S.j.map((p,k)=>({v:k,t:p.n,c:col(k),k,g:p.g})).filter(s=>s.v!==S.i&&s.g>0&&!S.j[s.v].esc);
+const victimas=()=>S.j.map((p,k)=>({v:k,t:p.n,c:col(k),k,g:p.g})).filter(s=>s.v!==S.i&&s.g>0&&!S.j[s.v].esc&&s.v!==S.ya);
 const guarda=()=>{hist.push(JSON.stringify(S));if(hist.length>40)hist.shift()};
-function turno(){S.paso='cuantos';S.mov=[];S.n=null;
+function turno(){S.paso='cuantos';S.mov=[];S.n=null;S.ya=null;
  const x=S.fase==='robo'?(S.ronda<S.rondas?'P':null):(!S.rein&&S.j.some(p=>p.g)?'R':null);S.seg=x?[1,2,0,x,1,2,0]:NUM;
 S.t=`Turno de ${J().n}`;S.s=S.fase==='robo'?'¿Cuántos regalos va a robar?':'Gira la ruleta para ver cuántos regalos tomas.';
  if(S.fase==='robo'&&J().esc){J().esc=false;S.paso='listo';S.t=`${J().n} paga su protección`;S.s='Pierde este turno, y desde ahora ya le pueden robar.'}
@@ -324,12 +324,16 @@ async function accion(){
    S.t=x?`${p.n} toma ${pl(x)}`:`${p.n} no toma nada`;
    S.s=x<n?'Salió 2, pero solo quedaba 1 en la mesa.':S.quedan?'':'Era lo último que quedaba en la mesa…';
   }else if(n===0){S.paso='listo';S.t=`${p.n} no roba nada`;S.s='Todos respiran… por ahora.'}
-  else{S.n=n;S.paso='quien';S.t=`${p.n} roba ${pl(n)}`;S.s='¿A quién? Gira la segunda ruleta.'}
+  else{S.n=n;S.paso='quien';S.t=`${p.n} roba ${pl(n)}`;S.s=n===2&&victimas().length>1?'Uno a cada quien: gira la segunda ruleta dos veces.':'¿A quién? Gira la segunda ruleta.'}
   n==='R'?(nada(),setTimeout(()=>santa('¡Todo de vuelta al costal!'),400)):n?bien():nada();if(antesFase==='regalos'&&(n===2||(n===1&&rnd(4)===0)))setTimeout(()=>santa(),500);
  }else{
-  const seg=victimas(),k=rnd(seg.length);redoble(calm?.5:4.6);await gira(1,seg,k);
-  const p=J(),o=S.j[seg[k].v],x=Math.min(S.n,o.g);o.g-=x;p.g+=x;S.mov=[S.i,seg[k].v];S.paso='listo';
-  S.t=`${p.n} le roba ${pl(x)} a ${o.n}`;S.s=x<S.n?`Le tocaban 2, pero ${o.n} solo tenía 1.`:`${p.n} escoge cuál se lleva.`;sigilo();ladron();
+  const seg=victimas(),k=rnd(seg.length);pinta(1,seg);redoble(calm?.5:4.6);await gira(1,seg,k);
+  const p=J(),v=seg[k].v,o=S.j[v],otros=S.n===2&&seg.length>1,x=otros?1:Math.min(S.n,o.g),antesN=S.ya==null?null:S.j[S.ya].n;
+  o.g-=x;p.g+=x;S.mov=[S.i,v];
+  if(otros){S.ya=v;S.n=1;S.t=`${p.n} le roba 1 regalo a ${o.n}`;S.s='Le falta otro: gira de nuevo, ahora le toca a alguien más.'}
+  else{S.paso='listo';S.t=antesN?`${p.n} también le roba 1 a ${o.n}`:`${p.n} le roba ${pl(x)} a ${o.n}`;
+   S.s=antesN?`En total, 1 regalo de ${antesN} y 1 de ${o.n}.`:x<S.n?`Le tocaban 2, pero ${o.n} solo tenía 1 y no hay a quién más robarle.`:x===2?`Los 2 son de ${o.n}: no hay a quién más robarle.`:`${p.n} escoge cuál se lleva.`}
+  sigilo();ladron();
  }
  hist.push(antes);busy=false;save();ver();
 }
@@ -339,7 +343,7 @@ function final(){S.j.forEach(p=>p.esc=false);S.fase='fin';S.mov=[];S.paso='listo
 /* Pantalla */
 const caja=c=>`<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 8h16v11H2zM1 4h18v4H1z" fill="${c}"/><path d="M8.5 4h3v15h-3z" fill="${dark(c)?'#fff':'#B5121F'}"/><path d="M10 4C7-1 3 1 5 4zM10 4c3-5 7-3 5 0z" fill="${c}"/></svg>`;
 function botones(){const g=$('go');$('prot').hidden=S.paso!=='decide'||busy;g.disabled=busy;$('undo').disabled=busy||!hist.length;$('fin').disabled=$('reset').disabled=busy;
- g.textContent=busy?'Girando…':S.fase==='fin'?'Jugar otra vez':S.paso==='cuantos'?'Girar':S.paso==='decide'?'Mejor robo':S.paso==='quien'?'Girar: ¿a quién?':S.fase==='regalos'&&!S.quedan?'Continuar':S.fase==='robo'&&S.i===S.j.length-1&&S.ronda>=S.rondas?'Ver resultado final':'Siguiente turno'}
+ g.textContent=busy?'Girando…':S.fase==='fin'?'Jugar otra vez':S.paso==='cuantos'?'Girar':S.paso==='decide'?'Mejor robo':S.paso==='quien'?(S.ya==null?'Girar: ¿a quién?':'Girar otra vez'):S.fase==='regalos'&&!S.quedan?'Continuar':S.fase==='robo'&&S.i===S.j.length-1&&S.ronda>=S.rondas?'Ver resultado final':'Siguiente turno'}
 function ver(){
  const j=!!S,robo=j&&(S.fase==='robo'||S.fase==='fin');
  $('inicio').hidden=j;$('juego').hidden=!j;$('cambio').hidden=!(j&&S.fase==='cambio');
@@ -348,14 +352,14 @@ function ver(){
  if(!j){campos();return}
  $('estado').textContent=S.fase==='fin'?'Resultado final':robo?`Ronda de robo ${S.ronda} de ${S.rondas}`:S.quedan===1?'Queda 1 regalo':`Quedan ${S.quedan} regalos`;
  const mv=S.mov||[],rob=S.fase==='robo'&&mv.length===2,fin=S.fase==='fin';
- const M=S.paso!=='listo'?'':mv.length?'feliz':S.fase==='regalos'?'triste':'';
+ const M=S.paso!=='listo'&&mv.length!==2?'':mv.length?'feliz':S.fase==='regalos'?'triste':'';
  $('e1').hidden=fin;$('e2').hidden=!rob;$('e1').className=(M==='feliz'?'feliz':'')+(rob?'':' solo');
  if(!fin)$('e1').innerHTML=cara(S.i,M);if(rob)$('e2').innerHTML=cara(mv[1],'triste');
  $('fiesta').hidden=!fin;$('musi').textContent=musica?'Música: sí':'Música: no';
  $('titulo').textContent=S.t;$('sub').textContent=S.s;
  $('fin').hidden=S.fase!=='robo';$('otra').hidden=S.fase!=='fin';$('ruedas').hidden=S.fase==='fin';
  $('r2').hidden=S.fase!=='robo';
- const seg2=robo&&!(S.paso==='listo'&&S.mov.length===2);
+ const seg2=robo&&S.mov.length!==2;
  if(S.fase!=='fin'){
   pinta(0,numSeg());$('r1').querySelector('p').textContent=robo?'¿Cuántos roba?':'';
   if(S.fase==='robo'&&(seg2||!$('r2').querySelector('svg').innerHTML)){const v=victimas();if(v.length)pinta(1,v)}
