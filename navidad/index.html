@@ -91,11 +91,14 @@ main{position:relative;z-index:1;max-width:1240px;margin:0 auto;padding:20px cla
 @keyframes salta{to{transform:translateY(-12px)}}
 .pasa{position:fixed;left:0;pointer-events:none}.pasa svg{display:block;width:100%}
 .pasa b{position:absolute;top:-34px;left:38%;background:#fff;color:#8A0A15;border-radius:14px;padding:6px 14px;font-size:20px;font-weight:600;white-space:nowrap}
-.trineo{top:19vh;width:min(420px,70vw);z-index:0}.ladron{bottom:-8px;width:min(250px,46vw);z-index:4}
+.trineo{top:44vh;width:min(420px,70vw);z-index:0}.ladron{bottom:-8px;width:min(250px,46vw);z-index:4}
 #asoma{width:min(210px,40vw);margin-top:26px}#asoma svg,#cm svg,#fiesta svg{display:block;width:100%}
 #asoma svg,#fiesta svg{animation:mece 3s ease-in-out infinite;transform-origin:50% 100%}
 #cm{width:min(300px,56vw)}#cm svg{animation:mece 1.6s ease-in-out infinite;transform-origin:50% 100%}
 #fiesta{display:flex;justify-content:center;align-items:flex-end;gap:20px;margin-top:22px}#fiesta div{width:min(240px,42vw)}
+
+#lista .esc{width:24px;height:28px;margin-left:8px;vertical-align:-7px}
+#prot{background:#2B4C9B;color:#fff}
 
 /* Cambio de temporada */
 #cambio{position:fixed;inset:0;z-index:5;background:#8CC63F;color:#12260B;display:grid;place-content:center;justify-items:center;text-align:center;padding:24px;gap:22px;animation:abre 1.3s cubic-bezier(.65,0,.35,1) both}
@@ -109,6 +112,7 @@ main{position:relative;z-index:1;max-width:1240px;margin:0 auto;padding:20px cla
  .mesa{grid-template-columns:1fr;margin-top:14px}
  .rueda.off{display:none}
  .rueda{max-width:min(360px,46vh)}
+ .trineo{top:19vh}
  .duo{display:grid;grid-template-columns:auto auto;min-height:0;gap:0 14px}.duo>div{grid-column:1/3;grid-row:2;min-height:112px}.duo>span{width:76px}.duo>span.solo{grid-column:1/3;justify-self:center}
 }
 @media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition:none!important}}
@@ -146,7 +150,7 @@ main{position:relative;z-index:1;max-width:1240px;margin:0 auto;padding:20px cla
      <div class="rueda" id="r1"><p></p><svg viewBox="0 0 400 412" aria-hidden="true"></svg></div>
      <div class="rueda" id="r2"><p></p><svg viewBox="0 0 400 412" aria-hidden="true"></svg></div>
     </div>
-    <div id="pie"><button class="big" id="go"></button>
+    <div id="pie"><button class="big" id="go"></button><button class="big" id="prot" hidden>Me protejo</button>
     <button class="sm" id="otra" hidden>Una ronda más de robos</button></div>
     <div id="fiesta" hidden><div></div><div></div></div>
    </div>
@@ -157,7 +161,7 @@ main{position:relative;z-index:1;max-width:1240px;margin:0 auto;padding:20px cla
 <div id="cambio" role="dialog" aria-modal="true" aria-labelledby="ct" hidden>
  <div id="cm"></div>
  <h2 id="ct">Temporada de robar regalos</h2>
- <p>Ya no quedan regalos en la mesa. Ahora la ruleta decide cuántos robas y a quién.</p>
+ <p>Ya no quedan regalos en la mesa. Ahora la ruleta decide cuántos robas y a quién. Si te sale el comodín, te toca pensarlo.</p>
  <button class="big" id="robar">¡A robar!</button>
 </div>
 <script>
@@ -244,12 +248,14 @@ setInterval(()=>{
 function pasa(svg,cl,ms,frases){document.querySelectorAll('.'+cl).forEach(x=>x.remove());const d=document.createElement('div');d.className='pasa '+cl;d.setAttribute('aria-hidden','true');d.innerHTML=(frases?`<b>${frases}</b>`:'')+svg;document.body.appendChild(d);
  if(calm){d.style.left='35%';setTimeout(()=>d.remove(),1800);return}
  const w=d.offsetWidth,izq=cl!=='ladron';const a=d.animate([{transform:`translateX(${izq?-w:innerWidth}px) translateY(0)`},{transform:`translateX(${innerWidth*.25}px) translateY(-18px)`,offset:.35},{transform:`translateX(${innerWidth*.5}px) translateY(8px)`,offset:.6},{transform:`translateX(${izq?innerWidth:innerWidth+w}px) translateY(-14px)`}].map((k,i)=>izq?k:{transform:`translateX(${[innerWidth,innerWidth*.62-w/2,innerWidth*.3-w/2,-w-20][i]}px) translateY(${i%2?-20:0}px) rotate(${i%2?-5:4}deg)`,offset:k.offset}),{duration:ms,easing:'linear'});a.onfinish=()=>d.remove()}
-const santa=()=>{pasa(TRINEO,'trineo',5200,'¡Jo, jo, jo!');voz();for(let i=0;i<14;i++)tono(i%2?2093:2637,.2+i*.16,.12,'sine',.05)};
+const santa=f=>{pasa(TRINEO,'trineo',5200,typeof f==='string'?f:'¡Jo, jo, jo!');voz();for(let i=0;i<14;i++)tono(i%2?2093:2637,.2+i*.16,.12,'sine',.05)};
 const ladron=()=>pasa(MAPACHE,'ladron',3200,'¡Con permisito!');
 
 /* Ruedas */
 const NUM=[1,2,0,1,2,0], ang=[0,0];
-function numSeg(){const v=S.fase==='robo',c=v?['#FFFFFF','#2F6B1E','#B5121F']:['#FFFFFF','#0F5132','#F2B632'];return NUM.map(n=>({v:n,t:String(n),c:c[n],num:1}))}
+const ESCUDO='<path d="M0-15L13-10V2Q12 12 0 18-12 12-13 2V-10z" fill="#F2B632" stroke="#fff" stroke-width="2.5"/><path d="M-6 0l4 5 8-9" fill="none" stroke="#12260B" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>';
+const VUELTA='<path d="M10-9A13 13 0 1 0 13 3" fill="none" stroke="#F2B632" stroke-width="4.5" stroke-linecap="round"/><path d="M14-17V-4H1z" fill="#F2B632"/>';
+function numSeg(){const v=S.fase==='robo',c=v?['#FFFFFF','#2F6B1E','#B5121F']:['#FFFFFF','#0F5132','#F2B632'];return (S.seg||NUM).map(n=>n==='R'?{v:n,c:'#5B2A6E',tx:['Todos','regresan'],ic:VUELTA}:n==='P'?{v:n,c:'#2B4C9B',tx:['','Comodín'],ic:ESCUDO}:{v:n,t:String(n),c:c[n],num:1})}
 const xy=(r,a)=>[200+r*Math.sin(a),212-r*Math.cos(a)].map(n=>n.toFixed(2)).join(' ');
 const esc=s=>s.replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
 function pinta(i,segs){
@@ -258,7 +264,8 @@ function pinta(i,segs){
  h+=`</g><g class="disco" transform="rotate(${ang[i]} 200 212)">`;
  segs.forEach((s,k)=>{const a=k*w,b=a+w,m=(a+w/2)*180/Math.PI,ink=dark(s.c)?'#fff':'#1b1b1b';
   h+=n===1?`<circle cx="200" cy="212" r="${R}" fill="${s.c}"/>`:`<path d="M200 212L${xy(R,a)}A${R} ${R} 0 ${w>Math.PI?1:0} 1 ${xy(R,b)}Z" fill="${s.c}"/>`;
-  if(s.num)h+=`<text transform="rotate(${m} 200 212)" x="200" y="122" text-anchor="middle" font-size="72" fill="${ink}">${s.t}</text>`;
+  if(s.tx)h+=`<g transform="rotate(${m} 200 212)" text-anchor="middle" font-size="16" fill="#fff"><text x="200" y="73">${s.tx[0]}</text><text x="200" y="90">${s.tx[1]}</text><g transform="translate(200 117)">${s.ic}</g></g>`;
+  else if(s.num)h+=`<text transform="rotate(${m} 200 212)" x="200" y="122" text-anchor="middle" font-size="72" fill="${ink}">${s.t}</text>`;
   else{const u=s.t.split(' ')[0],q=s.t.length>10&&segs.filter(o=>o.t.split(' ')[0]===u).length===1?u:s.t,t=q.length>13?q.slice(0,12)+'…':q,an=n<3?150:2*78*Math.sin(w/2)*.92,z=Math.min(24,an/(t.length*.56)),l=n>7?48:66;
    h+=`<g transform="rotate(${m} 200 212)"><circle cx="200" cy="86" r="${l*.56}" fill="#fff" opacity=".28"/><svg x="${200-l/2}" y="${86-l*.52}" width="${l}" height="${l*1.04}" viewBox="0 0 100 104">${cara(s.k)}</svg><text x="200" y="141" text-anchor="middle" font-size="${z}" fill="${ink}">${esc(t)}</text></g>`}
  });
@@ -279,16 +286,19 @@ function gira(i,segs,k){return new Promise(ok=>{
 
 /* Estado: fase = regalos | cambio | robo | fin ; paso = cuantos | quien | listo */
 const J=()=>S.j[S.i], col=k=>COL[(S.j[k].c==null?k:S.j[k].c)%COL.length], cara=(k,m)=>duende(S.j[k].f==null?k:S.j[k].f,col(k),m);
-const victimas=()=>S.j.map((p,k)=>({v:k,t:p.n,c:col(k),k,g:p.g})).filter(s=>s.v!==S.i&&s.g>0);
+const victimas=()=>S.j.map((p,k)=>({v:k,t:p.n,c:col(k),k,g:p.g})).filter(s=>s.v!==S.i&&s.g>0&&!S.j[s.v].esc);
 const guarda=()=>{hist.push(JSON.stringify(S));if(hist.length>40)hist.shift()};
-function turno(){S.paso='cuantos';S.mov=[];S.n=null;S.t=`Turno de ${J().n}`;S.s=S.fase==='robo'?'¿Cuántos regalos va a robar?':'Gira la ruleta para ver cuántos regalos tomas.';
- if(S.fase==='robo'&&!victimas().length){S.paso='listo';S.s='Tiene todos los regalos: no hay a quién robarle.'}}
+function turno(){S.paso='cuantos';S.mov=[];S.n=null;
+ const x=S.fase==='robo'?(S.ronda<S.rondas?'P':null):(!S.rein&&S.j.some(p=>p.g)?'R':null);S.seg=x?[1,2,0,x,1,2,0]:NUM;
+S.t=`Turno de ${J().n}`;S.s=S.fase==='robo'?'¿Cuántos regalos va a robar?':'Gira la ruleta para ver cuántos regalos tomas.';
+ if(S.fase==='robo'&&J().esc){J().esc=false;S.paso='listo';S.t=`${J().n} paga su protección`;S.s='Pierde este turno, y desde ahora ya le pueden robar.'}
+ else if(S.fase==='robo'&&!victimas().length){S.paso='listo';S.s='No hay a quién robarle: los demás no tienen regalos o están protegidos.'}}
 function empieza(){
  const nom=cfg.nombres.map((s,k)=>({n:s.trim(),g:0,c:k,f:cfg.caras[k]})).filter(p=>p.n);
  if(nom.length<2){$('aviso').textContent='Escribe al menos dos nombres para empezar.';return}
  $('aviso').textContent='';
  for(let k=nom.length-1;k>0;k--){const r=rnd(k+1);[nom[k],nom[r]]=[nom[r],nom[k]]}
- S={fase:'regalos',j:nom,i:0,quedan:cfg.total,ronda:1,rondas:cfg.rondas};hist=[];turno();cascabel();save();ver();scrollTo(0,0);setTimeout(santa,900);
+ S={fase:'regalos',j:nom,i:0,quedan:cfg.total,ronda:1,rondas:cfg.rondas};hist=[];turno();cascabel();save();ver();scrollTo(0,0);setTimeout(()=>santa(),900);
 }
 async function accion(){
  if(busy||!S)return;
@@ -301,17 +311,21 @@ async function accion(){
    turno()}
   save();ver();return;
  }
+ if(S.paso==='decide'){guarda();S.seg=NUM;S.paso='cuantos';S.t=`${J().n} se arriesga a robar`;S.s='Sin protección: a ver cuántos le tocan.';ver()}
  busy=true;botones();if(innerWidth<=820)scrollTo({top:0,behavior:calm?'auto':'smooth'});
  const antes=JSON.stringify(S),antesFase=S.fase;
  if(S.paso==='cuantos'){
   const seg=numSeg(),k=rnd(seg.length);redoble(calm?.5:4.6);await gira(0,seg,k);const n=seg[k].v,p=J();
-  if(S.fase==='regalos'){
+  if(n==='R'){
+   S.j.forEach(q=>{S.quedan+=q.g;q.g=0});S.rein=true;S.paso='listo';S.t='¡Todos regresan sus regalos!';S.s='Todo vuelve al costal de Santa y se reparte de nuevo. Esto ya no vuelve a salir.';
+  }else if(n==='P'){S.paso='decide';S.t=`¡Comodín para ${p.n}!`;S.s='Si te proteges, nadie te roba hasta tu próximo turno, pero ese turno lo pierdes. ¿O mejor robas?';
+  }else if(S.fase==='regalos'){
    const x=Math.min(n,S.quedan);p.g+=x;S.quedan-=x;S.mov=x?[S.i]:[];S.paso='listo';
    S.t=x?`${p.n} toma ${pl(x)}`:`${p.n} no toma nada`;
    S.s=x<n?'Salió 2, pero solo quedaba 1 en la mesa.':S.quedan?'':'Era lo último que quedaba en la mesa…';
   }else if(n===0){S.paso='listo';S.t=`${p.n} no roba nada`;S.s='Todos respiran… por ahora.'}
   else{S.n=n;S.paso='quien';S.t=`${p.n} roba ${pl(n)}`;S.s='¿A quién? Gira la segunda ruleta.'}
-  n?bien():nada();if(antesFase==='regalos'&&(n===2||(n&&rnd(4)===0)))setTimeout(santa,500);
+  n==='R'?(nada(),setTimeout(()=>santa('¡Todo de vuelta al costal!'),400)):n?bien():nada();if(antesFase==='regalos'&&(n===2||(n===1&&rnd(4)===0)))setTimeout(()=>santa(),500);
  }else{
   const seg=victimas(),k=rnd(seg.length);redoble(calm?.5:4.6);await gira(1,seg,k);
   const p=J(),o=S.j[seg[k].v],x=Math.min(S.n,o.g);o.g-=x;p.g+=x;S.mov=[S.i,seg[k].v];S.paso='listo';
@@ -319,13 +333,13 @@ async function accion(){
  }
  hist.push(antes);busy=false;save();ver();
 }
-function final(){S.fase='fin';S.mov=[];S.paso='listo';const m=Math.max(...S.j.map(p=>p.g)),g=S.j.filter(p=>p.g===m).map(p=>p.n);
- S.t='¡Feliz Navidad!';S.s=g.length>1?`${g.slice(0,-1).join(', ')} y ${g[g.length-1]} empatan con ${pl(m)} cada quien.`:`${g[0]} se queda con más: ${pl(m)}.`;cascabel();save();ver();setTimeout(santa,700)}
+function final(){S.j.forEach(p=>p.esc=false);S.fase='fin';S.mov=[];S.paso='listo';const m=Math.max(...S.j.map(p=>p.g)),g=S.j.filter(p=>p.g===m).map(p=>p.n);
+ S.t='¡Feliz Navidad!';S.s=g.length>1?`${g.slice(0,-1).join(', ')} y ${g[g.length-1]} empatan con ${pl(m)} cada quien.`:`${g[0]} se queda con más: ${pl(m)}.`;cascabel();save();ver();setTimeout(()=>santa(),700)}
 
 /* Pantalla */
 const caja=c=>`<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 8h16v11H2zM1 4h18v4H1z" fill="${c}"/><path d="M8.5 4h3v15h-3z" fill="${dark(c)?'#fff':'#B5121F'}"/><path d="M10 4C7-1 3 1 5 4zM10 4c3-5 7-3 5 0z" fill="${c}"/></svg>`;
-function botones(){const g=$('go');g.disabled=busy;$('undo').disabled=busy||!hist.length;$('fin').disabled=$('reset').disabled=busy;
- g.textContent=busy?'Girando…':S.fase==='fin'?'Jugar otra vez':S.paso==='cuantos'?'Girar':S.paso==='quien'?'Girar: ¿a quién?':S.fase==='regalos'&&!S.quedan?'Continuar':S.fase==='robo'&&S.i===S.j.length-1&&S.ronda>=S.rondas?'Ver resultado final':'Siguiente turno'}
+function botones(){const g=$('go');$('prot').hidden=S.paso!=='decide'||busy;g.disabled=busy;$('undo').disabled=busy||!hist.length;$('fin').disabled=$('reset').disabled=busy;
+ g.textContent=busy?'Girando…':S.fase==='fin'?'Jugar otra vez':S.paso==='cuantos'?'Girar':S.paso==='decide'?'Mejor robo':S.paso==='quien'?'Girar: ¿a quién?':S.fase==='regalos'&&!S.quedan?'Continuar':S.fase==='robo'&&S.i===S.j.length-1&&S.ronda>=S.rondas?'Ver resultado final':'Siguiente turno'}
 function ver(){
  const j=!!S,robo=j&&(S.fase==='robo'||S.fase==='fin');
  $('inicio').hidden=j;$('juego').hidden=!j;$('cambio').hidden=!(j&&S.fase==='cambio');
@@ -341,16 +355,16 @@ function ver(){
  $('titulo').textContent=S.t;$('sub').textContent=S.s;
  $('fin').hidden=S.fase!=='robo';$('otra').hidden=S.fase!=='fin';$('ruedas').hidden=S.fase==='fin';
  $('r2').hidden=S.fase!=='robo';
- const seg2=robo&&S.paso!=='listo';
+ const seg2=robo&&!(S.paso==='listo'&&S.mov.length===2);
  if(S.fase!=='fin'){
   pinta(0,numSeg());$('r1').querySelector('p').textContent=robo?'¿Cuántos roba?':'';
   if(S.fase==='robo'&&(seg2||!$('r2').querySelector('svg').innerHTML)){const v=victimas();if(v.length)pinta(1,v)}
   $('r2').querySelector('p').textContent='¿A quién?';
-  const dos=S.fase==='robo'&&(S.paso==='quien'||(S.paso==='listo'&&S.mov.length));
+  const dos=S.fase==='robo'&&(S.paso==='quien'||(S.paso==='listo'&&S.mov.length===2));
   $('r1').classList.toggle('off',!!dos);$('r2').classList.toggle('off',!dos);
  }
  let o=S.j.map((p,k)=>[p,k]);if(S.fase==='fin')o.sort((a,b)=>b[0].g-a[0].g);
- $('lista').innerHTML=o.map(([p,k])=>{const c=col(k);return `<li class="${S.fase!=='fin'&&k===S.i?'turno ':''}${(S.mov||[]).includes(k)?'mueve':''}"><span class="cara">${cara(k)}</span><span class="n">${esc(p.n)}</span><span class="c">${p.g}</span><span class="r">${caja(c).repeat(p.g)}</span></li>`}).join('');
+ $('lista').innerHTML=o.map(([p,k])=>{const c=col(k);return `<li class="${S.fase!=='fin'&&k===S.i?'turno ':''}${(S.mov||[]).includes(k)?'mueve':''}"><span class="cara">${cara(k)}</span><span class="n">${esc(p.n)}${p.esc?`<svg class="esc" viewBox="-16 -18 32 38" role="img" aria-label="con protección">${ESCUDO}</svg>`:""}</span><span class="c">${p.g}</span><span class="r">${caja(c).repeat(p.g)}</span></li>`}).join('');
  botones();
  if(S.fase==='cambio')$('robar').focus();
 }
@@ -365,6 +379,7 @@ $('mas').onclick=()=>{cfg.nombres.push('');cfg.caras.push([0,1,2,3,4,5,6,7,8,9].
 $('form').onsubmit=e=>{e.preventDefault();empieza()};
 $('go').onclick=accion;
 $('robar').onclick=()=>{guarda();S.fase='robo';S.i=0;S.ronda=1;turno();save();ver();$('go').focus({preventScroll:true});scrollTo(0,0)};
+$('prot').onclick=()=>{if(busy||!S||S.paso!=='decide')return;guarda();J().esc=true;S.paso='listo';S.mov=[S.i];S.t=`${J().n} se protege`;S.s='Nadie le puede robar hasta su próximo turno, pero ese turno lo pierde.';bien();save();ver()};
 $('undo').onclick=()=>{if(busy||!hist.length)return;S=JSON.parse(hist.pop());save();ver()};
 $('fin').onclick=()=>{if(busy)return;guarda();final()};
 $('otra').onclick=()=>{guarda();S.fase='robo';S.rondas=S.ronda+1;S.ronda++;S.i=0;turno();save();ver()};
