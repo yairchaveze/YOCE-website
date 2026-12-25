@@ -98,7 +98,8 @@ main{position:relative;z-index:1;max-width:1240px;margin:0 auto;padding:20px cla
 #fiesta{display:flex;justify-content:center;align-items:flex-end;gap:20px;margin-top:22px}#fiesta div{width:min(240px,42vw)}
 
 #lista .esc{width:24px;height:28px;margin-left:8px;vertical-align:-7px}
-#prot{background:#2B4C9B;color:#fff}
+#prot{background:#2B4C9B;color:#fff}#dona{background:#B5121F;color:#fff}
+#lista .mas{margin-left:10px;background:#0F5132;color:#FFD766;border-radius:999px;padding:2px 11px;font-size:17px;font-weight:600}
 
 button.cara{background:none;border:0;padding:0;border-radius:12px;transition:transform .15s}button.cara:hover{transform:scale(1.12)}
 .duo>span{width:clamp(70px,11.5vh,104px)}.duo{min-height:min(178px,21vh)}
@@ -174,7 +175,7 @@ button.cara{background:none;border:0;padding:0;border-radius:12px;transition:tra
      <div class="rueda" id="r1"><p></p><svg viewBox="0 0 400 412" aria-hidden="true"></svg></div>
      <div class="rueda" id="r2"><p></p><svg viewBox="0 0 400 412" aria-hidden="true"></svg></div>
     </div>
-    <div id="pie"><button class="big" id="go"></button><button class="big" id="prot" hidden>Me protejo</button>
+    <div id="pie"><button class="big" id="go"></button><button class="big" id="prot" hidden>Me protejo</button><button class="big" id="dona" hidden>Donarlo a los demás</button>
     <button class="sm" id="otra" hidden>Una ronda más de robos</button></div>
     <div id="fiesta" hidden><div></div><div></div><div id="cofre"></div><div id="bill"></div></div>
    </div>
@@ -407,13 +408,13 @@ async function abre(){guarda();busy=true;botones();redoble(calm?.3:2.6);$('fiest
  const n=S.j[S.sec].n;S.abierto=true;S.t=`¡${SECRETO} pesos para ${n}!`;S.s=`Era el regalo secreto. ${S.fin}`;cascabel();save();ver();lluvia();setTimeout(()=>santa(),500)}
 function final(){S.j.forEach(p=>p.esc=false);S.fase='fin';S.mov=[];S.paso='listo';const m=Math.max(...S.j.map(p=>p.g)),g=S.j.filter(p=>p.g===m).map(p=>p.n);
  S.t='¡Feliz Navidad!';S.s=g.length>1?`${g.slice(0,-1).join(', ')} y ${g[g.length-1]} empatan con ${pl(m)} cada quien.`:`${g[0]} se queda con más: ${pl(m)}.`;
- const cero=S.j.map((p,k)=>k).filter(k=>!S.j[k].g);S.sec=null;S.abierto=false;
+ const cero=S.j.map((p,k)=>k).filter(k=>!S.j[k].g);S.sec=null;S.abierto=false;S.donado=false;
  if(cero.length===1){S.sec=cero[0];S.fin=S.s;S.t='¡Esperen!';S.s=`${S.j[S.sec].n} se quedó sin regalo… pero Santa dejó uno secreto.`;sigilo();save();ver();return}
  cascabel();save();ver();setTimeout(()=>santa(),700)}
 
 /* Pantalla */
 const caja=c=>`<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 8h16v11H2zM1 4h18v4H1z" fill="${c}"/><path d="M8.5 4h3v15h-3z" fill="${dark(c)?'#fff':'#B5121F'}"/><path d="M10 4C7-1 3 1 5 4zM10 4c3-5 7-3 5 0z" fill="${c}"/></svg>`;
-function botones(){const g=$('go');$('prot').hidden=S.paso!=='decide'||busy;g.disabled=busy;$('undo').disabled=busy||!hist.length;$('fin').disabled=$('reset').disabled=busy;
+function botones(){const g=$('go');$('prot').hidden=S.paso!=='decide'||busy;$('dona').hidden=!(S.fase==='fin'&&S.sec!=null&&S.abierto&&!S.donado);g.disabled=busy;$('undo').disabled=busy||!hist.length;$('fin').disabled=$('reset').disabled=busy;
  g.textContent=busy?(S.fase==='fin'?'Abriendo…':'Girando…'):S.fase==='fin'?(S.sec!=null&&!S.abierto?'Abrir el regalo secreto':'Jugar otra vez'):S.paso==='cuantos'?'Girar':S.paso==='decide'?'Mejor robo':S.paso==='quien'?(S.ya==null?'Girar: ¿a quién?':'Girar otra vez'):S.fase==='regalos'&&!S.quedan?'Continuar':S.fase==='robo'&&S.i===S.j.length-1&&S.ronda>=S.rondas?'Ver resultado final':'Siguiente turno'}
 function ver(){
  const j=!!S,robo=j&&(S.fase==='robo'||S.fase==='fin');
@@ -440,7 +441,7 @@ function ver(){
   $('r1').classList.toggle('off',!!dos);$('r2').classList.toggle('off',!dos);
  }
  let o=S.j.map((p,k)=>[p,k]);if(S.fase==='fin')o.sort((a,b)=>b[0].g-a[0].g);
- $('lista').innerHTML=o.map(([p,k])=>{const c=col(k);return `<li class="${S.fase!=='fin'&&k===S.i?'turno ':''}${(S.mov||[]).includes(k)?'mueve':''}"><button class="cara" data-k="${iq(k)}" aria-label="Vestir a ${esc(p.n)}">${cara(k)}</button><span class="n">${esc(p.n)}${p.esc?`<svg class="esc" viewBox="-16 -18 32 38" role="img" aria-label="con protección">${ESCUDO}</svg>`:""}</span><span class="c">${S.fase==='fin'&&S.abierto&&k===S.sec?'$'+SECRETO:p.g}</span><span class="r">${caja(c).repeat(p.g)}</span></li>`}).join('');
+ $('lista').innerHTML=o.map(([p,k])=>{const c=col(k);return `<li class="${S.fase!=='fin'&&k===S.i?'turno ':''}${(S.mov||[]).includes(k)?'mueve':''}"><button class="cara" data-k="${iq(k)}" aria-label="Vestir a ${esc(p.n)}">${cara(k)}</button><span class="n">${esc(p.n)}${p.esc?`<svg class="esc" viewBox="-16 -18 32 38" role="img" aria-label="con protección">${ESCUDO}</svg>`:""}${S.fase==='fin'&&S.donado&&k!==S.sec?`<span class="mas">+$${parte()}</span>`:''}</span><span class="c">${S.fase==='fin'&&S.abierto&&k===S.sec?(S.donado?'<svg viewBox="0 0 24 22" width="30" role="img" aria-label="Donó su regalo"><path d="M12 21Q-4 9 3 3q6-4 9 3 3-7 9-3 7 6-9 18z" fill="#B5121F"/></svg>':'$'+SECRETO):p.g}</span><span class="r">${caja(c).repeat(p.g)}</span></li>`}).join('');
  botones();
  if(S.fase==='cambio')$('robar').focus();
 }
@@ -455,6 +456,10 @@ $('mas').onclick=()=>{cfg.nombres.push('');{let n=0;while(n<14&&cfg.looks.some(l
 $('form').onsubmit=e=>{e.preventDefault();empieza()};
 $('go').onclick=accion;
 $('robar').onclick=()=>{guarda();S.fase='robo';S.i=0;S.ronda=1;turno();save();ver();$('go').focus({preventScroll:true});scrollTo(0,0)};
+const parte=()=>Math.floor(SECRETO/(S.j.length-1));
+$('dona').onclick=()=>{if(busy||!S||S.sec==null||!S.abierto||S.donado)return;guarda();S.donado=true;const n=S.j.length-1,x=parte(),q=SECRETO-x*n;
+ S.t=`¡${S.j[S.sec].n} donó sus ${SECRETO} pesos!`;S.s=n===1?`Los ${SECRETO} pesos son para ${S.j[1-S.sec].n}.`:`Les tocan ${x} pesos a cada uno de los ${n} jugadores${q?` y sobran ${q}`:''}. ¡Eso sí es espíritu navideño!`;
+ cascabel();save();ver();lluvia();setTimeout(()=>santa('¡Qué gran corazón!'),500)};
 $('prot').onclick=()=>{if(busy||!S||S.paso!=='decide')return;guarda();J().esc=true;S.paso='listo';S.mov=[S.i];S.t=`${J().n} se protege`;S.s='Nadie le puede robar hasta su próximo turno, pero ese turno lo pierde.';bien();save();ver()};
 $('undo').onclick=()=>{if(busy||!hist.length)return;S=JSON.parse(hist.pop());save();ver()};
 $('fin').onclick=()=>{if(busy)return;guarda();final()};
