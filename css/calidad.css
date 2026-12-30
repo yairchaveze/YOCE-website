@@ -39,9 +39,9 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid 
 .help { color: var(--color-band-muted); font-size: var(--text-xs); }
 
 /* Inicio: todo en una pantalla */
-.home:not([hidden]) { display: grid; grid-template-rows: auto minmax(0, 1fr); gap: var(--space-lg); height: 100%; }
+.home:not([hidden]) { display: grid; grid-template-rows: auto auto; gap: var(--space-lg); align-content: start; min-height: 100%; }
 .hello { font-size: var(--text-3xl); font-weight: 300; }
-.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); grid-auto-rows: minmax(10rem, auto); align-content: start; gap: var(--space-md); min-height: 0; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); grid-auto-rows: auto; align-content: start; gap: var(--space-md); min-height: 0; }
 .tile { display: grid; grid-template-rows: auto 1fr auto; justify-items: start; min-height: 10rem; gap: var(--space-sm); padding: var(--space-lg); border: 1px solid var(--color-rule); border-radius: var(--radius-card); background: var(--color-paper-2); color: var(--color-ink); text-align: left; font: inherit; cursor: pointer; transition: border-color var(--dur-short) var(--ease-out), background-color var(--dur-short) var(--ease-out); }
 .tile[hidden] { display: none; }
 .tile:hover { border-color: var(--color-accent); background: var(--color-paper); }
@@ -343,7 +343,8 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid 
   .stage { padding-top: var(--space-lg); }
   .home:not([hidden]) { gap: var(--space-md); }
   .hello { font-size: var(--text-2xl); }
-  .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: minmax(0, 1fr); align-content: stretch; gap: var(--space-sm); }
+  .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: auto; align-content: start; gap: var(--space-sm); }
+  .tiles .tile { min-height: 7rem; }
   .tile { padding: var(--space-md); gap: var(--space-xs); }
   .t-ic { width: 38px; height: 38px; }
   .t-name { font-size: var(--text-lg); }
